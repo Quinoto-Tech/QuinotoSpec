@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "kind": "verify-before-done",
+  "task_id": "TSK-GRIL-c9f2-001",
+  "recorded_at": "2026-12-02T22:08:57+00:00",
+  "checks": [
+    {
+      "criterion": "La prueba nueva detectó la ausencia del comportamiento antes de los cambios y pasa después.",
+      "run": {
+        "command": "bash tests/test-grill-alignment.sh",
+        "status": "passed",
+        "exit_code": 0,
+        "output": "21 aserciones pasaron; el RED previo con 16 fallos está documentado en tdd.json."
+      }
+    }
+  ],
+  "tests": {
+    "command": "bash tests/run-all-tests.sh",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "32 suites pasaron, 0 fallaron."
+  },
+  "lint": {
+    "command": "bash -n tests/test-grill-alignment.sh && bash -n tests/run-all-tests.sh",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "Sintaxis Bash válida."
+  },
+  "typecheck": {
+    "status": "not_applicable",
+    "justification": "La tarea agrega una prueba shell y no introduce lógica tipada."
+  },
+  "diff": {
+    "command": "git diff --check",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "Exit 0; no se detectaron errores de whitespace."
+  }
+}

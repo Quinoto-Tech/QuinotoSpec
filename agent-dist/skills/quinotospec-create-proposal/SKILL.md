@@ -12,11 +12,11 @@ El objetivo es generar una Propuesta Técnica específica para: "**{{PROPOSAL_DE
 
 ## Extension hooks
 
-Consulta los hooks `before_proposal` y `after_proposal` con `extension_manager.py hooks --point <point> --json`. Ejecuta únicamente hooks `auto` con `--run --yes` y reporta su exit code antes de continuar.
+Consulta los hooks `before_proposal` y `after_proposal` con `extension_manager.py hooks --point <point> --json`. No ejecutes hooks con efectos de escritura durante la investigación: después de la confirmación explícita, ejecuta únicamente hooks `auto` con `--run --yes` y reporta su exit code; ejecuta los de `after_proposal` al cerrar la generación.
 
 **Flags:**
 - `--party [agents]`: Ejecuta Party Mode con los agentes especificados ANTES de generar la propuesta. El debate multi-agente enriquece la propuesta con perspectivas cruzadas. Si no se especifican agentes, se auto-seleccionan los mas relevantes segun el tema.
-- `--party-output <path>`: Donde guardar la transcripcion del Party Mode (default: `.quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLUG}}/party-analysis.md`)
+- `--party-output <path>`: Destino de la transcripción del Party Mode (default: `.quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLUG}}/party-analysis.md`). El contenido se mantiene en la sesión y no se escribe hasta pasar la confirmación final.
 - `--goldfish`: ejecuta el Shootdown multi-lente con subagentes aislados antes de redactar (opcional, desactivado por defecto).
 
 **Interacción `--party` + `--goldfish`:** son complementarios. `--party` comparte contexto y busca consenso; `--goldfish` aísla contexto y busca puntos ciegos. Si se pasan ambos, ejecuta **primero `--party`** (enriquece la idea) y **después `--goldfish`** sobre el brief resultante (lo audita sin sesgo). No los ejecutes en paralelo ni dupliques la ronda: suma coste sin valor.
@@ -82,7 +82,7 @@ Si no se pasó `--goldfish`, omite este paso. Si se pasó, intenta **derribar la
 | Coste operativo | ¿Quién lo mantiene, cuánto cuesta por ejecución? |
 | Reversibilidad | ¿Se puede deshacer sin migración dolorosa? |
 
-Salida: `concepts_brief.md` con hipótesis, veredicto (GO / PIVOT / KILL) y los cambios incorporados a la propuesta. Si el veredicto es KILL, detén la generación. Al ser opcional, no afecta el flujo si no se pasa `--goldfish`.
+Salida: un brief en la sesión con hipótesis y veredicto (GO / PIVOT / KILL). No escribas `concepts_brief.md` ni otros archivos antes de la confirmación final. Si el veredicto es KILL, detén la generación y presenta el análisis sin crear la propuesta. Al ser opcional, no afecta el flujo si no se pasa `--goldfish`.
 
 **Paso 0 — Party Mode (opcional, solo si `--party`):**
 
@@ -99,19 +99,21 @@ Si el usuario paso el flag `--party`, ejecuta Party Mode ANTES de generar la pro
 
 2. **Ejecutar Party Mode:**
    ```
-   @quinotospec.party-mode "{{PROPOSAL_DESCRIPTION}}" \
-     --agents {{AGENT_LIST}} \
-     --rounds 2 \
-     --output .quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLUG}}/party-analysis.md
-   ```
-   - Ronda 1: Cada agente analiza el problema y propone enfoque
-   - Ronda 2: Debate — los agentes reaccionan, desafian y refinan
+    @quinotospec.party-mode "{{PROPOSAL_DESCRIPTION}}" \
+      --agents {{AGENT_LIST}} \
+      --rounds 2
+    ```
+    - Ronda 1: Cada agente analiza el problema y propone enfoque
+    - Ronda 2: Debate — los agentes reaccionan, desafian y refinan
+    - En esta invocación anidada, Party Mode mantiene el análisis en la sesión y no solicita ni escribe el archivo de salida todavía. Create Proposal persistirá `party-analysis.md` (o `--party-output`) solo después de la confirmación final.
 
 3. **Extraer conclusiones del party:**
    - Puntos de consenso (todos coincidieron)
    - Puntos de disenso (friccion productiva)
    - Recomendaciones accionables
    - Riesgos identificados desde cada especialidad
+   - Un **ledger de decisiones** con hechos respaldados por fuentes, decisiones ya confirmadas por el usuario, supuestos explícitos y decisiones que siguen abiertas
+   - El consenso de los agentes es una recomendación, nunca reemplaza una decisión del usuario
 
 4. **Usar en la propuesta:**
    - Las conclusiones del party alimentan directamente las secciones de la propuesta:
@@ -119,6 +121,8 @@ Si el usuario paso el flag `--party`, ejecuta Party Mode ANTES de generar la pro
      - `Alternativas Consideradas` ← enfoques debatidos en el party
      - `Riesgos y Mitigaciones` ← riesgos identificados por cada agente
      - `Plan de Verificación` ← criterios de exito sugeridos por test-writer y security-auditor
+     - Las decisiones confirmadas por el usuario ← secciones correspondientes; conserva sus motivos y límites
+   - Reutiliza el ledger durante la alineación de Create Proposal. **No repitas decisiones confirmadas** salvo que aparezca evidencia contradictoria nueva; en ese caso explica el conflicto y pregunta si corresponde reabrirlas.
    - Incluir seccion `Party Mode Analysis` en proposal.md con:
      ```markdown
      ## Party Mode Analysis
@@ -133,8 +137,52 @@ Si el usuario paso el flag `--party`, ejecuta Party Mode ANTES de generar la pro
      {{CONSENSUS_POINTS}}
      
      ### Disenso Productivo
-     {{DISSENSUS_POINTS}}
-     ```
+      {{DISSENSUS_POINTS}}
+      ```
+
+## Alineación de Decisiones (Grill) — OBLIGATORIA antes de escribir
+
+Después de completar las comprobaciones de contexto, Mimir, specs, conflictos y cualquier debate `--party`/`--goldfish`, alinea con el usuario todas las decisiones importantes que aún puedan cambiar el alcance o la solución. Esta fase solo cambia cómo se recogen requisitos; **no sustituye** los gates de contrato, DoR/DoD, aprobación humana, specs, prefijos, conflictos ni changelog.
+
+### Investiga hechos; pregunta decisiones
+
+1. **Hechos consultables: son responsabilidad del agente.** Busca en el Discovery, specs vigentes, propuestas activas, código, tests, configuración y documentación accesible. Cita la fuente concreta cuando sea útil. No preguntes al usuario algo que puedas comprobar en el repo.
+2. **Decisiones: son responsabilidad del usuario.** Distingue decisiones de producto/alcance de hechos, recomendaciones del agente y supuestos. No presentes una inferencia como si el usuario la hubiera aprobado.
+3. Antes de empezar, arma internamente un árbol de decisiones: identifica qué opción define el rumbo y qué preguntas dependen de ella. No preguntes una decisión hija mientras su requisito padre siga abierto.
+4. Pregunta **una decisión por turno**. Espera la respuesta, actualiza el árbol con lo aprendido y recién entonces formula la siguiente pregunta. No envíes una lista/cuestionario de decisiones dependientes.
+5. Pregunta solo cuando las respuestas posibles puedan cambiar la propuesta, sus criterios de aceptación o el plan de implementación. Si todas las respuestas llevan a la misma solución, declara el supuesto en el ledger en vez de pedir una respuesta ceremonial.
+
+### Formato de cada decisión
+
+```text
+❓ **Decisión — {{TÍTULO}}:** {{pregunta concreta y por qué cambia la propuesta}}
+
+Opciones: {{2–4 alternativas reales, incluyendo una respuesta libre o “no lo sé”}}
+➡️ **Recomendación:** {{opción recomendada}} — {{motivo y trade-off principal}}.
+```
+
+- Formula la pregunta para que “sí” acepte la recomendación, pero permite al usuario elegir otra opción, dar una respuesta propia o posponerla.
+- Cada pregunta lleva una **recomendación razonada** con su motivo y trade-off; debe sostenerse por evidencia/producto y no elegirse solo porque coincide con una sugerencia previa del usuario.
+- Si el usuario pospone o no sabe, marca la decisión como **abierta** o el supuesto como **provisional**; nunca la cierres en silencio.
+
+### Límite y cierre
+
+- Si una pregunta necesita inspección adicional del repo, documentación o una herramienta disponible, haz esa investigación antes de preguntar.
+- Si la respuesta depende de una experiencia visual, prototipo, benchmark o evidencia que no existe, detén esa rama: registra qué falta y recomienda un spike/experimento. No prolongues la conversación adivinando.
+- Si el alcance abre varias iniciativas que no caben en una propuesta coherente, recomienda dividirlo y pregunta cuál abordar primero.
+- Si `--party` ya obtuvo una decisión confirmada, reutilízala; no vuelvas a preguntar. Si se ejecutó Party Mode con `--no-grill`, la alineación de esta skill sigue vigente para las decisiones necesarias para una propuesta.
+- `--yes` y la selección de agentes no autorizan decisiones de producto ni sustituyen la confirmación final.
+- Antes de crear el directorio, reservar/escribir el prefijo, ejecutar hooks con efectos de escritura o generar cualquier artefacto (incluidos `party-analysis.md` y `concepts_brief.md`), muestra un resumen breve con:
+  - decisiones tomadas y su motivo;
+  - recomendaciones aceptadas o rechazadas;
+  - supuestos/provisionales;
+  - no-objetivos;
+  - hechos pendientes o experimentos requeridos;
+  - impacto en alcance y criterios de aceptación.
+- Pregunta: **“¿Confirmas este entendimiento para que escriba la propuesta y sus delta-specs?”**. Espera una confirmación explícita. Si hay correcciones, actualiza el resumen y vuelve a pedir confirmación.
+- Sin confirmación explícita, no escribas propuesta, delta-specs, registro de prefijos ni changelog. Los hooks `before_proposal` pueden consultarse durante la investigación, pero los hooks `auto` con `--run --yes` se ejecutan después de la confirmación y sus efectos/rutas se reportan.
+- Solo después de la confirmación ejecuta hooks `auto` autorizados, escribe el prefijo y los artefactos, y persiste el análisis `--party`/`--goldfish` en sus destinos.
+- Si no quedan decisiones importantes abiertas, informa que la entrevista se omitió por no ser necesaria y presenta igualmente el resumen para confirmar antes de escribir.
 
 Debes crear una carpeta `.quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLUG}}/` y generar dentro de ella el archivo `proposal.md` con el siguiente formato esperado:
 

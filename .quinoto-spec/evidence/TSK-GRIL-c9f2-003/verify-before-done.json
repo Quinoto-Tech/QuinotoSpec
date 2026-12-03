@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "kind": "verify-before-done",
+  "task_id": "TSK-GRIL-c9f2-003",
+  "recorded_at": "2026-12-02T22:08:57+00:00",
+  "checks": [
+    {
+      "criterion": "Party Mode separa hechos, decisiones y supuestos; conserva el disenso y pregunta de a una.",
+      "run": {
+        "command": "bash tests/test-grill-alignment.sh",
+        "status": "passed",
+        "exit_code": 0,
+        "output": "Las aserciones de hechos, pregunta secuencial, recomendación y autoridad del usuario pasaron."
+      }
+    },
+    {
+      "criterion": "Party Mode ofrece --no-grill y --yes no evita decisiones humanas ni la confirmación final.",
+      "run": {
+        "command": "bash scripts/validate-all.sh --strict",
+        "status": "passed",
+        "exit_code": 0,
+        "output": "Suite focalizada registrada y gates estrictos pasaron; 0 errores y 0 warnings."
+      }
+    }
+  ],
+  "tests": {
+    "command": "bash tests/run-all-tests.sh",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "32 suites pasaron, 0 fallaron."
+  },
+  "lint": {
+    "command": "bash scripts/validate-all.sh --strict",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "Validación estricta del paquete completada, 0 errores y 0 warnings."
+  },
+  "typecheck": {
+    "status": "not_applicable",
+    "justification": "La skill modificada es Markdown prompt-only; no hay código de aplicación que typecheckear."
+  },
+  "diff": {
+    "command": "git diff --check",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "Exit 0; diff acotado a las skills solicitadas, pruebas y artefactos GRIL-c9f2."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "kind": "verify-before-done",
+  "task_id": "TSK-GRIL-c9f2-002",
+  "recorded_at": "2026-12-02T22:08:57+00:00",
+  "checks": [
+    {
+      "criterion": "Create Proposal investiga hechos, pregunta una decisión por turno con recomendación y espera confirmación antes de escribir.",
+      "run": {
+        "command": "bash tests/test-grill-alignment.sh",
+        "status": "passed",
+        "exit_code": 0,
+        "output": "Las aserciones de entrevista, recomendación, ledger y consentimiento pasaron."
+      }
+    },
+    {
+      "criterion": "Create Proposal mantiene los gates existentes y reutiliza el ledger de Party Mode.",
+      "run": {
+        "command": "bash scripts/validate-all.sh --strict",
+        "status": "passed",
+        "exit_code": 0,
+        "output": "32 suites y gates de contrato, changelog, prefijos, drift y documentación pasaron; 0 errores y 0 warnings."
+      }
+    }
+  ],
+  "tests": {
+    "command": "bash tests/run-all-tests.sh",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "32 suites pasaron, 0 fallaron."
+  },
+  "lint": {
+    "command": "bash scripts/validate-all.sh --strict",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "Validación estricta del paquete completada, 0 errores y 0 warnings."
+  },
+  "typecheck": {
+    "status": "not_applicable",
+    "justification": "La skill modificada es Markdown prompt-only; no hay código de aplicación que typecheckear."
+  },
+  "diff": {
+    "command": "git diff --check",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "Exit 0; diff acotado a la skill solicitada, pruebas y artefactos GRIL-c9f2."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "kind": "verify-before-done",
+  "task_id": "TSK-GRIL-c9f2-004",
+  "recorded_at": "2026-12-02T22:08:57+00:00",
+  "checks": [
+    {
+      "criterion": "La nueva suite está registrada y se ejecuta en el runner principal.",
+      "run": {
+        "command": "bash tests/test-grill-alignment.sh",
+        "status": "passed",
+        "exit_code": 0,
+        "output": "21 aserciones pasaron e incluyeron el registro de test-grill-alignment.sh en run-all-tests.sh."
+      }
+    },
+    {
+      "criterion": "Suite completa, contrato, changelog, prefijo, links internos y drift están verdes.",
+      "run": {
+        "command": "bash scripts/validate-all.sh --strict",
+        "status": "passed",
+        "exit_code": 0,
+        "output": "32 suites pasaron; validación final: 0 errores y 0 warnings."
+      }
+    }
+  ],
+  "tests": {
+    "command": "bash tests/run-all-tests.sh",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "32 suites pasaron, 0 fallaron."
+  },
+  "lint": {
+    "command": "bash -n tests/test-grill-alignment.sh && bash -n tests/run-all-tests.sh",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "Sintaxis Bash válida."
+  },
+  "typecheck": {
+    "status": "not_applicable",
+    "justification": "La tarea solo integra una suite shell y registra artefactos Markdown."
+  },
+  "diff": {
+    "command": "git diff --check",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "Exit 0; no se detectaron errores de whitespace."
+  }
+}

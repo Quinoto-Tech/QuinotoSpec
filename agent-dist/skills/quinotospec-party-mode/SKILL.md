@@ -116,6 +116,29 @@ Para analisis profundo y revisiones honestas. Cada agente es un subagente indepe
 
 ---
 
+## Paso 2b — Alineación de Decisiones (Grill, adaptativa)
+
+Después de las rondas de debate y antes de ofrecer una acción posterior, alinea con el usuario las decisiones importantes que sigan abiertas. Esta fase es predeterminada y adaptativa; si no hay decisiones importantes pendientes, anúncialo y continúa sin interrogar.
+
+1. Revisa el contexto compartido y la discusión. Clasifica los hallazgos como:
+   - **Hechos:** respaldados por Discovery, specs, propuestas, código, tests o documentación; cita la fuente cuando esté disponible.
+   - **Decisiones del usuario:** elecciones explícitas hechas durante esta sesión.
+   - **Supuestos/recomendaciones:** propuestas de agentes que todavía no son decisiones aprobadas.
+   - **Disenso y preguntas abiertas:** alternativas aún viables, incógnitas y dependencias.
+2. No preguntes al usuario por hechos que el agente pueda investigar en el repo o en documentación accesible. Si un hecho requiere una investigación más profunda, hazla primero; si no puede verificarse, decláralo como desconocido en vez de convertirlo en una pregunta de preferencia.
+3. Construye un árbol de decisiones. Pregunta solo por decisiones que cambien el resultado. Resuelve primero la decisión pendiente de la que dependen las demás; después de cada respuesta, actualiza el árbol.
+4. Haz **una decisión por turno** y espera la respuesta antes de formular la siguiente. Cada pregunta debe ser concreta, ofrecer alternativas reales y terminar con una recomendación razonada que explique el trade-off. El usuario puede aceptar, elegir otra opción, proponer una propia o posponer.
+5. El panel puede argumentar y recomendar, incluso discrepar del usuario con razones, pero **el consenso de agentes no decide por el usuario**. Mantén visibles los disensos relevantes; no los borres para forzar unanimidad.
+6. Si un usuario deja una decisión abierta, etiquétala como provisional/bloqueada en el ledger. Si una respuesta exige prototipo, medición o evidencia externa, detén esa rama y recomienda el experimento; no sigas adivinando ni amplíes preguntas de baja fidelidad.
+7. Con `--no-grill`, omite solo esta fase de preguntas y conserva en la síntesis las decisiones abiertas y los supuestos. La opción no convierte recomendaciones en decisiones confirmadas.
+8. Al cerrar la alineación, presenta un ledger compacto: decisión y respuesta, motivo, estado (confirmada/provisional), hechos con fuente, supuestos, no-objetivos y disensos pendientes. Antes de iniciar una acción downstream (por ejemplo, crear o modificar una propuesta), espera confirmación explícita del usuario sobre ese entendimiento.
+9. Si el tema no contiene decisiones consecuentes abiertas, dilo (“sin decisiones importantes pendientes”) y no fuerces preguntas.
+10. `--yes` puede omitir confirmaciones operativas como validar el roster o el destino de salida, pero **nunca** puede responder decisiones humanas ni omitir la confirmación de entendimiento. Los permisos/herramientas del runtime siguen aplicando.
+
+Cuando Party Mode se ejecute desde `create-proposal --party`, devuelve las decisiones confirmadas en un ledger reutilizable. Create Proposal debe incorporarlo y no volver a preguntarlo, salvo que surja evidencia contradictoria nueva.
+
+---
+
 ## Paso 3 — Sintesis y Conclusiones
 
 Despues de las rondas:
@@ -124,6 +147,9 @@ Despues de las rondas:
    - Puntos de consenso (todos coincidieron)
    - Puntos de disenso (donde hubo friccion productiva)
    - Recomendaciones accionables (que hacer concreto)
+   - Hechos relevantes con sus fuentes
+   - Decisiones del usuario confirmadas, separadas de recomendaciones/supuestos
+   - Supuestos, no-objetivos y decisiones aún abiertas
 
 2. **Formato de salida:**
 
@@ -146,6 +172,15 @@ Despues de las rondas:
 ### Recomendaciones Accionables
 - [ ] ...
 - [ ] ...
+
+### Ledger de Decisiones
+| Decisión | Respuesta | Motivo | Estado |
+|---|---|---|---|
+| ... | ... | ... | Confirmada / Provisional |
+
+### Hechos y Supuestos
+- **Hecho (fuente):** ...
+- **Supuesto/no-objetivo:** ...
 
 ---
 
@@ -173,6 +208,8 @@ Despues de la mesa redonda, ofrecer acciones:
 5. Nada, solo fue exploratorio
 ```
 
+Antes de ejecutar una opción que cree o modifique artefactos, muestra el ledger final y espera confirmación explícita. Si la opción elegida es Create Proposal, transfiere el ledger y los disensos relevantes como contexto; no conviertas recomendaciones en aprobación ni vuelvas a preguntar decisiones ya confirmadas.
+
 ---
 
 ## Paso 5 — Changelog (OBLIGATORIO)
@@ -192,7 +229,8 @@ Ejecutar skill `quinotospec-update-changelog`:
 | `--subagents` | Usar subagentes independientes |
 | `--focus <aspecto>` | Enfocar en un aspecto especifico |
 | `--output <path>` | Guardar transcripcion en archivo |
-| `--yes` | Saltar confirmaciones |
+| `--no-grill` | Omitir la fase adaptativa de preguntas; registrar decisiones abiertas/supuestos en la síntesis |
+| `--yes` | Saltar confirmaciones operativas; nunca decisiones humanas ni confirmación de entendimiento |
 
 ---
 

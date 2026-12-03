@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "approval_id": "GRIL-c9f2-PROPOSAL-OVERRIDE",
+  "subject": ".quinoto-spec/proposals/2026-12-02-grill-informed-proposal-workflow/proposal.md",
+  "action": "create-proposal",
+  "decision": "approved",
+  "requested_by": "agente QuinotoSpec",
+  "decided_by": "maintainer (confirmación explícita en la sesión)",
+  "rationale": "El usuario autorizó explícitamente crear esta propuesta como excepción al gate de DoR/DoD incompleto.",
+  "scope": "Solo generación de esta propuesta y documentación de la excepción DoR/DoD; no autoriza Apply ni otros cambios fuera del alcance acordado.",
+  "decided_at": "2026-12-02T21:55:43+00:00"
+}

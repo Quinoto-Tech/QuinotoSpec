@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "tdd",
+  "task_id": "TSK-GRIL-c9f2-001",
+  "recorded_at": "2026-12-02T22:08:57+00:00",
+  "expected_failure": "La prueba de contrato debe fallar antes de actualizar las skills porque las reglas de entrevista aún no están presentes.",
+  "observed_failure": "RED: 16 aserciones fallaron por ausencia de alineación en create-proposal y party-mode; no fue un fallo de sintaxis o entorno.",
+  "red": {
+    "command": "bash tests/test-grill-alignment.sh (baseline antes de modificar las skills)",
+    "status": "failed",
+    "exit_code": 1,
+    "output": "Resultado: 16 errores; faltaban fase de alineación, investigación de hechos, pregunta secuencial, recomendación, confirmación, ledger, no-grill y registro en runner."
+  },
+  "green": {
+    "command": "bash tests/test-grill-alignment.sh",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "21 comprobaciones pasaron; todas las reglas de alineación están presentes."
+  },
+  "suite": {
+    "command": "bash tests/run-all-tests.sh",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "32 suites pasaron, 0 fallaron. bash scripts/validate-all.sh --strict también terminó con 0 errores y 0 warnings."
+  }
+}

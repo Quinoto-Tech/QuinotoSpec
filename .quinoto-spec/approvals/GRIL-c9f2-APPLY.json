@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "approval_id": "GRIL-c9f2-APPLY",
+  "subject": "2026-12-02-grill-informed-proposal-workflow",
+  "action": "apply",
+  "decision": "approved",
+  "requested_by": "agente QuinotoSpec (Apply GRIL-c9f2)",
+  "decided_by": "maintainer (confirmación explícita en la sesión)",
+  "rationale": "El usuario confirmó explícitamente el diseño y pidió crear la propuesta y luego aplicar los cambios acordados en create-proposal y party-mode.",
+  "scope": "Tareas TSK-GRIL-c9f2-001..004: skills create-proposal/party-mode, suite de regresión y registro en tests/run-all-tests.sh. Sin cambios de runtime, manifest, versión ni dependencias.",
+  "decided_at": "2026-12-02T21:57:41+00:00"
+}
