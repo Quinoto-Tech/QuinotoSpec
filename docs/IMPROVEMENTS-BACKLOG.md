@@ -50,7 +50,7 @@ El commit `c4e021d` actualizó la versión a `3.3.0` únicamente en 4 archivos (
    - [`../.cursor-plugin/plugin.json`](../.cursor-plugin/plugin.json) (línea 3: `"version": "3.3.0"`)
 2. **Archivos desincronizados que siguen en `3.2.0`**:
    - [`../README.md`](../README.md) — líneas `5` (badge `version-3.2.0-blue`), `18` (`QuinotoSpec v3.2.0 — Warband: Hird Edition`) y `28` (`La versión 3.2.0 se publica como beta / release candidate`).
-   - [`../README_EN.md`](../README_EN.md) — líneas `5` (badge `version-3.2.0-blue`), `18` y `28`.
+   - `README_EN.md` (eliminado en v3.4.0) — líneas `5` (badge `version-3.2.0-blue`), `18` y `28`.
    - [`../CHANGELOG.md`](../CHANGELOG.md) — línea `9`: la última versión documentada es `## [3.2.0] - 2026-09-25`; no existe sección `## [3.3.0]`.
    - [`ARCHITECTURE.md`](ARCHITECTURE.md) — líneas `11` (`v3.2.0 Hird Edition; Gate 0 + F3.2 bootstrap complete`) y `124` (`Línea base de Gate 0 + F2.5 + F3.2`).
    - [`../V3_ROADMAP.md`](../V3_ROADMAP.md) — línea `12` (`**Version actual:** 3.2.0`).
@@ -61,14 +61,14 @@ El commit `c4e021d` actualizó la versión a `3.3.0` únicamente en 4 archivos (
    - [`../manifest.json`](../manifest.json) líneas `13` (`"approved_exceptions": ["F1.1-F1.7", "F2.3-F2.5", "F3.2", "F3.3"]`) y `137` asignan `F3.3` a `"OpenCode v2 support"`.
    - [`../V3_ROADMAP.md`](../V3_ROADMAP.md) línea `1054` ya utiliza `### F3.3 — Navegacion Contextual de Workflows` (`quinotospec-help`) con tareas pendientes (`T3.3.1`–`T3.3.3`).
 5. **Cobertura incompleta en `validate-all.sh`**:
-   - [`../scripts/validate-all.sh`](../scripts/validate-all.sh) líneas `70-85` solo valida `.version` contra `manifest.json`, `install.sh` y `.cursor-plugin/plugin.json`, ignorando `README.md`, `README_EN.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md` y `V3_ROADMAP.md`.
+   - [`../scripts/validate-all.sh`](../scripts/validate-all.sh) líneas `70-85` solo valida `.version` contra `manifest.json`, `install.sh` y `.cursor-plugin/plugin.json`, ignorando `README.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md` y `V3_ROADMAP.md`.
 
 #### Solución técnica propuesta
 1. Ejecutar [`../scripts/update-version.sh`](../scripts/update-version.sh) `3.3.0` y ampliar el script para que también actualice `docs/ARCHITECTURE.md` (`**Versión**: X.Y.Z`), `V3_ROADMAP.md` (`**Versión actual**: X.Y.Z`) y las líneas comentadas de `install.sh` (`líneas 3 y 1011`).
 2. Añadir la sección `## [3.3.0] - 2026-04-20` en [`../CHANGELOG.md`](../CHANGELOG.md) detallando el soporte para OpenCode v2 (`--opencode`, `--opencode-v1`, `agent-dist/opencode-v2/`, `agent-dist/plugins/opencode-v2/index.js`).
 3. Registrar la entrada append-only correspondiente en [`../.quinoto-spec/changelog/`](../.quinoto-spec/changelog/).
 4. Resolver la colisión de `F3.3` en [`../V3_ROADMAP.md`](../V3_ROADMAP.md) y [`../manifest.json`](../manifest.json): documentar `F3.3` como el hito entregado de OpenCode v2 (o renumerar `quinotospec-help` a `F3.4` en `V3_ROADMAP.md:1054` actualizando la tabla resumen de la línea `1227`).
-5. Extender [`../scripts/validate-all.sh`](../scripts/validate-all.sh) (bloque `3. Version Consistency`, líneas `70-85`) para verificar que `README.md`, `README_EN.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md` y `V3_ROADMAP.md` contengan la versión de `.version`.
+5. Extender [`../scripts/validate-all.sh`](../scripts/validate-all.sh) (bloque `3. Version Consistency`, líneas `70-85`) para verificar que `README.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md` y `V3_ROADMAP.md` contengan la versión de `.version`.
 
 #### Criterios de aceptación / Comandos de verificación
 ```bash
@@ -84,10 +84,10 @@ bash scripts/validate-all.sh --strict
 
 #### Checklist de tareas accionables
 - [x] Actualizar [`../scripts/update-version.sh`](../scripts/update-version.sh) para cubrir `docs/ARCHITECTURE.md`, `V3_ROADMAP.md` e `install.sh:3,1011`.
-- [x] Ejecutar `./scripts/update-version.sh 3.3.0` y verificar los cambios en `README.md`, `README_EN.md`, `docs/ARCHITECTURE.md`, `V3_ROADMAP.md` e `install.sh`.
+- [x] Ejecutar `./scripts/update-version.sh 3.3.0` y verificar los cambios en `README.md`, `docs/ARCHITECTURE.md`, `V3_ROADMAP.md` e `install.sh`.
 - [x] Documentar `## [3.3.0]` en [`../CHANGELOG.md`](../CHANGELOG.md) y crear la entrada v2 en [`../.quinoto-spec/changelog/`](../.quinoto-spec/changelog/).
 - [x] Desambiguar el ID `F3.3` entre [`../manifest.json`](../manifest.json) (`líneas 13, 137`) y [`../V3_ROADMAP.md`](../V3_ROADMAP.md) (`líneas 1054, 1227`).
-- [x] Ampliar [`../scripts/validate-all.sh`](../scripts/validate-all.sh) (`líneas 70-85`) para fallar si `README.md`, `README_EN.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md` o `V3_ROADMAP.md` difieren de `.version`.
+- [x] Ampliar [`../scripts/validate-all.sh`](../scripts/validate-all.sh) (`líneas 70-85`) para fallar si `README.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md` o `V3_ROADMAP.md` difieren de `.version`.
 
 ---
 
@@ -330,7 +330,7 @@ Mientras que `Valkyrie` (`rank.py`), `Mimir` (`index.py` / `search.py`) y `Bifro
 1. **`Huginn & Muninn` (`check.py` invocado por `check.sh`)**:
    - Implementar `agent-dist/skills/quinotospec-huginn-muninn/check.py` (Python 3 stdlib) siguiendo las fórmulas de [`../agent-dist/skills/quinotospec-entropy-calculator/SKILL.md`](../agent-dist/skills/quinotospec-entropy-calculator/SKILL.md): cálculo real de distribución de líneas por archivo (`H_size`), ratio de archivos de test vs código (`H_testing`), acoplamiento de imports y comparación contra el snapshot previo en `.quinoto-spec/metrics/entropy-history.jsonl` para determinar `S_final`, `status` (`HEALTHY` | `WARNING` | `CRITICAL`) y `contract_drift`.
 2. **`Norns` (`norns.py`)**:
-   - Crear `agent-dist/skills/quinotospec-norns/norns.py` con soporte para `--check` (verifica que `.version`, `manifest.json`, `install.sh`, `.cursor-plugin/plugin.json`, `README.md`, `README_EN.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md` y `V3_ROADMAP.md` estén en la misma versión sin modificarlos), `--dry-run` y `--to X.Y.Z`.
+   - Crear `agent-dist/skills/quinotospec-norns/norns.py` con soporte para `--check` (verifica que `.version`, `manifest.json`, `install.sh`, `.cursor-plugin/plugin.json`, `README.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md` y `V3_ROADMAP.md` estén en la misma versión sin modificarlos), `--dry-run` y `--to X.Y.Z`.
 3. **`Skald` (`sync-readme.sh` / `skald.py`)**:
    - Ampliar [`../agent-dist/skills/quinotospec-skald/sync-readme.sh`](../agent-dist/skills/quinotospec-skald/sync-readme.sh) para que `--check` valide:
      - Paridad de tablas entre `README.md` y `README_EN.md`.
