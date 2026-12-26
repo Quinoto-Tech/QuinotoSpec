@@ -18,6 +18,29 @@
 
 </div>
 
+## How QuinotoSpec compares
+
+QuinotoSpec v3.4.0 combines the practices of the four reference frameworks analyzed for this release into a single, IDE-installable methodology. The table below is a qualitative snapshot of their primary focus, not a feature audit; QuinotoSpec's beta and experimental surfaces are detailed in the [Maturity status](#maturity-status-gate-0--f32--f33) right below.
+
+| Capability | **QuinotoSpec** | Superpowers | OpenSpec | Spec-Kit | BMAD-METHOD |
+|------------|-----------------|-------------|----------|----------|-------------|
+| Primary focus | Full SDLC methodology + governance + IDE config | Engineering discipline (TDD, debug, verify) | Spec-driven changes with delta specs | Constitution + CLI workflow engine | Persona-driven agent teams |
+| Discovery → Proposal → Stories → Tasks | ✅ Canonical artifact contract and IDs | — | ◐ Change artifacts (proposal/design/tasks) | ◐ Spec → plan → tasks | ◐ Planning workflows |
+| Context slicing | ✅ 8 discovery files + progressive slicing | ◐ Skills loaded on demand | ◐ Delta spec slices | ◐ Constitution + specs | ◐ Onboarding docs |
+| Delta specs and merge engine | ✅ ADDED / MODIFIED / REMOVED / RENAMED | — | ✅ Core delta-spec workflow | — | — |
+| Artifact DAG and state | ✅ YAML schema, dependency-aware state | — | ✅ DAG with topological sort | ◐ Sequential workflow steps | ◐ Sequential workflow steps |
+| Rules and executable gates | ✅ 18 rules, contract validator, read-only dispatcher | ◐ Discipline skills | ◐ Validation commands | ✅ Constitution + quality checks | ◐ Quality gates / DOK |
+| TDD, debugging, verification | ✅ Skills + structured evidence validation | ✅ Core focus | — | — | ◐ Test/QA steps |
+| Named agents and Party Mode | ✅ 9 personas, 3-layer config, roundtable | — | — | — | ✅ Personas + Party Mode |
+| Adaptive complexity routing | ✅ Quick Fix / Simple / Complex / Enterprise | — | — | — | ✅ Scale-adaptive tracks |
+| Local extensions and presets | ✅ Extensions, presets, 4-layer template resolver | ◐ Composable skills | ◐ Custom schemas | ✅ Extensions and presets | ✅ Modular agents/workflows |
+| Traceability | ✅ Append-only changelog v2, JSON approvals, SHA-256 backups | ◐ Git worktrees | ◐ Change archive | ◐ Spec history | ◐ Generated docs |
+| Multi-IDE installation | ✅ OpenCode, Cursor, Claude Code, Cline, Antigravity | ◐ IDE-specific skills/plugins | ◐ CLI + IDE-agnostic | ◐ CLI + IDE-agnostic | ◐ IDE-agnostic |
+
+✅ native / core capability · ◐ partial or adapter-based · — not a primary focus
+
+See [`V3_ROADMAP.md`](V3_ROADMAP.md) for the feature-by-feature provenance of each capability.
+
 ## Maturity status (Gate 0 + F3.2 + F3.3)
 
 Version 3.4.0 is published as a **beta / release candidate** of Hird Edition. Proposal First and Context Slicing are the product foundation, but some capabilities still depend on agent instructions or partial validators. F1.1–F1.7 add session bootstrap, engineering discipline with evidence validation, constitution, verified review feedback, and optional worktree isolation; Gate 0 includes a read-only dispatcher, validated technical evidence, verifiable backups, and structured human approvals. F2.3 and F2.4 add local extensions/presets, template resolution, and dynamic `AGENTS.md` generation; F3.2 integrates Party Mode into session bootstrap and F3.3 adds native OpenCode v2 support; the known limitations below remain in force.
@@ -89,6 +112,7 @@ The gate is proportional to the change, not to the ceremony:
 ## Table of Contents
 
 - [The Problem](#the-problem)
+- [How QuinotoSpec compares](#how-quinotospec-compares)
 - [Maturity status (Gate 0 + F3.2 + F3.3)](#maturity-status-gate-0--f32--f33)
 - [Use Cases](#use-cases)
 - [Why QuinotoSpec](#why-quinotospec)
