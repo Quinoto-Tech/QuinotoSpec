@@ -1,49 +1,49 @@
-# 08 — Producto y acuerdos (DoR / DoD)
+# 08 — Product and agreements (DoR / DoD)
 
 ## Vision
 
-Demo minima de una API REST para mostrar el flujo QuinotoSpec de punta a punta
-(discovery → propuesta → historias → tareas → changelog) sobre codigo real.
+Minimal REST API demo to show the QuinotoSpec flow end-to-end
+(discovery → proposal → stories → tasks → changelog) on real code.
 
-**Publico**: alguien que evalua QuinotoSpec y quiere ver un `.quinoto-spec/`
-completo sin gastar tokens en un proyecto propio.
+**Audience**: someone evaluating QuinotoSpec who wants to see a complete
+`.quinoto-spec/` without spending tokens on their own project.
 
-## Alcance
+## Scope
 
-| Dentro | Fuera |
-|--------|-------|
-| CRUD basico de usuarios (listar, crear, obtener) | Update y delete |
-| Validacion con pydantic | Autenticacion y autorizacion |
-| Tests con `TestClient` | Base de datos real |
-| `.quinoto-spec/` completo como ejemplo | CI del ejemplo, deploy |
+| In | Out |
+|----|-----|
+| Basic user CRUD (list, create, get) | Update and delete |
+| Validation with pydantic | Authentication and authorization |
+| Tests with `TestClient` | Real database |
+| Complete `.quinoto-spec/` as example | Example CI, deploy |
 
 ## Definition of Ready (DoR)
 
-Una tarea entra al pipeline si:
+A task enters the pipeline if:
 
-- [ ] Existe una propuesta aprobada con prefijo registrado en `prefix-registry.md`
-- [ ] La historia de usuario tiene criterio de aceptacion verificable
-- [ ] Se conoce el archivo o modulo a tocar
-- [ ] El alcance no requiere una decision de producto abierta
+- [ ] There is an approved proposal with prefix registered in `prefix-registry.md`
+- [ ] The user story has a verifiable acceptance criterion
+- [ ] The file or module to touch is known
+- [ ] The scope doesn't require an open product decision
 
 ## Definition of Done (DoD)
 
-Una tarea se considera terminada cuando:
+A task is considered done when:
 
-- [ ] `pytest -v` verde (sin tests nuevos fallando)
-- [ ] El endpoint responde lo documentado en `04-endpoints-and-openapi.md`
-- [ ] No se agregaron dependencias sin registrarlas en `05-data-and-services.md`
-- [ ] Se actualizo el changelog v2 con la entrada correspondiente
-- [ ] La propuesta quedo marcada como completada en `proposal.md`
+- [ ] `pytest -v` is green (no new tests failing)
+- [ ] The endpoint responds as documented in `04-endpoints-and-openapi.md`
+- [ ] No dependencies were added without registering them in `05-data-and-services.md`
+- [ ] The v2 changelog was updated with the corresponding entry
+- [ ] The proposal was marked as completed in `proposal.md`
 
-## Acuerdos del ejemplo
+## Example agreements
 
-- Los datos en memoria son un atajo **explicito**: no se reportan como bug.
-- Cualquier feature nueva (auth, DB, delete) requiere propuesta nueva, no un
-  parche sobre `users-api`.
-- El ejemplo no se despliega: no hay entorno productivo que cuidar.
+- In-memory data is an **explicit** shortcut: it's not reported as a bug.
+- Any new feature (auth, DB, delete) requires a new proposal, not a patch
+  over `users-api`.
+- The example is not deployed: there's no production environment to care for.
 
-## Metricas de exito del playground
+## Playground success metrics
 
-- Un usuario nuevo corre `uvicorn` + `pytest` en menos de 5 minutos.
-- Puede leer el pipeline completo en `.quinoto-spec/` sin abrir el codigo.
+- A new user runs `uvicorn` + `pytest` in less than 5 minutes.
+- They can read the complete pipeline in `.quinoto-spec/` without opening the code.

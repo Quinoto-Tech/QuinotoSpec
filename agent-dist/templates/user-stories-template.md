@@ -1,14 +1,14 @@
 ---
 name: User Stories Template
-description: Formato canónico de user stories con IDs trazables y criterios de aceptación.
+description: Canonical user story format with traceable IDs and acceptance criteria.
 ---
 
 # User Stories ({{PROPOSAL_NAME}})
 
 **Proposal ID:** {{PROPOSAL_ID}}
-**Prefijo:** {{PREFIX}}
-**Estado:** proposed
+**Prefix:** {{PREFIX}}
+**Status:** proposed
 
-| ID | User Story | Criterios de Aceptación | Prioridad | Estimación | Servicio |
+| ID | User Story | Acceptance Criteria | Priority | Estimate | Service |
 |---|---|---|---|---|---|
-| US-{{PREFIX}}-001 | Como **[rol]**, quiero **[acción]**, para **[beneficio]**. | - [ ] Criterio verificable 1<br>- [ ] Criterio verificable 2 | P1 | M | {{SERVICIO}} |
+| US-{{PREFIX}}-001 | As a **[role]**, I want **[action]**, so that **[benefit]**. | - [ ] Verifiable criterion 1<br>- [ ] Verifiable criterion 2 | P1 | M | {{SERVICE}} |

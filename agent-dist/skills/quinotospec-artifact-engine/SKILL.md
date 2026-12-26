@@ -1,96 +1,96 @@
 ---
 name: quinotospec-artifact-engine
-description: Computa el estado del DAG de artefactos basado en el schema YAML — determina que artefactos estan listos, bloqueados o completados
+description: Computes the artifact DAG state based on the YAML schema — determines which artifacts are ready, blocked or completed
 ---
 
 # Artifact Dependency Graph Engine
 
-## Descripcion general
+## Overview
 
-Lee `.quinoto-spec/schema.yaml` y computa el estado de cada artefacto para una propuesta dada, basandose en la existencia de archivos en el filesystem y las dependencias declaradas en el schema.
+Reads `.quinoto-spec/schema.yaml` and computes the state of each artifact for a given proposal, based on file existence in the filesystem and dependencies declared in the schema.
 
-Antes de evaluar estados de lifecycle, consulta `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json`. Los estados `done/ready/blocked` del DAG son distintos de `proposed/in_progress/completed/archived` del contrato de propuesta.
+Before evaluating lifecycle states, consult `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json`. The DAG states `done/ready/blocked` are distinct from the `proposed/in_progress/completed/archived` states of the proposal contract.
 
-**Core principle:** Las dependencias son habilitadores, no compuertas. Saber que esta listo ayuda a decidir que hacer — no fuerza un orden.
+**Core principle:** Dependencies are enablers, not gates. Knowing what is ready helps decide what to do — it does not force an order.
 
-## Modos de Operacion
+## Operation Modes
 
-| Modo | Flag | Output |
+| Mode | Flag | Output |
 |------|------|--------|
-| **Status** | `--status --change <slug>` | Estado de artefactos: done/ready/blocked |
-| **Instructions** | `--instructions <artifact> --change <slug>` | Instrucciones enriquecidas para generar un artefacto |
-| **Validate** | `--validate --change <slug>` | Valida que no haya artefactos creados sin dependencias |
-| **List ready** | `--ready --change <slug>` | Lista solo artefactos listos para crear |
-| **List blocked** | `--blocked --change <slug>` | Lista artefactos bloqueados y por que |
+| **Status** | `--status --change <slug>` | Artifact states: done/ready/blocked |
+| **Instructions** | `--instructions <artifact> --change <slug>` | Enriched instructions for generating an artifact |
+| **Validate** | `--validate --change <slug>` | Validates no artifacts were created without dependencies |
+| **List ready** | `--ready --change <slug>` | Lists only artifacts ready to create |
+| **List blocked** | `--blocked --change <slug>` | Lists blocked artifacts and why |
 
 ---
 
-## Paso 1 — Cargar Schema
+## Step 1 — Load Schema
 
-1. Buscar schema en orden de prioridad:
-   - `.quinoto-spec/schema.yaml` (proyecto local, customizado)
-   - `agent-dist/templates/schema-template.yaml` (default del paquete)
-2. Si no se encuentra ninguno, reportar error y detener.
-3. Parsear YAML: extraer `artifacts`, `apply`, `phases`, `validation`.
-
----
-
-## Paso 2 — Resolver Slug de Propuesta
-
-1. Si se paso `--change <slug>`, usar ese slug.
-2. Si no, buscar propuestas activas en `.quinoto-spec/proposals/`:
-   - Si hay una sola → usarla.
-   - Si hay varias → listar y pedir que se especifique con `--change`.
-   - Si no hay ninguna → reportar y detener.
+1. Search for schema in priority order:
+   - `.quinoto-spec/schema.yaml` (local project, customized)
+   - `agent-dist/templates/schema-template.yaml` (package default)
+2. If none is found, report error and stop.
+3. Parse YAML: extract `artifacts`, `apply`, `phases`, `validation`.
 
 ---
 
-## Paso 3 — Computar Estado del DAG
+## Step 2 — Resolve Proposal Slug
 
-Para cada artefacto definido en el schema:
+1. If `--change <slug>` was passed, use that slug.
+2. If not, search for active proposals in `.quinoto-spec/proposals/`:
+   - If there is only one → use it.
+   - If there are several → list them and ask to specify with `--change`.
+   - If there are none → report and stop.
 
-### 3a — Determinar existencia (filesystem check)
+---
 
-Resolver el glob `generates` reemplazando `{slug}` por el slug de la propuesta:
+## Step 3 — Compute DAG State
 
-| Artefacto | Path resuelto |
-|-----------|---------------|
+For each artifact defined in the schema:
+
+### 3a — Determine existence (filesystem check)
+
+Resolve the `generates` glob by replacing `{slug}` with the proposal slug:
+
+| Artifact | Resolved Path |
+|----------|---------------|
 | proposal | `.quinoto-spec/proposals/{slug}/proposal.md` |
 | delta-specs | `.quinoto-spec/proposals/{slug}/delta-specs/**/*.md` |
 | design | `.quinoto-spec/proposals/{slug}/design.md` |
 | user-stories | `.quinoto-spec/proposals/{slug}/user-stories.md` |
 | tasks | `.quinoto-spec/proposals/{slug}/*_tasks.md` |
 
-- Si el archivo/directorio existe → estado base: `done`
-- Si no existe → estado base: `pending`
+- If the file/directory exists → base state: `done`
+- If it doesn't exist → base state: `pending`
 
-### 3b — Verificar dependencias
+### 3b — Check dependencies
 
-Para artefactos en estado `pending`:
-- Revisar la lista `requires`
-- Si TODAS las dependencias estan `done` → estado final: `ready`
-- Si ALGUNA dependencia esta `pending` o no existe → estado final: `blocked`
-  - Listar cuales dependencias faltan
+For artifacts in `pending` state:
+- Review the `requires` list
+- If ALL dependencies are `done` → final state: `ready`
+- If ANY dependency is `pending` or missing → final state: `blocked`
+  - List which dependencies are missing
 
-### 3c — Artefactos opcionales
+### 3c — Optional artifacts
 
-Si un artefacto tiene `optional: true`:
-- Si no existe, no bloquea a sus dependientes
-- Se muestra como `optional` en el status
-- Se omite del calculo de bloqueo para artefactos que dependen de el
+If an artifact has `optional: true`:
+- If it doesn't exist, it doesn't block its dependents
+- It is shown as `optional` in the status
+- It is omitted from the blocking calculation for artifacts that depend on it
 
 ---
 
-## Paso 4 — Topological Sort
+## Step 4 — Topological Sort
 
-Ordenar los artefactos respetando el DAG de dependencias:
+Sort artifacts respecting the dependency DAG:
 
 ```
-Orden de creacion sugerido (topological sort):
+Suggested creation order (topological sort):
   1. constitution [optional]
   2. discovery [optional]
   3. proposal
-  4. delta-specs  |  design   (paralelo)
+  4. delta-specs  |  design   (parallel)
   5. user-stories
   6. tasks
   7. apply
@@ -98,82 +98,82 @@ Orden de creacion sugerido (topological sort):
 
 ---
 
-## Paso 5 — Generar Output
+## Step 5 — Generate Output
 
-### Modo Status (`--status`)
+### Status mode (`--status`)
 
 ```markdown
 ## Artifact Status — {slug}
 
-| Artefacto | Estado | Dependencias |
-|-----------|--------|-------------|
+| Artifact | State | Dependencies |
+|----------|-------|-------------|
 | proposal | ✅ done | — |
 | delta-specs | ✅ done | ✅ proposal |
 | design | ⏳ ready | ✅ proposal |
 | user-stories | 🔒 blocked | ❌ design (pending) |
 | tasks | 🔒 blocked | ❌ user-stories (blocked) |
 
-**Listos para crear:** design
-**Bloqueados:** user-stories (espera: design), tasks (espera: user-stories)
-**Progreso:** 2/7 artefactos completados
+**Ready to create:** design
+**Blocked:** user-stories (waiting: design), tasks (waiting: user-stories)
+**Progress:** 2/7 artifacts completed
 ```
 
-### Modo Instructions (`--instructions <artifact>`)
+### Instructions mode (`--instructions <artifact>`)
 
-Retorna instrucciones enriquecidas combinando:
-1. `instruction` del schema para ese artefacto
-2. Template path (si existe)
-3. Contexto del proyecto desde `.quinoto-spec/config.yaml` (si existe)
-4. Contenido de artefactos dependencia (para que el agente tenga contexto)
+Returns enriched instructions combining:
+1. `instruction` from the schema for that artifact
+2. Template path (if exists)
+3. Project context from `.quinoto-spec/config.yaml` (if exists)
+4. Content of dependency artifacts (so the agent has context)
 
-### Modo Validate (`--validate`)
+### Validate mode (`--validate`)
 
 ```
-✓ proposal: existe, dependencias satisfechas
-✓ delta-specs: existe, dependencias satisfechas
-⚠ design: NO existe pero user-stories ya fue creado — fuera de orden
-❌ tasks: existe pero user-stories NO existe — dependencia faltante
+✓ proposal: exists, dependencies satisfied
+✓ delta-specs: exists, dependencies satisfied
+⚠ design: does NOT exist but user-stories was already created — out of order
+❌ tasks: exists but user-stories does NOT exist — missing dependency
 ```
 
 ---
 
-## Paso 6 — Manejo de Errores
+## Step 6 — Error Handling
 
-| Error | Accion |
+| Error | Action |
 |-------|--------|
-| Schema YAML no encontrado | Reportar paths buscados, sugerir `@quinotospec.schema-fork` |
-| Schema YAML malformado | Reportar error de parse, mostrar linea |
-| Slug no encontrado | Listar propuestas activas disponibles |
-| Artefacto no definido en schema | Reportar artefactos validos conocidos |
-| Dependencia circular | Detectar y reportar ciclo |
+| YAML schema not found | Report searched paths, suggest `@quinotospec.schema-fork` |
+| Malformed YAML schema | Report parse error, show line |
+| Slug not found | List available active proposals |
+| Artifact not defined in schema | Report known valid artifacts |
+| Circular dependency | Detect and report cycle |
 
 ---
 
-## Integracion con Otros Componentes
+## Integration with Other Components
 
-### Con `quinotospec.status`
-El workflow `@quinotospec.status` invoca este engine con `--status` para cada propuesta activa y agrega la tabla de estado de artefactos al dashboard.
+### With `quinotospec.status`
+The `@quinotospec.status` workflow invokes this engine with `--status` for each active proposal and adds the artifact state table to the dashboard.
 
-### Con `quinotospec-help`
-El skill `quinotospec-help` invoca el engine con `--ready` para sugerir el proximo artefacto a crear.
+### With `quinotospec_help`
+The `quinotospec-help` skill invokes the engine with `--ready` to suggest the next artifact to create.
 
-### Con `quinotospec.suggest-next`
-El skill `quinotospec-suggest-next` usa el engine con `--instructions` para obtener contexto al sugerir la siguiente tarea.
+### With `quinotospec.suggest-next`
+The `quinotospec-suggest-next` skill uses the engine with `--instructions` to get context when suggesting the next task.
 
 ---
 
-## Ejemplos
+## Examples
 
 ```
-# Ver estado de artefactos de una propuesta
+# View artifact states of a proposal
 Skill: quinotospec-artifact-engine --status --change rewards-stabilization
 
-# Ver que artefactos estan listos
+# See which artifacts are ready
 Skill: quinotospec-artifact-engine --ready --change rewards-stabilization
 
-# Obtener instrucciones para crear design
+# Get instructions for creating design
 Skill: quinotospec-artifact-engine --instructions design --change rewards-stabilization
 
-# Validar consistencia del DAG
+# Validate DAG consistency
 Skill: quinotospec-artifact-engine --validate --change rewards-stabilization
 ```

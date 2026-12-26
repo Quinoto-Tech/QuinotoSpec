@@ -1,5 +1,5 @@
-# Registro de Prefijos
+# Prefix Registry
 
-| Prefijo | Nombre | Fecha |
-|---------|--------|-------|
-| USRS-9k1m | API de usuarios CRUD | 2026-08-01 |
+| Prefix | Name | Date |
+|--------|------|------|
+| USRS-9k1m | CRUD Users API | 2026-08-01 |

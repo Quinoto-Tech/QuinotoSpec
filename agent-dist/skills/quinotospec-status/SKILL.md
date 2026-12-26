@@ -1,78 +1,78 @@
 ---
 name: quinotospec-status
-description: Genera un Panel de Control (Dashboard) del estado del proyecto
+description: Generates a Dashboard of the project state
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.status` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.status` command delegates here by file.
 
 # Skill: Status
 
-Este workflow genera un archivo `PROJECT_STATUS.md` en la raíz del proyecto que resume el progreso global, las métricas de valor y el estado de las iniciativas.
+This workflow generates a `PROJECT_STATUS.md` file at the project root that summarizes overall progress, value metrics, and initiative status.
 
-### Instrucciones de Ejecución:
+### Execution Instructions:
 
-1. **Análisis de Propuestas**:
-     - Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json`.
-     - Escanea el directorio `.quinoto-spec/proposals/` (activas) y `.quinoto-spec/proposals/_archived/` (archivadas).
-     - Clasifica estados normalizados: `proposed`, `in_progress`, `completed` y `archived`.
-     - Extrae prioridad, complejidad, prefijo e ID canónico de cada `proposal.md`.
-     - Registra el conteo total: activas vs archivadas.
-     - Lee `**Discovery Date:**` en `.quinoto-spec/discovery/01-stack-profile.md`. Si han pasado más de 30 días desde esa fecha → marcarlo como alerta en la sección `🚨 Alertas y Bloqueos` con el mensaje: *"⏰ El discovery tiene [N] días de antigüedad. Considera ejecutar `@quinotospec.refresh-discovery`."*
+1. **Proposal Analysis**:
+     - Run `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json`.
+     - Scan the `.quinoto-spec/proposals/` directory (active) and `.quinoto-spec/proposals/_archived/` (archived).
+     - Classify normalized states: `proposed`, `in_progress`, `completed` and `archived`.
+     - Extract priority, complexity, prefix and canonical ID from each `proposal.md`.
+     - Record total count: active vs archived.
+     - Read `**Discovery Date:**` in `.quinoto-spec/discovery/01-stack-profile.md`. If more than 30 days have passed since that date → mark it as an alert in the `🚨 Alerts and Blockers` section with the message: *"⏰ The discovery is [N] days old. Consider running `@quinotospec.refresh-discovery`."*
 
-2. **Cálculo de Progreso y Velocidad**:
-     - Usa el snapshot del contrato para contar estados `completed`, `pending`, `in_progress`, `blocked` y `unknown`; no interpretes tablas manualmente.
-     - Para cada propuesta activa, busca archivos `*_tasks.md` primarios; excluye `all_tasks.md` del conteo.
-     - Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` y filtra por fecha para estimar la velocidad del equipo.
+2. **Progress and Velocity Calculation**:
+     - Use the contract snapshot to count `completed`, `pending`, `in_progress`, `blocked` and `unknown` states; do not interpret tables manually.
+     - For each active proposal, find primary `*_tasks.md` files; exclude `all_tasks.md` from the count.
+     - Run `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` and filter by date to estimate team velocity.
 
-3. **Métricas de Valor**:
-     - Ejecuta `@quinotospec.changelog-view --json` para obtener todas las entradas.
-     - Suma todos los valores de `Human Time` ahorrados para dar un total de "Valor Generado por IA". Si el campo no existe en alguna entrada, registrar `N/D` y continuar sin interrumpir el proceso.
+3. **Value Metrics**:
+     - Run `@quinotospec.changelog-view --json` to get all entries.
+     - Sum all `Human Time` saved values for a total "AI-Generated Value". If the field doesn't exist in some entry, record `N/A` and continue without interrupting the process.
 
-4. **Alertas y Bloqueos**:
-     - Ejecuta `@quinotospec.changelog-view --days 14 --json` para detectar inactividad.
-     - Identifica propuestas activas sin cambios en changelog en los últimos 14 días.
-     - Detecta historias con todas sus tareas pendientes (`[ ]`) sin ningún progreso.
-     - Detecta conflictos de propuestas registrados con `⚠️ Conflictos Detectados:`.
+4. **Alerts and Blockers**:
+     - Run `@quinotospec.changelog-view --days 14 --json` to detect inactivity.
+     - Identify active proposals with no changelog changes in the last 14 days.
+     - Detect stories with all tasks pending (`[ ]`) and no progress.
+     - Detect proposal conflicts registered with `⚠️ Conflictos Detectados:`.
 
-5. **Estado de Artefactos por Propuesta (Artifact DAG)**:
-     - Para cada propuesta activa, invocar skill `quinotospec-artifact-engine --status --change {{slug}}`.
-     - Incluir en el dashboard una seccion `## 🔀 Estado de Artefactos` con la tabla de estado (done/ready/blocked) para cada propuesta.
-     - Destacar artefactos `ready` como acciones inmediatas sugeridas.
-     - Si el schema no existe, mostrar: `Schema no encontrado — ejecuta @quinotospec.schema-fork para crear uno.`
+5. **Artifact State per Proposal (Artifact DAG)**:
+     - For each active proposal, invoke skill `quinotospec-artifact-engine --status --change {{slug}}`.
+     - Include a `## 🔀 Artifact State` section in the dashboard with the state table (done/ready/blocked) for each proposal.
+     - Highlight `ready` artifacts as suggested immediate actions.
+     - If the schema doesn't exist, show: `Schema not found — run @quinotospec.schema-fork to create one.`
 
-6. **Prioridad Valhalla (Valkyrie)**:
-     - Ejecutar `python3 agent-dist/skills/quinotospec-valkyrie/rank.py --root . --json`.
-     - Incluir en el dashboard una sección `## 🏆 Prioridad Valhalla` con la tabla rankeada (`#`, Propuesta, Score, Impact, ΔS, Conflictos, Next Action) que devuelve Valkyrie.
-     - Si Valkyrie reporta `cycle_detected: true`, destacar el bloqueo como alerta **BLOCKING** también en `## 🚨 Alertas y Bloqueos`.
-     - Si no hay propuestas activas o no existe `.quinoto-spec/proposals/`, omitir la sección con la nota: `Sin propuestas activas para rankear.`
+6. **Valhalla Priority (Valkyrie)**:
+     - Run `python3 agent-dist/skills/quinotospec-valkyrie/rank.py --root . --json`.
+     - Include a `## 🏆 Valhalla Priority` section in the dashboard with the ranked table (`#`, Proposal, Score, Impact, ΔS, Conflicts, Next Action) returned by Valkyrie.
+     - If Valkyrie reports `cycle_detected: true`, highlight the blocker as a **BLOCKING** alert also in `## 🚨 Alerts and Blockers`.
+     - If there are no active proposals or `.quinoto-spec/proposals/` doesn't exist, omit the section with the note: `No active proposals to rank.`
 
-7. **Actividad Reciente**:
-     - Ejecutar `@quinotospec.changelog-view --limit 5` para obtener los últimos 5 cambios.
-     - Mostrar en la sección `## 🕐 Actividad Reciente`.
+7. **Recent Activity**:
+     - Run `@quinotospec.changelog-view --limit 5` to get the last 5 changes.
+     - Display in the `## 🕐 Recent Activity` section.
 
-8. **Salud de la Metodología**:
-     - Verifica la existencia y contenido de los siguientes artefactos:
-         - ✅/❌ `.quinoto-spec/discovery/` existe y tiene los 8 archivos esperados.
-         - ✅/❌ `08-product-and-agreements.md` tiene contenido más allá de los encabezados.
-         - ✅/❌ `.quinoto-spec/prefix-registry.md` está actualizado y sin duplicados.
-         - ✅/❌ `.quinoto-spec/schema.yaml` existe y es valido.
-         - ✅/❌ `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` pasa sin errores.
+8. **Methodology Health**:
+     - Verify the existence and content of the following artifacts:
+         - ✅/❌ `.quinoto-spec/discovery/` exists and has the 8 expected files.
+         - ✅/❌ `08-product-and-agreements.md` has content beyond headings.
+         - ✅/❌ `.quinoto-spec/prefix-registry.md` is up to date and without duplicates.
+         - ✅/❌ `.quinoto-spec/schema.yaml` exists and is valid.
+         - ✅/❌ `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` passes without errors.
 
-9. **Próximos Pasos Sugeridos** (Blood-Bond):
+9. **Suggested Next Steps** (Blood-Bond):
 
-10. **Generación del Dashboard**:
-    - Crea o actualiza `PROJECT_STATUS.md` con las siguientes secciones en orden:
-        - `# 📊 Dashboard de Proyecto`
-        - `## 📈 Resumen Ejecutivo` (Métricas de Valor Ahorrado + velocidad)
-        - `## 🔀 Estado de Artefactos` (Tabla de estado DAG por propuesta activa)
-        - `## 🏆 Prioridad Valhalla` (Ranking de propuestas vía Valkyrie)
-        - `## 🗺️ Mapa de Ruta y Estado de Iniciativas` (Tabla de Propuestas activas + contador de archivadas)
-        - `## 🚨 Alertas y Bloqueos` (propuestas estancadas, conflictos detectados)
-     - `## 🛠️ Salud de la Metodología` (checks explícitos con ✅/❌)
-     - `## 🕐 Actividad Reciente` (Últimos 5 cambios vía `@quinotospec.changelog-view --limit 5`)
-     - `## ⏭️ Próximos Pasos Sugeridos` (Top 3 acciones recomendadas)
+10. **Dashboard Generation**:
+    - Create or update `PROJECT_STATUS.md` with the following sections in order:
+        - `# 📊 Project Dashboard`
+        - `## 📈 Executive Summary` (Saved Value Metrics + velocity)
+        - `## 🔀 Artifact State` (DAG state table per active proposal)
+        - `## 🏆 Valhalla Priority` (Proposal ranking via Valkyrie)
+        - `## 🗺️ Roadmap and Initiative Status` (Active proposals table + archived counter)
+        - `## 🚨 Alerts and Blockers` (stalled proposals, detected conflicts)
+     - `## 🛠️ Methodology Health` (explicit checks with ✅/❌)
+     - `## 🕐 Recent Activity` (Last 5 changes via `@quinotospec.changelog-view --limit 5`)
+     - `## ⏭️ Suggested Next Steps` (Top 3 recommended actions)
 
-**Instrucción Final OBLIGATORIA (Changelog):**
-Una vez generado el dashboard, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Dashboard Updated
-- **Resumen**: Se generó/actualizó el archivo `PROJECT_STATUS.md` con las métricas y estado actual del proyecto.
+**MANDATORY Final Instruction (Changelog):**
+Once the dashboard is generated, you MUST execute the `quinotospec-update-changelog` skill.
+- **Action Title**: Dashboard Updated
+- **Summary**: Generated/updated `PROJECT_STATUS.md` file with current project metrics and state.

@@ -1,66 +1,66 @@
 ---
 name: quinotospec-extension-install
-description: Instala una extensión local o de catálogo con validación de manifest, staging y registro auditable.
+description: Install a local or catalog extension with manifest validation, staging, and auditable registry.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.extension-install` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.extension-install` command delegates here by file.
 
 # Skill: Extension Install
 
-Instala una extensión sin modificar el core y sin ejecutar hooks automáticamente.
+Install an extension without modifying the core and without automatically running hooks.
 
-## Parámetros
+## Parameters
 
-- `SOURCE`: path local o `catalog:<id>`.
-- `CATALOG`: catálogo opcional cuando `SOURCE` usa `catalog:`.
-- `REPLACE`: solo para una reinstallación explícita; preferí `@quinotospec.extension-update`.
+- `SOURCE`: local path or `catalog:<id>`.
+- `CATALOG`: optional catalog when `SOURCE` uses `catalog:`.
+- `REPLACE`: only for explicit reinstallation; prefer `@quinotospec.extension-update`.
 
-## Pasos
+## Steps
 
-1. Verifica que `SOURCE` sea un directorio local sin symlinks.
-2. Valida `extension.yml`: schema, ID, versión, `provides`, requisitos y hooks.
-3. Ejecuta:
-
-```bash
-python3 agent-dist/skills/quinotospec-extension-manager/extension_manager.py \
-  --root . install --kind extension --source {{SOURCE}} --catalog {{CATALOG}}
-```
-
-4. Verifica `.quinoto-spec/extensions/.registry` y la capa winner con `template_resolver.py`.
-5. Presenta comandos, skills, templates y hooks instalados; no ejecutes `auto` hooks sin confirmación explícita.
-6. Si el proyecto tiene `config.yaml`, añade la extensión a `extensions.active` solo con confirmación.
-7. Registra el cambio con `quinotospec-update-changelog`.
-
-## Errores
-
-- Manifest ausente, inválido, con path inseguro o symlink: detener sin modificar el destino.
-- Source remoto: detener; esta versión solo instala paths locales verificables.
-- ID ya instalado: usar update o `--replace` explícito.
-
-
-## Cuando usar
-
-- Cuando un proyecto necesita capacidades opcionales (checkers, hooks, skills extra) sin modificar el core del paquete
-- Reinstallación explícita con `--replace` (preferir `@quinotospec.extension-update`)
-
-## Pasos de Ejecución
-
-1. Verificar que `SOURCE` sea un directorio local sin symlinks.
-2. Validar `extension.yml`: schema, ID, versión, `provides`, requisitos y hooks.
-3. Ejecutar:
+1. Verify that `SOURCE` is a local directory without symlinks.
+2. Validate `extension.yml`: schema, ID, version, `provides`, requirements, and hooks.
+3. Run:
 
 ```bash
 python3 agent-dist/skills/quinotospec-extension-manager/extension_manager.py \
   --root . install --kind extension --source {{SOURCE}} --catalog {{CATALOG}}
 ```
 
-4. Verificar `.quinoto-spec/extensions/.registry` y la capa winner con `template_resolver.py`.
-5. Presentar comandos, skills, templates y hooks instalados; no ejecutar hooks `auto` sin confirmación explícita.
-6. Si el proyecto tiene `config.yaml`, añadir la extensión a `extensions.active` solo con confirmación.
-7. Registrar el cambio con `quinotospec-update-changelog`.
+4. Verify `.quinoto-spec/extensions/.registry` and the winning layer with `template_resolver.py`.
+5. Present installed commands, skills, templates, and hooks; do not run `auto` hooks without explicit confirmation.
+6. If the project has `config.yaml`, add the extension to `extensions.active` only with confirmation.
+7. Register the change with `quinotospec-update-changelog`.
 
-## Manejo de Errores
+## Errors
 
-- Manifest ausente, inválido, con path inseguro o symlink: detener sin modificar el destino.
-- Source remoto: detener; esta versión solo instala paths locales verificables.
-- ID ya instalado: usar update o `--replace` explícito.
+- Missing, invalid manifest with unsafe path or symlink: stop without modifying the target.
+- Remote source: stop; this version only installs verifiable local paths.
+- ID already installed: use update or explicit `--replace`.
+
+
+## When to use
+
+- When a project needs optional capabilities (checkers, hooks, extra skills) without modifying the package core
+- Explicit reinstallation with `--replace` (prefer `@quinotospec.extension-update`)
+
+## Execution Steps
+
+1. Verify that `SOURCE` is a local directory without symlinks.
+2. Validate `extension.yml`: schema, ID, version, `provides`, requirements, and hooks.
+3. Run:
+
+```bash
+python3 agent-dist/skills/quinotospec-extension-manager/extension_manager.py \
+  --root . install --kind extension --source {{SOURCE}} --catalog {{CATALOG}}
+```
+
+4. Verify `.quinoto-spec/extensions/.registry` and the winning layer with `template_resolver.py`.
+5. Present installed commands, skills, templates, and hooks; do not run `auto` hooks without explicit confirmation.
+6. If the project has `config.yaml`, add the extension to `extensions.active` only with confirmation.
+7. Register the change with `quinotospec-update-changelog`.
+
+## Error Handling
+
+- Missing, invalid manifest with unsafe path or symlink: stop without modifying the target.
+- Remote source: stop; this version only installs verifiable local paths.
+- ID already installed: use update or explicit `--replace`.

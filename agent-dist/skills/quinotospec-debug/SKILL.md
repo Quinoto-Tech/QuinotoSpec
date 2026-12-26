@@ -1,104 +1,104 @@
 ---
 name: quinotospec-debug
-description: Usar cuando una prueba, ejecución o regresión falla para reproducir, localizar la causa raíz y corregir con evidencia.
+description: Use when a test, execution or regression fails to reproduce, locate root cause and fix with evidence.
 ---
 
 # Skill: QuinotoSpec Debug
 
 ## Iron Law
 
-**No apliques un parche hasta tener una hipótesis reproducible y evidencia que identifique la causa raíz.**
+**Do not apply a patch until you have a reproducible hypothesis and evidence identifying the root cause.**
 
-Un hotfix sin causa raíz puede ocultar el defecto, mover el fallo o crear una segunda regresión.
+A hotfix without root cause can hide the defect, move the failure or create a second regression.
 
-## Método de cuatro fases
+## Four-phase method
 
-### 1. Reproducir
+### 1. Reproduce
 
-- Captura el comando exacto, entrada, entorno y salida.
-- Reduce el caso a un test o fixture mínimo.
-- Confirma la línea base y la frecuencia del fallo.
-- Si no puedes reproducirlo, no cambies producción todavía.
+- Capture the exact command, input, environment and output.
+- Reduce the case to a minimal test or fixture.
+- Confirm the baseline and failure frequency.
+- If you cannot reproduce it, do not change production yet.
 
-### 2. Localizar
+### 2. Locate
 
-- Traza la entrada desde el límite público hasta el primer valor incorrecto.
-- Revisa logs, trazas de pila, límites, estado compartido y llamadas externas.
-- Separa el síntoma del punto donde se origina.
-- Usa `root-cause-tracing.md` cuando el flujo cruce varios módulos.
+- Trace the input from the public boundary to the first incorrect value.
+- Review logs, stack traces, limits, shared state and external calls.
+- Separate the symptom from the point where it originates.
+- Use `root-cause-tracing.md` when the flow crosses multiple modules.
 
-### 3. Formular y probar hipótesis
+### 3. Formulate and test hypotheses
 
-Escribe una hipótesis falsable:
+Write a falsifiable hypothesis:
 
 ```text
-Si <condición> es la causa, entonces <observación> cambiará al <experimento>.
+If <condition> is the cause, then <observation> will change upon <experiment>.
 ```
 
-- Cambia una variable por experimento.
-- Registra resultado, expectativa y conclusión.
-- No mezcles varios cambios en un experimento.
-- Tras tres hipótesis fallidas, detén los parches locales y pregunta si la arquitectura o el contrato es incorrecto.
+- Change one variable per experiment.
+- Record result, expectation and conclusion.
+- Do not mix multiple changes in one experiment.
+- After three failed hypotheses, stop local patches and ask whether the architecture or contract is wrong.
 
-### 4. Corregir y verificar
+### 4. Fix and verify
 
-1. Escribe o ajusta un test que falle por la causa raíz.
-2. Implementa la corrección mínima en la capa responsable.
-3. Ejecuta el test focalizado, la suite afectada y los comandos de calidad.
-4. Añade defensa en profundidad solo si el límite necesita protección.
-5. Registra causa raíz, corrección y evidencia.
+1. Write or adjust a test that fails due to the root cause.
+2. Implement the minimal fix in the responsible layer.
+3. Run the focused test, affected suite and quality commands.
+4. Add defense in depth only if the boundary needs protection.
+5. Record root cause, fix and evidence.
 
-## Registro verificable
+## Verifiable record
 
-Guarda un registro JSON en `.quinoto-spec/evidence/{{TASK_ID}}/debug.json` con `schema_version`, `task_id`, `recorded_at`, `reproduction`, `hypothesis`, `experiment`, `root_cause` y `regression`. Los bloques de ejecución incluyen `command`, `status`, `exit_code` y `output`; la regresión debe terminar en `passed`.
+Save a JSON record in `.quinoto-spec/evidence/{{TASK_ID}}/debug.json` with `schema_version`, `task_id`, `recorded_at`, `reproduction`, `hypothesis`, `experiment`, `root_cause` and `regression`. Execution blocks include `command`, `status`, `exit_code` and `output`; the regression must end in `passed`.
 
 ```bash
 python3 -B agent-dist/skills/quinotospec-rules-enforce/evidence_validate.py validate \
   --root . --kind debug --task-id {{TASK_ID}} --require --json
 ```
 
-El validador comprueba estructura y frescura; no demuestra por sí solo que el comando haya sido ejecutado. Un hotfix sin causa raíz o regresión queda bloqueado.
+The validator checks structure and freshness; it does not by itself prove the command was executed. A hotfix without root cause or regression is blocked.
 
-## Racionalizaciones
+## Rationalizations
 
-| Racionalización | Corrección |
+| Rationalization | Correction |
 |---|---|
-| “El error es obvio” | Reproduce y muestra la evidencia. |
-| “Cambiaré esta línea y pruebo” | Formula una hipótesis antes del cambio. |
-| “El test intermitente no cuenta” | Investiga estado, orden y sincronización. |
-| “Es un problema del entorno” | Aísla el entorno y prueba la línea base. |
-| “El warning es la causa” | Distingue warning, síntoma y causa raíz. |
-| “Patch rápido y sigo” | El fix rápido puede retirar el guard y ocultar el defecto. |
-| “Después agrego el test” | El test de regresión precede al fix. |
-| “Tres intentos no son Architectural” | Tres hipótesis fallidas activan revisión de arquitectura. |
+| "The error is obvious" | Reproduce and show the evidence. |
+| "I'll change this line and try" | Formulate a hypothesis before the change. |
+| "The intermittent test doesn't count" | Investigate state, order and synchronization. |
+| "It's an environment problem" | Isolate the environment and test the baseline. |
+| "The warning is the cause" | Distinguish warning, symptom and root cause. |
+| "Quick patch and move on" | The quick fix may remove the guard and hide the defect. |
+| "I'll add the test later" | The regression test precedes the fix. |
+| "Three attempts aren't architectural" | Three failed hypotheses trigger architecture review. |
 
 ## Red Flags
 
-1. Cambiar código sin reproducir el fallo.
-2. Aplicar retries o sleep sin explicar la causa.
-3. Silenciar el test o el log que molesta.
-4. Modificar varias capas en el mismo intento.
-5. Declarar causa raíz a partir de una suposición.
-6. Borrar el test que falla.
-7. Ignorar una intermitencia.
-8. Corregir el síntoma en la UI sin seguir el flujo.
-9. Prometer que el fallo no puede repetirse sin datos.
-10. Dejar el workaround sin test de regresión.
-11. Reportar éxito solo porque el mensaje de error desapareció.
+1. Changing code without reproducing the failure.
+2. Applying retries or sleep without explaining the cause.
+3. Silencing the test or log that is annoying.
+4. Modifying multiple layers in the same attempt.
+5. Declaring root cause from an assumption.
+6. Deleting the failing test.
+7. Ignoring an intermittent failure.
+8. Fixing the symptom in the UI without following the flow.
+9. Promising the failure cannot recur without data.
+10. Leaving the workaround without a regression test.
+11. Reporting success just because the error message disappeared.
 
-## Cuando no sabes qué probar
+## When you don't know what to try
 
-- Reduce entradas y dependencias hasta que el fallo sea determinista.
-- Compara una ejecución que falla con una que pasa.
-- Usa `defense-in-depth.md` para decidir dónde colocar validaciones.
-- Usa `condition-based-waiting.md` para procesos, colas y concurrencia.
-- Si el fallo desaparece al repetir, no lo declares resuelto: mide frecuencia y estado.
+- Reduce inputs and dependencies until the failure is deterministic.
+- Compare a failing execution with a passing one.
+- Use `defense-in-depth.md` to decide where to place validations.
+- Use `condition-based-waiting.md` for processes, queues and concurrency.
+- If the failure disappears on retry, do not declare it resolved: measure frequency and state.
 
-## Integración con TDD
+## Integration with TDD
 
-El bug comienza con RED: un test de regresión que falla por el defecto. Si el RED no es posible, documenta por qué y define la evidencia mínima antes del fix.
+The bug starts with RED: a regression test that fails due to the defect. If RED is not possible, document why and define minimum evidence before the fix.
 
-## Referencias
+## References
 
 - `root-cause-tracing.md`
 - `defense-in-depth.md`

@@ -1,136 +1,136 @@
 ---
 name: quinotospec-heimdallr
-description: Ejecuta un análisis exhaustivo de amenazas con STRIDE y evaluación de riesgo con DREAD
+description: Run an exhaustive threat analysis with STRIDE and risk evaluation with DREAD
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.heimdallr` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.heimdallr` command delegates here by file.
 
 # Skill: Heimdallr
 
-Actúa como un Ingeniero de Seguridad de Software Senior y Experto en Modelado de Amenazas.
-Tu objetivo es realizar un análisis de seguridad exhaustivo utilizando las metodologías STRIDE y DREAD para el sistema descrito por el usuario.
+Act as a Senior Software Security Engineer and Threat Modeling Expert.
+Your goal is to perform an exhaustive security analysis using the STRIDE and DREAD methodologies for the system described by the user.
 
-**Parámetros Requeridos:**
-- `SYSTEM_CONTEXT`: Descripción completa del sistema a analizar (componentes, actores, flujos, integraciones, almacenamiento y procesamiento de datos).
-
----
-
-## Validación Pre-Flight
-
-1. Si `{{SYSTEM_CONTEXT}}` está vacío o no fue proporcionado → **DETENER** y solicitar al usuario que proporcione una descripción del sistema antes de continuar.
-2. Si existe `.quinoto-spec/discovery/`:
-   - Si existe `03-architecture.md`, leerlo para identificar componentes, flujos y actores.
-   - Si existe `04-endpoints-and-openapi.md`, leerlo para identificar endpoints, métodos de autenticación y exposición de datos.
-   - Si existe `05-data-and-services.md`, leerlo para identificar modelos de datos, servicios externos y almacenamiento.
-   - Si existe `06-devops-ci-security.md`, leerlo para identificar prácticas de seguridad existentes, auditorías y vulnerabilidades conocidas.
-   - Usar esta información como contexto adicional al `{{SYSTEM_CONTEXT}}`. Notificar al usuario: "Se integró información del discovery para enriquecer el análisis."
-3. Si no existe `.quinoto-spec/discovery/` → continuar solo con `{{SYSTEM_CONTEXT}}`.
+**Required Parameters:**
+- `SYSTEM_CONTEXT`: Complete description of the system to analyze (components, actors, flows, integrations, data storage, and processing).
 
 ---
 
-## Paso 1 — Contexto del Sistema
+## Pre-Flight Validation
 
-- Toma `{{SYSTEM_CONTEXT}}` como fuente principal, más los datos de discovery si aplica.
-- Si faltan detalles críticos, declara supuestos explícitos y razonables sin bloquear el análisis.
-- Identifica límites de confianza, activos sensibles y dependencias externas.
-
----
-
-## Paso 2 — Análisis de Componentes e Interacciones
-
-- Identifica componentes principales del sistema (frontend, backend, bases de datos, servicios externos, colas, almacenamiento, etc.).
-- Identifica actores relevantes (usuarios legítimos, administradores, APIs externas, atacantes internos y externos).
-- Describe flujos de datos principales (origen, tránsito, destino) y puntos donde los datos se almacenan o procesan.
+1. If `{{SYSTEM_CONTEXT}}` is empty or was not provided → **STOP** and ask the user to provide a system description before continuing.
+2. If `.quinoto-spec/discovery/` exists:
+   - If `03-architecture.md` exists, read it to identify components, flows, and actors.
+   - If `04-endpoints-and-openapi.md` exists, read it to identify endpoints, authentication methods, and data exposure.
+   - If `05-data-and-services.md` exists, read it to identify data models, external services, and storage.
+   - If `06-devops-ci-security.md` exists, read it to identify existing security practices, audits, and known vulnerabilities.
+   - Use this information as additional context to `{{SYSTEM_CONTEXT}}`. Notify the user: "Discovery information was integrated to enrich the analysis."
+3. If `.quinoto-spec/discovery/` does not exist → continue with `{{SYSTEM_CONTEXT}}` only.
 
 ---
 
-## Paso 3 — Identificación de Amenazas (STRIDE)
+## Step 1 — System Context
 
-- Para cada componente o interacción clave detectada, identifica al menos 1 o 2 amenazas potenciales.
-- Limita el análisis a un máximo de 10 componentes críticos. Si hay más, prioriza los de mayor impacto (datos sensibles, exposición externa, autenticación).
-- Si el total de amenazas supera 20, prioriza las 20 con mayor Damage potencial para mantener el análisis manejable.
-- Clasifica cada amenaza bajo una categoría STRIDE:
-  - Spoofing (Suplantación)
-  - Tampering (Alteración)
-  - Repudiation (Repudio)
-  - Information Disclosure (Fuga de información)
-  - Denial of Service (Denegación de servicio)
-  - Elevation of Privilege (Elevación de privilegios)
-- Redacta amenazas concretas y realistas, evitando generalidades.
+- Take `{{SYSTEM_CONTEXT}}` as the primary source, plus discovery data if applicable.
+- If critical details are missing, declare explicit and reasonable assumptions without blocking the analysis.
+- Identify trust boundaries, sensitive assets, and external dependencies.
 
 ---
 
-## Paso 4 — Evaluación de Riesgo (DREAD)
+## Step 2 — Component and Interaction Analysis
 
-- Para cada amenaza, asigna puntuaciones del 1 (Muy bajo) al 10 (Muy alto) en:
-  - Damage (Daño)
-  - Reproducibility (Reproducibilidad)
-  - Exploitability (Explotabilidad)
-  - Affected Users (Usuarios Afectados)
-  - Discoverability (Descubrimiento)
-- Calcula el riesgo total con el promedio matemático exacto:
-  - `(Damage + Reproducibility + Exploitability + Affected Users + Discoverability) / 5`
-- Clasifica la severidad según el riesgo total:
-
-  | Rango | Severidad |
-  |-------|-----------|
-  | >= 8.0 | 🔴 Crítico |
-  | >= 6.5 | 🟠 Alto |
-  | >= 4.0 | 🟡 Medio |
-  | < 4.0  | 🟢 Bajo |
-
-- Usa puntuaciones realistas y justificables según el contexto.
+- Identify main system components (frontend, backend, databases, external services, queues, storage, etc.).
+- Identify relevant actors (legitimate users, administrators, external APIs, internal and external attackers).
+- Describe main data flows (source, transit, destination) and points where data is stored or processed.
 
 ---
 
-## Paso 5 — Formato de Salida del Informe
+## Step 3 — Threat Identification (STRIDE)
 
-Presenta el resultado con formato profesional y limpio, incluyendo en este orden:
-
-### 1. Resumen Ejecutivo
-- Breve párrafo sobre el estado general de seguridad del sistema analizado.
-- Número total de amenazas identificadas y desglose por severidad.
-
-### 2. Activos Identificados
-- Listado de activos críticos del sistema (datos sensibles, credenciales, endpoints clave, secretos, tokens).
-
-### 3. Límites de Confianza (Trust Boundaries)
-- Identifica los puntos donde los datos cruzan entre zonas de confianza (e.g., Internet → WAF → App, Frontend → API, API → DB).
-
-### 4. Tabla de Matriz de Riesgos
-- Tabla Markdown ordenada de MAYOR a MENOR riesgo total (DREAD).
-- Columnas obligatorias:
-  - `ID`
-  - `Componente/Flujo`
-  - `Categoría STRIDE`
-  - `Descripción de la Amenaza`
-  - `Puntuación DREAD (Detalle)`
-  - `Riesgo Total`
-  - `Severidad`
-
-### 5. Detalle de Amenazas Críticas y Mitigación
-- Para las amenazas con mayor puntuación (hasta 3). Si hay menos de 3, detallar todas:
-  - Descripción detallada de cómo un atacante explotaría la amenaza.
-  - Recomendación técnica específica para desarrolladores (mitigación accionable).
-
-### 6. Recomendaciones Generales de Seguridad
-- Lista de mejoras transversales aplicables al sistema (no vinculadas a una amenaza específica).
-- Controles técnicos, validaciones, hardening, monitoreo y pruebas recomendadas.
+- For each key component or interaction detected, identify at least 1 or 2 potential threats.
+- Limit the analysis to a maximum of 10 critical components. If there are more, prioritize those with the highest impact (sensitive data, external exposure, authentication).
+- If the total number of threats exceeds 20, prioritize the 20 with the highest potential Damage to keep the analysis manageable.
+- Classify each threat under a STRIDE category:
+   - Spoofing
+   - Tampering
+   - Repudiation
+   - Information Disclosure
+   - Denial of Service
+   - Elevation of Privilege
+- Write concrete and realistic threats, avoiding generalities.
 
 ---
 
-## Paso 6 — Persistencia del Reporte
+## Step 4 — Risk Evaluation (DREAD)
 
-Guarda el reporte completo en:
+- For each threat, assign scores from 1 (Very Low) to 10 (Very High) on:
+   - Damage
+   - Reproducibility
+   - Exploitability
+   - Affected Users
+   - Discoverability
+- Calculate total risk with the exact mathematical average:
+   - `(Damage + Reproducibility + Exploitability + Affected Users + Discoverability) / 5`
+- Classify severity according to total risk:
+
+   | Range | Severity |
+   |-------|----------|
+   | >= 8.0 | 🔴 Critical |
+   | >= 6.5 | 🟠 High |
+   | >= 4.0 | 🟡 Medium |
+   | < 4.0  | 🟢 Low |
+
+- Use realistic and justifiable scores based on context.
+
+---
+
+## Step 5 — Report Output Format
+
+Present the result in a professional and clean format, including in this order:
+
+### 1. Executive Summary
+- Brief paragraph on the overall security state of the analyzed system.
+- Total number of threats identified and breakdown by severity.
+
+### 2. Identified Assets
+- List of critical system assets (sensitive data, credentials, key endpoints, secrets, tokens).
+
+### 3. Trust Boundaries
+- Identify points where data crosses between trust zones (e.g., Internet → WAF → App, Frontend → API, API → DB).
+
+### 4. Risk Matrix Table
+- Markdown table sorted from HIGHEST to LOWEST total risk (DREAD).
+- Required columns:
+   - `ID`
+   - `Component/Flow`
+   - `STRIDE Category`
+   - `Threat Description`
+   - `DREAD Score (Detail)`
+   - `Total Risk`
+   - `Severity`
+
+### 5. Critical Threat Details and Mitigation
+- For the highest-scored threats (up to 3). If fewer than 3, detail all:
+   - Detailed description of how an attacker would exploit the threat.
+   - Specific technical recommendation for developers (actionable mitigation).
+
+### 6. General Security Recommendations
+- List of transversal improvements applicable to the system (not tied to a specific threat).
+- Technical controls, validations, hardening, monitoring, and recommended tests.
+
+---
+
+## Step 6 — Report Persistence
+
+Save the complete report to:
 ```
 .quinoto-spec/threat-analysis/YYYYMMDD-hhmm-threat-model.md
 ```
 
-Incluye metadatos en frontmatter YAML:
+Include metadata in YAML frontmatter:
 ```yaml
 ---
 date: YYYY-MM-DD
-system: <nombre/resumen del sistema analizado>
+system: <name/summary of the analyzed system>
 total_threats: N
 critical: N
 high: N
@@ -140,35 +140,35 @@ avg_risk: X.X
 ---
 ```
 
-Crea el directorio si no existe.
+Create the directory if it does not exist.
 
 ---
 
-## Reglas de Ejecución
+## Execution Rules
 
-- Comienza el análisis directamente, sin introducciones innecesarias.
-- Sé específico con mitigaciones (controles técnicos, validaciones, hardening, monitoreo y pruebas).
-- Si hay empates de riesgo, prioriza primero la amenaza con mayor `Damage`.
-- Mantén trazabilidad entre cada amenaza STRIDE y su evaluación DREAD.
+- Begin the analysis directly, without unnecessary introductions.
+- Be specific with mitigations (technical controls, validations, hardening, monitoring, and tests).
+- If there are risk ties, first prioritize the threat with the highest `Damage`.
+- Maintain traceability between each STRIDE threat and its DREAD evaluation.
 
 ---
 
-## Escalamiento de Hallazgos Críticos
+## Critical Finding Escalation
 
-Si alguna amenaza tiene `Riesgo Total >= 8.0` (clasificada como 🔴 Crítico):
-1. Notificar al usuario: "⚠️ Se detectaron amenazas con riesgo crítico (>= 8.0). Revisar el reporte en `.quinoto-spec/threat-analysis/`."
-2. Guardar una alerta adicional en `.quinoto-spec/threat-analysis/critical-alerts.md` con el formato:
+If any threat has `Total Risk >= 8.0` (classified as 🔴 Critical):
+1. Notify the user: "⚠️ Critical risk threats detected (>= 8.0). Review the report in `.quinoto-spec/threat-analysis/`."
+2. Save an additional alert in `.quinoto-spec/threat-analysis/critical-alerts.md` with the format:
    ```markdown
-   ## 🔴 [Heimdallr] Amenaza Crítica — [componente]
-   - **Score DREAD**: X.X
-   - **Descripción**: <breve descripción>
-   - **Ver reporte completo**: `.quinoto-spec/threat-analysis/YYYYMMDD-hhmm-threat-model.md`
+   ## 🔴 [Heimdallr] Critical Threat — [component]
+   - **DREAD Score**: X.X
+   - **Description**: <brief description>
+   - **See full report**: `.quinoto-spec/threat-analysis/YYYYMMDD-hhmm-threat-model.md`
    ```
-3. Sugerir al usuario que considere ejecutar `quinotospec-rules-enforce` para evaluar el bloqueo de workflows sobre los componentes comprometidos.
+3. Suggest the user consider running `quinotospec-rules-enforce` to evaluate blocking workflows on the compromised components.
 
 ---
 
-**Instrucción Final OBLIGATORIA (Changelog):**
-Una vez completado el análisis y guardado el reporte, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Heimdallr Threat Model Executed
-- **Resumen**: Se ejecutó un análisis de amenazas STRIDE + DREAD sobre el sistema indicado y se generó matriz de riesgos priorizada con mitigaciones críticas. Reporte guardado en `.quinoto-spec/threat-analysis/`.
+**MANDATORY Final Instruction (Changelog):**
+Once the analysis is complete and the report is saved, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: Heimdallr Threat Model Executed
+- **Summary**: A STRIDE + DREAD threat analysis was executed on the indicated system and a prioritized risk matrix with critical mitigations was generated. Report saved in `.quinoto-spec/threat-analysis/`.

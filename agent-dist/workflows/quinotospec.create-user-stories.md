@@ -1,5 +1,5 @@
 ---
-description: Generar user stories basadas en una propuesta existente
+description: Generate user stories based on an existing proposal
 ---
 
 # Command: create-user-stories

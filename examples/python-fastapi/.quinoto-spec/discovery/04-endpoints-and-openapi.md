@@ -1,29 +1,29 @@
-# 04 — Endpoints y contrato
+# 04 — Endpoints and contract
 
-No hay archivo OpenAPI versionado: FastAPI genera el schema en runtime
-(`/docs` para Swagger UI y `/openapi.json` para el contrato).
+There is no versioned OpenAPI file: FastAPI generates the schema at runtime
+(`/docs` for Swagger UI and `/openapi.json` for the contract).
 
 ## Endpoints
 
-| Metodo | Ruta | Body | Respuesta OK | Errores |
-|--------|------|------|--------------|---------|
+| Method | Route | Body | OK Response | Errors |
+|--------|-------|------|-------------|--------|
 | GET | `/` | — | 200 `{"status":"ok","message":"..."}` | — |
 | GET | `/health` | — | 200 `{"status":"healthy"}` | — |
 | GET | `/users/` | — | 200 `[User]` | — |
-| POST | `/users/` | `UserCreate` | 201 `User` | 422 si el body no valida |
-| GET | `/users/{user_id}` | — | 200 `User` | 404 si no existe |
+| POST | `/users/` | `UserCreate` | 201 `User` | 422 if body doesn't validate |
+| GET | `/users/{user_id}` | — | 200 `User` | 404 if not found |
 
-## Modelos de entrada y salida
+## Input and output models
 
 ```text
-UserCreate (entrada)      User (salida)
+UserCreate (input)        User (output)
 -------------------       ---------------------
 username: str             id: int
 email: str                username: str
                           email: str
 ```
 
-## Ejemplo de uso
+## Usage example
 
 ```bash
 curl -s -X POST localhost:8000/users/ \
@@ -35,15 +35,15 @@ curl -s localhost:8000/users/1
 curl -s localhost:8000/users/99    # {"detail":"User not found"} (404)
 ```
 
-## Observaciones de contrato
+## Contract notes
 
-- Las rutas de coleccion llevan **barra final** (`/users/`) por como esta
-  declarado el router (`APIRouter(prefix="/users")` + `@router.get("/")`).
-  `/users` sin barra responde **307** hacia `/users/` (redirect_slashes de
-  Starlette): si se consume desde un cliente que no sigue redirects, el body
-  llega vacio. Los tests del ejemplo usan `/users/`.
+- Collection routes have a **trailing slash** (`/users/`) because of how the
+  router is declared (`APIRouter(prefix="/users")` + `@router.get("/")`).
+  `/users` without slash responds **307** to `/users/` (Starlette's
+  redirect_slashes): if consumed from a client that doesn't follow redirects,
+  the body arrives empty. The example tests use `/users/`.
 
-- El `id` se deriva de `len(users_db) + 1`: si en el futuro se borran usuarios,
-  pueden repetirse ids. Hoy no hay endpoint de borrado, asi que no ocurre.
-- `email` no se valida con `EmailStr` (pydantic lo permite con `pydantic[email]`).
-- No hay paginacion ni filtros: `GET /users` devuelve la lista completa.
+- The `id` is derived from `len(users_db) + 1`: if users are deleted in the
+  future, ids may repeat. There's no delete endpoint today, so it doesn't happen.
+- `email` is not validated with `EmailStr` (pydantic allows it with `pydantic[email]`).
+- There's no pagination or filters: `GET /users` returns the complete list.

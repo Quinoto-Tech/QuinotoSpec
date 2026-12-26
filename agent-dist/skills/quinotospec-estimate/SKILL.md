@@ -1,79 +1,79 @@
 ---
 name: quinotospec-estimate
-description: Estima la complejidad y esfuerzo de una propuesta analizando servicios afectados, archivos, tipo de cambio y riesgos. Soporta comparación contra resultados reales.
+description: Estimates the complexity and effort of a proposal by analyzing affected services, files, change type and risks. Supports comparison against actual results.
 ---
 
 # Skill: Estimate
 
-Calcula una estimación de complejidad para una propuesta QuinotoSpec basada en métricas objetivas extraídas del `proposal.md`. Útil para planificación de sprints y priorización.
+Calculates a complexity estimation for a QuinotoSpec proposal based on objective metrics extracted from `proposal.md`. Useful for sprint planning and prioritization.
 
-## Instrucciones de Ejecución
+## Execution Instructions
 
-### Paso 1 - Recibir input
+### Step 1 - Receive input
 
-Recibir uno de:
-- `--proposal-slug {{SLUG}}`: lee el `proposal.md` existente y estima
-- `--from-description "{{TEXTO}}"`: estima desde una descripción libre (modo rápido, menos preciso)
-- `--compare --proposal-slug {{SLUG}}`: compara estimación vs resultado real (requiere changelog)
+Receive one of:
+- `--proposal-slug {{SLUG}}`: reads the existing `proposal.md` and estimates
+- `--from-description "{{TEXT}}"`: estimates from a free-form description (quick mode, less accurate)
+- `--compare --proposal-slug {{SLUG}}`: compares estimation vs actual result (requires changelog)
 
-### Paso 2 - Extraer factores del proposal.md
+### Step 2 - Extract factors from proposal.md
 
-Del archivo `proposal.md`, extraer:
+From the `proposal.md` file, extract:
 
-| Factor | Sección | Peso |
-|--------|---------|------|
-| Servicios afectados | Metadatos → `**Servicios Afectados**` | +1 por servicio |
-| Archivos modificados | `**Impacto en el Sistema**` → archivos existentes listados | +0.5 por archivo |
-| Archivos nuevos | `**Impacto en el Sistema**` → archivos por crear | +1 por archivo |
-| Dependencias nuevas | `**Impacto en el Sistema**` → tooling/libs mencionados | +0.5 por dependencia |
-| Fases del plan | `**Plan de Implementación**` → filas en tabla | +0.5 por fase |
-| Riesgos altos | `**Riesgos y Mitigaciones**` → riesgos con impacto Alto | +1 por riesgo alto |
-| Tipo de cambio | Inferir del `**Resumen Ejecutivo**` y `**Problema Actual**` | Ver tabla abajo |
+| Factor | Section | Weight |
+|--------|---------|--------|
+| Affected services | Metadata → `**Affected Services**` | +1 per service |
+| Modified files | `**System Impact**` → existing files listed | +0.5 per file |
+| New files | `**System Impact**` → files to create | +1 per file |
+| New dependencies | `**System Impact**` → tooling/libs mentioned | +0.5 per dependency |
+| Plan phases | `**Implementation Plan**` → rows in table | +0.5 per phase |
+| High risks | `**Risks and Mitigations**` → risks with High impact | +1 per high risk |
+| Change type | Infer from `**Executive Summary**` and `**Current Problem**` | See table below |
 
-### Paso 3 - Peso por tipo de cambio
+### Step 3 - Weight by change type
 
-| Tipo | Peso extra | Razón |
-|------|-----------|-------|
-| Nueva feature | +0 | Baseline |
-| Mejora/enhancement | +0.5 | Requiere entender código existente |
-| Bugfix | +1 | Requiere debugging + tests de regresión |
-| Refactor | +2 | Alto riesgo de regresión, sin cambios visibles |
-| Migración | +3 | Riesgo máximo, compatibilidad hacia atrás |
-| Breaking change | +2 | Impacto en consumidores |
+| Type | Extra weight | Reason |
+|------|-------------|--------|
+| New feature | +0 | Baseline |
+| Improvement/enhancement | +0.5 | Requires understanding existing code |
+| Bugfix | +1 | Requires debugging + regression tests |
+| Refactor | +2 | High regression risk, no visible changes |
+| Migration | +3 | Maximum risk, backward compatibility |
+| Breaking change | +2 | Impact on consumers |
 
-### Paso 4 - Calcular score y complejidad
-
-```
-SCORE = suma de todos los factores (servicios + archivos + dependencias + fases + riesgos + tipo)
-
-Escala:
-  SCORE 1-5   → Complejidad: Baja    → ~1-3 días
-  SCORE 6-12  → Complejidad: Media   → ~3-8 días
-  SCORE 13+   → Complejidad: Alta    → ~8-20 días
-```
-
-Si el proposal.md ya declara una `**Complejidad**`, comparar con la estimación calculada. Si hay discrepancia > 1 nivel, advertir:
-```
-⚠️ Complejidad declarada: {{DECLARADA}} | Estimada: {{CALCULADA}}
-La estimación difiere significativamente. ¿Revisar?
-```
-
-### Paso 5 - Modo comparación (--compare)
-
-Si se usa `--compare`:
-1. Leer `proposal.md` para obtener la estimación original
-2. Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` y busca entradas relacionadas.
-3. Extraer `time_saved` de la salida normalizada, aceptando tanto `Tiempo Ahorrado` como `Time Saved`.
-4. Comparar tiempo estimado vs tiempo real
-5. Calcular precisión: `(real / estimado) * 100`
-6. Reportar:
+### Step 4 - Calculate score and complexity
 
 ```
-Comparación — {{PROPOSAL_SLUG}}
+SCORE = sum of all factors (services + files + dependencies + phases + risks + type)
+
+Scale:
+  SCORE 1-5   → Complexity: Low     → ~1-3 days
+  SCORE 6-12  → Complexity: Medium  → ~3-8 days
+  SCORE 13+   → Complexity: High    → ~8-20 days
+```
+
+If proposal.md already declares a `**Complexity**`, compare with the calculated estimation. If there is a discrepancy > 1 level, warn:
+```
+⚠️ Declared complexity: {{DECLARED}} | Estimated: {{CALCULATED}}
+The estimation differs significantly. Review?
+```
+
+### Step 5 - Comparison mode (--compare)
+
+If using `--compare`:
+1. Read `proposal.md` to get the original estimation
+2. Run `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` and search for related entries.
+3. Extract `time_saved` from the normalized output, accepting both `Tiempo Ahorrado` and `Time Saved`.
+4. Compare estimated time vs actual time
+5. Calculate accuracy: `(actual / estimated) * 100`
+6. Report:
+
+```
+Comparison — {{PROPOSAL_SLUG}}
 ────────────────────────────────
-Complejidad estimada:  {{ESTIMADA}} (~{{N}} días)
-Complejidad real:       Tiempo IA: {{T_IA}} / Tiempo Humano: {{T_HUMANO}}
-Precisión:              {{PRECISION}}%
+Estimated complexity:  {{ESTIMATED}} (~{{N}} days)
+Actual complexity:     AI Time: {{T_AI}} / Human Time: {{T_HUMAN}}
+Accuracy:              {{ACCURACY}}%
 ────────────────────────────────
 ```
 
@@ -82,48 +82,48 @@ Precisión:              {{PRECISION}}%
 ```json
 {
   "proposal_slug": "auth-jwt",
-  "estimated_complexity": "Media",
+  "estimated_complexity": "Medium",
   "score": 9.5,
   "estimated_days": "3-8",
   "breakdown": {
-    "servicios_afectados": 2,
-    "archivos_modificados": 4,
-    "archivos_nuevos": 2,
-    "dependencias_nuevas": 1,
-    "fases": 3,
-    "riesgos_altos": 1,
-    "tipo_cambio": "Nueva feature"
+    "affected_services": 2,
+    "modified_files": 4,
+    "new_files": 2,
+    "new_dependencies": 1,
+    "phases": 3,
+    "high_risks": 1,
+    "change_type": "New feature"
   }
 }
 ```
 
-## Modos y Flags
+## Modes and Flags
 
-| Flag | Descripción |
+| Flag | Description |
 |------|-------------|
-| `--proposal-slug {{SLUG}}` | Estimar desde proposal.md existente |
-| `--from-description "..."` | Estimación rápida desde texto libre |
-| `--compare` | Comparar estimación vs tiempo real del changelog |
-| `--json` | Output en formato JSON |
-| `--brief` | Solo complejidad y score, sin desglose |
+| `--proposal-slug {{SLUG}}` | Estimate from existing proposal.md |
+| `--from-description "..."` | Quick estimation from free text |
+| `--compare` | Compare estimation vs actual changelog time |
+| `--json` | JSON output format |
+| `--brief` | Complexity and score only, no breakdown |
 
-## Ejemplos
+## Examples
 
 ```
 @quinotospec-estimate --proposal-slug auth-jwt
 @quinotospec-estimate --proposal-slug auth-jwt --json
-@quinotospec-estimate --from-description "Agregar login con JWT al auth-service, modificar gateway y crear tabla de sesiones"
+@quinotospec-estimate --from-description "Add JWT login to auth-service, modify gateway and create sessions table"
 @quinotospec-estimate --compare --proposal-slug pay-v2
 ```
 
-## Integración
+## Integration
 
-Esta skill es llamada automáticamente por:
-- `@quinotospec.sprint.plan`: para estimar capacidad del sprint
-- `@quinotospec.create-proposal`: puede usarse para validar la complejidad declarada
+This skill is automatically called by:
+- `@quinotospec.sprint.plan`: to estimate sprint capacity
+- `@quinotospec.create-proposal`: can be used to validate declared complexity
 
-## Notas
+## Notes
 
-- La estimación es orientativa. Factores humanos (experiencia del dev, interrupciones) no se modelan.
-- En modo `--from-description`, la precisión es menor (no hay archivos ni fases concretas).
-- El modo `--compare` requiere que el changelog tenga entradas con `**Tiempo Ahorrado**`.
+- The estimation is indicative. Human factors (developer experience, interruptions) are not modeled.
+- In `--from-description` mode, accuracy is lower (no concrete files or phases).
+- The `--compare` mode requires the changelog to have entries with `**Time Saved**`.

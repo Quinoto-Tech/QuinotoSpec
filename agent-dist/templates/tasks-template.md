@@ -1,14 +1,14 @@
 ---
 name: Tasks Template
-description: Formato canónico de tareas con relación explícita a user stories y estado checkbox.
+description: Canonical task format with explicit relationship to user stories and checkbox status.
 ---
 
-# Plan de Tareas ({{PROPOSAL_NAME}} — {{USER_STORY_ID}})
+# Task Plan ({{PROPOSAL_NAME}} — {{USER_STORY_ID}})
 
 **Proposal ID:** {{PROPOSAL_ID}}
-**Prefijo:** {{PREFIX}}
-**Estado:** proposed
+**Prefix:** {{PREFIX}}
+**Status:** proposed
 
-| ID | Tipo | Título | Descripción | Historia Relacionada | Servicio | Archivos a Modificar | Estimación | Prioridad | Dependencias | Estado |
+| ID | Type | Title | Description | Related Story | Service | Files to Modify | Estimate | Priority | Dependencies | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TSK-{{PREFIX}}-001 | {{TIPO}} | {{TITULO}} | {{DESCRIPCION}} | {{USER_STORY_ID}} | {{SERVICIO}} | {{ARCHIVOS}} | M | P1 | — | [ ] |
+| TSK-{{PREFIX}}-001 | {{TYPE}} | {{TITLE}} | {{DESCRIPTION}} | {{USER_STORY_ID}} | {{SERVICE}} | {{FILES}} | M | P1 | — | [ ] |

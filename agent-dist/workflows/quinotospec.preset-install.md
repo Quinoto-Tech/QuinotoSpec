@@ -1,6 +1,6 @@
 ---
 name: quinotospec.preset-install
-description: Instala un preset local o de catálogo con prioridad explícita y resolución de templates.
+description: Installs a local or catalog preset with explicit priority and template resolution.
 ---
 
 # Command: preset-install

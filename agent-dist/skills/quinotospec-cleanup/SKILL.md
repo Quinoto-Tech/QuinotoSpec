@@ -1,101 +1,101 @@
 ---
 name: quinotospec-cleanup
-description: Limpia branches stale, scripts temporales y propuestas inactivas. Modo dry-run por defecto — nunca borra sin confirmación.
+description: Cleans up stale branches, temporary scripts and inactive proposals. Dry-run mode by default — never deletes without confirmation.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.cleanup` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.cleanup` command delegates here by file.
 
 # Skill: Cleanup
 
-Objetivo: eliminar artefactos acumulados que ya no son necesarios: branches mergeados, scripts temporales viejos y propuestas sin actividad.
+Objective: remove accumulated artifacts that are no longer needed: merged branches, old temporary scripts and inactive proposals.
 
-**Regla de seguridad**: este workflow NUNCA borra sin mostrar primero qué eliminará y pedir confirmación explícita. El modo por defecto es `--dry-run`.
+**Safety rule**: this workflow NEVER deletes without first showing what will be removed and asking for explicit confirmation. The default mode is `--dry-run`.
 
-## Precondiciones
+## Preconditions
 
-- `.quinoto-spec/` debe existir.
-- Git debe estar disponible para limpieza de branches.
+- `.quinoto-spec/` must exist.
+- Git must be available for branch cleanup.
 
 ---
 
-### Paso 1 — Detectar branches stale
+### Step 1 — Detect stale branches
 
-1. Ejecutar `git branch --merged` y filtrar:
-   - Excluir `main`, `master`, `develop`, `staging`, `production`
-   - Incluir branches que sigan el patrón `feature/` o `bugfix/`
-2. Si no hay branches stale, reportar y continuar.
+1. Run `git branch --merged` and filter:
+   - Exclude `main`, `master`, `develop`, `staging`, `production`
+   - Include branches matching the `feature/` or `bugfix/` pattern
+2. If no stale branches, report and continue.
 
-### Paso 2 — Detectar scripts temporales
+### Step 2 — Detect temporary scripts
 
-1. Buscar en `.quinoto-spec/scripts/` archivos con patrón `temp_*.*` (`.py`, `.sh`, `.js`, `.ts`).
-2. Para cada script, verificar fecha de modificación.
-3. Filtrar scripts con > 7 días de antigüedad.
-4. Si no se usa `--keep-scripts`, marcarlos para limpieza.
+1. Search in `.quinoto-spec/scripts/` for files matching pattern `temp_*.*` (`.py`, `.sh`, `.js`, `.ts`).
+2. For each script, check modification date.
+3. Filter scripts older than 7 days.
+4. If `--keep-scripts` is not used, mark them for cleanup.
 
-### Paso 3 — Detectar propuestas stale
+### Step 3 — Detect stale proposals
 
-1. Listar carpetas activas en `.quinoto-spec/proposals/` (excluyendo `_archived/`).
-2. Para cada propuesta:
-   - Verificar `**Estado:**` en `proposal.md`
-   - Buscar entradas en changelog usando `@quinotospec.changelog-view --prefix {{PREFIX}} --json` (auto-detecta formato v1/v2)
-3. Marcar como stale si:
-   - Sin entradas en changelog por > 30 días
-   - Sin tareas completadas (`[x]`)
-   - Estado sigue siendo `🟡 Propuesta`
+1. List active folders in `.quinoto-spec/proposals/` (excluding `_archived/`).
+2. For each proposal:
+   - Check `**Status:**` in `proposal.md`
+   - Search changelog entries using `@quinotospec.changelog-view --prefix {{PREFIX}} --json` (auto-detects v1/v2 format)
+3. Mark as stale if:
+   - No changelog entries for > 30 days
+   - No completed tasks (`[x]`)
+   - Status is still `🟡 Proposal`
 
-**IMPORTANTE**: las propuestas stale se sugieren para **archivar**, no para borrar.
+**IMPORTANT**: stale proposals are suggested for **archiving**, not deletion.
 
-### Paso 4 — Mostrar resumen (dry-run)
+### Step 4 — Show summary (dry-run)
 
-Mostrar al usuario qué se limpiará:
+Show the user what will be cleaned:
 
 ```
 Cleanup Plan ──────────────────────────────────────
-Branches stale:     {{N}}  → git branch -d ...
-Scripts temp (>7d): {{M}}  → rm .quinoto-spec/scripts/temp_*
-Propuestas stale:   {{P}}  → Mover a _archived/
+Stale branches:     {{N}}  → git branch -d ...
+Temp scripts (>7d): {{M}}  → rm .quinoto-spec/scripts/temp_*
+Stale proposals:    {{P}}  → Move to _archived/
 ──────────────────────────────────────────────────
-¿Proceder con la limpieza? (si/no)
+Proceed with cleanup? (yes/no)
 ```
 
-### Paso 5 — Ejecutar limpieza
+### Step 5 — Execute cleanup
 
-Solo si el usuario confirma "si":
+Only if the user confirms "yes":
 
-1. **Branches**: `git branch -d {{branch}}` para cada uno.
-2. **Scripts**: `rm` para cada script temporal.
-3. **Propuestas stale**: mover carpeta a `_archived/` y actualizar `**Estado:**` a `🔴 Archivada`.
+1. **Branches**: `git branch -d {{branch}}` for each one.
+2. **Scripts**: `rm` for each temporary script.
+3. **Stale proposals**: move folder to `_archived/` and update `**Status:**` to `🔴 Archived`.
 
-Si algún branch no se puede borrar (no fully merged), usar `-D` solo con confirmación adicional.
+If a branch cannot be deleted (not fully merged), use `-D` only with additional confirmation.
 
-### Paso 6 — Resumen post-limpieza
+### Step 6 — Post-cleanup summary
 
 ```
 Cleanup Complete ─────────────────────────────────
-Branches eliminados:  {{N}}
-Scripts eliminados:   {{M}}
-Propuestas archivadas: {{P}}
-Espacio liberado:     {{SIZE}}
+Branches removed:    {{N}}
+Scripts removed:     {{M}}
+Proposals archived:  {{P}}
+Space freed:         {{SIZE}}
 ──────────────────────────────────────────────────
 ```
 
-### Paso 7 — Changelog (OBLIGATORIO)
+### Step 7 — Changelog (MANDATORY)
 
-Ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Cleanup: {{N}} branches, {{M}} scripts, {{P}} propuestas
-- **Resumen**: Se eliminaron {{N}} branches stale, {{M}} scripts temporales (>7 días) y se archivaron {{P}} propuestas sin actividad.
+Run the `quinotospec-update-changelog` skill.
+- **Action Title**: Cleanup: {{N}} branches, {{M}} scripts, {{P}} proposals
+- **Summary**: Removed {{N}} stale branches, {{M}} temporary scripts (>7 days) and archived {{P}} inactive proposals.
 
-## Modos y Flags
+## Modes and Flags
 
-| Flag | Descripción |
+| Flag | Description |
 |------|-------------|
-| `--dry-run` | (Default) Solo mostrar qué se limpiaría, sin ejecutar |
-| `--force` | Ejecutar sin pedir confirmación |
-| `--keep-scripts` | No tocar scripts temporales |
-| `--skip-branches` | No tocar branches de git |
-| `--older-than {{N}}` | Solo limpiar artefactos > N días (default: 7 para scripts, 30 para propuestas) |
+| `--dry-run` | (Default) Only show what would be cleaned, without executing |
+| `--force` | Execute without asking for confirmation |
+| `--keep-scripts` | Do not touch temporary scripts |
+| `--skip-branches` | Do not touch git branches |
+| `--older-than {{N}}` | Only clean artifacts > N days old (default: 7 for scripts, 30 for proposals) |
 
-## Ejemplos
+## Examples
 
 ```
 @quinotospec.cleanup

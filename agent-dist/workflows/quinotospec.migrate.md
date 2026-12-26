@@ -1,5 +1,5 @@
 ---
-description: Migrar entre versiones de QuinotoSpec con deteccion de breaking changes y backup automatico
+description: Migrate between QuinotoSpec versions with breaking changes detection and automatic backup
 ---
 
 # Command: migrate

@@ -1,38 +1,38 @@
 ---
 name: quinotospec-syntax-validate
-description: Valida proposals, user stories, tasks y changelog mediante el contrato común, con compatibilidad legacy.
+description: Validates proposals, user stories, tasks and changelog using the common contract, with legacy compatibility.
 ---
 
 # Skill: Quinotospec Syntax Validate
 
-Usa el contrato común antes de aplicar, archivar, distribuir o importar artefactos.
+Uses the common contract before applying, archiving, distributing or importing artifacts.
 
-## Comando canónico
+## Canonical command
 
 ```bash
 python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict
 ```
 
-Para inspeccionar el modelo normalizado:
+To inspect the normalized model:
 
 ```bash
 python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json
 ```
 
-## Qué valida
+## What it validates
 
-- Proposal: ID, prefijo, fecha, estado, prioridad, complejidad y servicios.
-- User stories: tabla canónica, IDs `US-MNEM-suffix-NNN`, criterios, prioridad, estimación y servicio.
-- Tasks: tabla canónica de 11 columnas, IDs `TSK-MNEM-suffix-NNN`, relación explícita con una story, dependencias y estado `[ ]`/`[x]`.
-- Changelog: v2 preferred, v1 accepted, frontmatter/heading, resumen y `Tiempo Ahorrado`/`Time Saved`.
-- Constitution: si existe, placeholders resueltos, estado explícito y principios verificables.
-- Integridad: IDs duplicados, prefijos no registrados, stories huérfanas y tareas sin story.
+- Proposal: ID, prefix, date, state, priority, complexity and services.
+- User stories: canonical table, `US-MNEM-suffix-NNN` IDs, criteria, priority, estimate and service.
+- Tasks: canonical 11-column table, `TSK-MNEM-suffix-NNN` IDs, explicit relation to a story, dependencies and `[ ]`/`[x]` state.
+- Changelog: v2 preferred, v1 accepted, frontmatter/heading, summary and `Tiempo Ahorrado`/`Time Saved`.
+- Constitution: if it exists, resolved placeholders, explicit state and verifiable principles.
+- Integrity: duplicate IDs, unregistered prefixes, orphan stories and tasks without story.
 
-## Compatibilidad
+## Compatibility
 
-El parser acepta tablas antiguas, bloques `## US-...`/`## TSK-...`, `**Estado**: completada`, IDs cortos y `all_tasks.md` como índice derivado. Los formatos legacy generan warnings; no se reescriben automáticamente.
+The parser accepts old tables, `## US-...`/`## TSK-...` blocks, `**Estado**: completada`, short IDs and `all_tasks.md` as a derived index. Legacy formats generate warnings; they are not rewritten automatically.
 
-## Uso por tipo
+## Usage by type
 
 ```bash
 /quinotospec-syntax-validate --type proposal --slug {{SLUG}}
@@ -44,24 +44,24 @@ El parser acepta tablas antiguas, bloques `## US-...`/`## TSK-...`, `**Estado**:
 
 ## Flags
 
-- `--type`: limita la revisión a `proposal`, `user-stories`, `tasks`, `changelog` o `all`.
-- `--slug`: selecciona una propuesta concreta.
-- `--strict`: falla también con warnings.
-- `--json`: salida estable para CI.
-- `--fix`: solo permite correcciones de estructura seguras; no migra legacy automáticamente.
+- `--type`: limits the review to `proposal`, `user-stories`, `tasks`, `changelog` or `all`.
+- `--slug`: selects a specific proposal.
+- `--strict`: also fails on warnings.
+- `--json`: stable output for CI.
+- `--fix`: only allows safe structural corrections; does not migrate legacy automatically.
 
-## Integración
+## Integration
 
-Esta skill es precondición de:
+This skill is a precondition for:
 
 - `@quinotospec.apply`
 - `@quinotospec.archive`
 - `@quinotospec.distribute`
 - `@quinotospec.create-tasks`
 
-Un error bloquea el workflow. Un warning requiere confirmación explícita en modo estricto.
+An error blocks the workflow. A warning requires explicit confirmation in strict mode.
 
-## Salida
+## Output
 
 ```json
 {

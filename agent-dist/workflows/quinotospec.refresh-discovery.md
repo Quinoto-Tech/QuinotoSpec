@@ -1,5 +1,5 @@
 ---
-description: Refresca solo los archivos de discovery afectados por cambios recientes en el proyecto, sin regenerar los 8 archivos completos
+description: Refreshes only the discovery files affected by recent project changes, without regenerating all 8 files
 ---
 
 # Command: refresh-discovery

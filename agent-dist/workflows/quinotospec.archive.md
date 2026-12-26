@@ -1,5 +1,5 @@
 ---
-description: Archiva propuestas, user stories o planes de tareas
+description: Archive proposals, user stories, or task plans
 ---
 
 # Command: archive

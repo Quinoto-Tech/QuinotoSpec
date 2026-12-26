@@ -1,288 +1,292 @@
 ---
 name: quinotospec-onboard
-description: Genera un documento de onboarding personalizado por rol para nuevos integrantes del equipo, basado en el discovery y el estado actual del proyecto.
+description: Generates a role-personalized onboarding document for new team members, based on discovery and current project status.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.onboard` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.onboard` command delegates here by file.
 
-Este workflow lee la documentación existente del proyecto y genera un archivo de onboarding completo, contextualizado y accionable para que una persona nueva pueda ponerse al día sin depender de otro compañero.
+This workflow reads the project's existing documentation and generates a complete, contextualized, and actionable onboarding file so a new person can get up to speed without depending on another teammate.
 
-**Parámetros Opcionales:**
-- `ROL`: Rol del integrante. Si no se provee, el workflow **preguntará** antes de continuar.
+## Output language
 
----
+All onboarding content (sections, explanations, instructions, examples) must be written in the language configured in `.quinoto-spec/config.yaml` → `output_language`. If the field is missing or the file does not exist, use English.
 
-## Paso 0 — Selección de Rol (OBLIGATORIO antes de continuar)
-
-Si el usuario **no proporcionó** el parámetro `ROL`, detener la ejecución y presentar el siguiente menú de selección:
+**Optional Parameters:**
+- `ROLE`: Role of the team member. If not provided, the workflow **will ask** before continuing.
 
 ---
 
-> **¿Para qué rol generamos el onboarding?**
+## Step 0 — Role Selection (MANDATORY before continuing)
+
+If the user **did not provide** the `ROLE` parameter, stop execution and present the following selection menu:
+
+---
+
+> **For which role should we generate the onboarding?**
 >
-> Elegí una opción:
+> Choose an option:
 >
 > **1. General**
-> Vista balanceada del proyecto. Para alguien que aún no tiene un rol definido o necesita una visión completa.
+> Balanced view of the project. For someone who doesn't have a defined role yet or needs a complete overview.
 >
-> **2. Desarrollador**
-> Foco técnico: arquitectura, setup, código, tests y flujo de trabajo del equipo.
+> **2. Developer**
+> Technical focus: architecture, setup, code, tests, and team workflow.
 >
-> **3. Producto / Negocio**
-> Foco en qué se está construyendo, por qué, acuerdos del equipo y roadmap. Sin detalles técnicos.
+> **3. Product / Business**
+> Focus on what's being built, why, team agreements, and roadmap. No technical details.
 >
-> **4. Soporte**
-> Foco en comportamiento del sistema, endpoints, servicios externos e identificación de incidentes.
+> **4. Support**
+> Focus on system behavior, endpoints, external services, and incident identification.
 >
-> **5. Tengo un IQ muy bajo y necesito entender**
-> Lenguaje extremadamente simple, analogías del mundo real, sin jerga técnica. Para cualquier persona sin background técnico.
+> **5. I have a very low IQ and need to understand**
+> Extremely simple language, real-world analogies, no technical jargon. For anyone without technical background.
 >
-> **6. Otro**
-> Ingresá el nombre del rol y el agente te pedirá especificaciones adicionales.
+> **6. Other**
+> Enter the role name and the agent will ask for additional specifications.
 
 ---
 
-Esperar la respuesta del usuario antes de continuar.
+Wait for the user's response before continuing.
 
-### Si elige opciones 1–5:
-- Registrar el ROL seleccionado internamente (ver tabla de mapeo más abajo).
-- Continuar al Paso 1.
+### If they choose options 1–5:
+- Register the selected ROLE internally (see mapping table below).
+- Continue to Step 1.
 
-### Si elige opción 6 — "Otro":
-1. Solicitar al usuario:
-   > "¿Cómo se llama el rol? (ej. `Data Analyst`, `Scrum Master`, `Legal`, `Investor`)"
-2. Registrar el nombre ingresado como `ROL_CUSTOM`.
-3. Solicitar especificaciones adicionales:
-   > "Contame un poco más sobre este rol para personalizar el documento:
-   > - ¿Qué necesita entender esta persona sobre el proyecto?
-   > - ¿Qué secciones son más importantes para ella? (ej. datos, procesos, métricas, flujos de usuario)
-   > - ¿Hay algo que definitivamente NO debe incluirse?
-   > - ¿Tiene conocimientos técnicos o es un perfil no técnico?"
-4. Registrar las especificaciones como `ROL_SPECS`.
-5. Continuar al Paso 1 usando `ROL_SPECS` como guía de generación en lugar de un skill predefinido.
+### If they choose option 6 — "Other":
+1. Ask the user:
+   > "What's the role name? (e.g., `Data Analyst`, `Scrum Master`, `Legal`, `Investor`)"
+2. Register the entered name as `ROL_CUSTOM`.
+3. Ask for additional specifications:
+   > "Tell me a bit more about this role to personalize the document:
+   > - What does this person need to understand about the project?
+   > - Which sections are most important for them? (e.g., data, processes, metrics, user flows)
+   > - Is there anything that should definitely NOT be included?
+   > - Do they have technical knowledge or are they a non-technical profile?"
+4. Register the specifications as `ROL_SPECS`.
+5. Continue to Step 1 using `ROL_SPECS` as the generation guide instead of a predefined skill.
 
-### Tabla de mapeo de roles a Skald
+### Role to Skald Mapping Table
 
-| Opción | ROL | Invocación |
+| Option | ROLE | Invocation |
 |---|---|---|
 | 1 | General | `quinotospec-skald --role general` |
-| 2 | Desarrollador | `quinotospec-skald --role developer` |
-| 3 | Producto / Negocio | `quinotospec-skald --role product` |
-| 4 | Soporte | `quinotospec-skald --role support` |
+| 2 | Developer | `quinotospec-skald --role developer` |
+| 3 | Product / Business | `quinotospec-skald --role product` |
+| 4 | Support | `quinotospec-skald --role support` |
 | 5 | Simple | `quinotospec-skald --role simple` |
-| 6 | Custom (`ROL_CUSTOM`) | Sin rol fijo — usar `ROL_SPECS` como instrucciones |
+| 6 | Custom (`ROL_CUSTOM`) | No fixed role — use `ROL_SPECS` as instructions |
 
-**Instrucción crítica**: Una vez determinado el ROL, invocar `quinotospec-skald --role {{ROL}}` (ver `skills/quinotospec-skald/SKILL.md`) **antes de recolectar contexto**. Skald genera el documento desde una fuente única de lógica de onboarding (evita mantener 5 skills casi idénticas) con las secciones, nivel de detalle y tono correspondientes al rol. Las 5 skills legacy `quinotospec-onboard-{rol}` siguen existiendo como shims de compatibilidad que delegan a Skald, pero este workflow ya no las invoca directamente.
-
----
-
-## Paso 1 — Verificar prerequisitos
-
-1. Verificar que exista el directorio `.quinoto-spec/discovery/`. Si no existe → **detener ejecución** y notificar al usuario:
-   > "No se encontró el directorio `.quinoto-spec/discovery/`. Ejecuta primero `@quinotospec.discovery` para generar el contexto del proyecto."
-
-2. Verificar que existan al mínimo los archivos `01-stack-profile.md` y `02-overview.md` dentro de `.quinoto-spec/discovery/`. Si falta alguno → advertir, pero continuar con lo disponible.
-
-3. Leer la `Discovery Date` en `01-stack-profile.md`. Si tiene más de 30 días de antigüedad → incluir advertencia visible en el documento generado:
-   > "⏰ **Advertencia**: El discovery tiene más de 30 días de antigüedad. Algunos datos pueden estar desactualizados. Considera ejecutar `@quinotospec.refresh-discovery`."
+**Critical instruction**: Once the ROLE is determined, invoke `quinotospec-skald --role {{ROLE}}` (see `skills/quinotospec-skald/SKILL.md`) **before collecting context**. Skald generates the document from a single source of onboarding logic (avoids maintaining 5 nearly identical skills) with the sections, detail level, and tone corresponding to the role. The 5 legacy `quinotospec-onboard-{role}` skills still exist as compatibility shims that delegate to Skald, but this workflow no longer invokes them directly.
 
 ---
 
-## Paso 2 — Recolección de contexto
+## Step 1 — Verify Prerequisites
 
-Leer los archivos de discovery disponibles. El skill del rol seleccionado indica **qué extraer** de cada archivo y cuánto detalle incluir.
+1. Verify that the `.quinoto-spec/discovery/` directory exists. If not → **stop execution** and notify the user:
+   > "The `.quinoto-spec/discovery/` directory was not found. Run `@quinotospec.discovery` first to generate the project context."
 
-**Fuentes del discovery (`.quinoto-spec/discovery/`):**
+2. Verify that at least the files `01-stack-profile.md` and `02-overview.md` exist inside `.quinoto-spec/discovery/`. If any are missing → warn, but continue with what's available.
 
-| Archivo | Qué extraer |
+3. Read the `Discovery Date` in `01-stack-profile.md`. If it's more than 30 days old → include a visible warning in the generated document:
+   > "⏰ **Warning**: The discovery is more than 30 days old. Some data may be outdated. Consider running `@quinotospec.refresh-discovery`."
+
+---
+
+## Step 2 — Context Collection
+
+Read the available discovery files. The selected role's skill indicates **what to extract** from each file and how much detail to include.
+
+**Discovery sources (`.quinoto-spec/discovery/`):**
+
+| File | What to Extract |
 |---|---|
-| `01-stack-profile.md` | Lenguaje, frameworks, package manager, test runner, comandos de dev/build/test |
-| `02-overview.md` | Qué hace el proyecto, estructura de carpetas, pre-requisitos de entorno |
-| `03-architecture.md` | Descripción de arquitectura, componentes principales, patrones de diseño |
-| `04-endpoints-and-openapi.md` | Endpoints principales, autenticación |
-| `05-data-and-services.md` | Modelos de datos clave, servicios externos integrados |
-| `06-devops-ci-security.md` | Variables de entorno requeridas, pipeline CI/CD, comandos de despliegue |
-| `08-product-and-agreements.md` | DoR/DoD del equipo, visión de producto |
+| `01-stack-profile.md` | Language, frameworks, package manager, test runner, dev/build/test commands |
+| `02-overview.md` | What the project does, folder structure, environment prerequisites |
+| `03-architecture.md` | Architecture description, main components, design patterns |
+| `04-endpoints-and-openapi.md` | Main endpoints, authentication |
+| `05-data-and-services.md` | Key data models, integrated external services |
+| `06-devops-ci-security.md` | Required environment variables, CI/CD pipeline, deployment commands |
+| `08-product-and-agreements.md` | Team DoR/DoD, product vision |
 
-**Fuentes de estado del proyecto:**
+**Project status sources:**
 
-- Escanear `.quinoto-spec/proposals/` (excluir `_archived/`): extraer título, estado, prioridad y servicios afectados de cada `proposal.md`.
-- Para cada propuesta activa, buscar archivos `*_tasks.md` y contar tareas `[ ]` vs `[x]`.
-- Leer `.quinoto-spec/prefix-registry.md` para listar los prefijos activos.
-- Ejecutar `@quinotospec.changelog-view --limit 10` para actividad reciente (auto-detecta formato v1/v2).
+- Scan `.quinoto-spec/proposals/` (exclude `_archived/`): extract title, status, priority, and affected services from each `proposal.md`.
+- For each active proposal, search for `*_tasks.md` files and count `[ ]` vs `[x]` tasks.
+- Read `.quinoto-spec/prefix-registry.md` to list active prefixes.
+- Run `@quinotospec.changelog-view --limit 10` for recent activity (auto-detects v1/v2 format).
 
-> **Importante**: El skill del rol indica cuántas entradas del changelog incluir, qué propuestas son relevantes y cómo presentar la información.
+> **Important**: The role's skill indicates how many changelog entries to include, which proposals are relevant, and how to present the information.
 
 ---
 
-## Paso 3 — Generar documento de onboarding
+## Step 3 — Generate Onboarding Document
 
-Crear el archivo `.quinoto-spec/onboarding-{{ROL_SLUG}}-{{FECHA}}.md` donde:
-- `ROL_SLUG` es el rol en kebab-case (ej. `desarrollador`, `producto-negocio`, `soporte`, `general`, `simple`, o el nombre custom).
-- `FECHA` tiene formato `YYYYMMDD`.
+Create the file `.quinoto-spec/onboarding-{{ROLE_SLUG}}-{{DATE}}.md` where:
+- `ROLE_SLUG` is the role in kebab-case (e.g., `developer`, `product-business`, `support`, `general`, `simple`, or the custom name).
+- `DATE` has format `YYYYMMDD`.
 
-**El documento debe seguir estrictamente las instrucciones del skill cargado en el Paso 0.**
+**The document must strictly follow the instructions of the skill loaded in Step 0.**
 
-Para ROL = "Otro" (custom), aplicar las `ROL_SPECS` provistas por el usuario como guía de generación.
+For ROLE = "Other" (custom), apply the `ROL_SPECS` provided by the user as the generation guide.
 
-Estructura base del documento (el skill puede ampliar, reducir u omitir secciones):
+Base structure of the document (the skill may expand, reduce, or omit sections):
 
 ---
 
 ```markdown
-# 👋 Guía de Onboarding — [NOMBRE DEL PROYECTO]
+# 👋 Onboarding Guide — [PROJECT NAME]
 
-> **Rol**: [ROL seleccionado]
-> **Generado**: [FECHA]
-> **Discovery base**: [Discovery Date del 01-stack-profile.md]
-
----
-
-## 🗺️ ¿Qué es este proyecto?
-
-[Resumen ejecutivo de 3-5 oraciones extraído de 02-overview.md: qué hace el sistema, para quién, en qué lenguaje/plataforma corre.]
+> **Role**: [Selected ROLE]
+> **Generated**: [DATE]
+> **Discovery base**: [Discovery Date from 01-stack-profile.md]
 
 ---
 
-## 🛠️ Cómo levantar el proyecto
+## 🗺️ What is this project?
 
-### Pre-requisitos
-[Lista de herramientas, versiones y accesos necesarios, extraídos de 02-overview.md y 06-devops-ci-security.md]
+[Executive summary of 3-5 sentences extracted from 02-overview.md: what the system does, for whom, in what language/platform it runs.]
 
-### Variables de entorno requeridas
-[Lista de variables sensibles detectadas en 06-devops-ci-security.md. Indicar cuáles son obligatorias y dónde conseguirlas.]
+---
+
+## 🛠️ How to Set Up the Project
+
+### Prerequisites
+[List of tools, versions, and required access, extracted from 02-overview.md and 06-devops-ci-security.md]
+
+### Required Environment Variables
+[List of sensitive variables detected in 06-devops-ci-security.md. Indicate which are mandatory and where to obtain them.]
 
 ```bash
-# Copiar el archivo de ejemplo
+# Copy the example file
 cp .env.example .env
-# Completar los valores indicados con ⚠️
+# Fill in the values marked with ⚠️
 ```
 
-### Comandos básicos
+### Basic Commands
 ```bash
-# Instalar dependencias
-[comando de install]
+# Install dependencies
+[install command]
 
-# Levantar en desarrollo
-[comando dev]
+# Run in development
+[dev command]
 
-# Correr tests
-[comando test]
+# Run tests
+[test command]
 
-# Build de producción
-[comando build]
+# Production build
+[build command]
 ```
 
 ---
 
-## 🏗️ Arquitectura del Sistema
+## 🏗️ System Architecture
 
-[Descripción de 2-4 párrafos extraída de 03-architecture.md: capas, módulos principales, patrón de diseño, responsabilidades.]
+[Description of 2-4 paragraphs extracted from 03-architecture.md: layers, main modules, design pattern, responsibilities.]
 
-### Componentes clave
+### Key Components
 
-| Componente | Responsabilidad | Tecnología |
+| Component | Responsibility | Technology |
 |---|---|---|
-| [nombre] | [qué hace] | [tech] |
+| [name] | [what it does] | [tech] |
 
-[Incluir el diagrama Mermaid de 03-architecture.md si existe.]
+[Include the Mermaid diagram from 03-architecture.md if it exists.]
 
 ---
 
-## 📡 Endpoints Principales
+## 📡 Main Endpoints
 
-[Tabla resumida con los endpoints más importantes de 04-endpoints-and-openapi.md. No más de 10 filas; priorizar los de uso más frecuente.]
+[Summary table with the most important endpoints from 04-endpoints-and-openapi.md. No more than 10 rows; prioritize the most frequently used.]
 
-| Método | Ruta | Descripción | Auth requerida |
+| Method | Route | Description | Auth Required |
 |---|---|---|---|
-| GET | /ejemplo | Descripción | Sí / No |
+| GET | /example | Description | Yes / No |
 
 ---
 
-## 🗄️ Modelos de Datos Clave
+## 🗄️ Key Data Models
 
-[Descripción de los modelos/tablas/colecciones más importantes de 05-data-and-services.md. Máximo 5 modelos, con sus campos principales.]
+[Description of the most important models/tables/collections from 05-data-and-services.md. Maximum 5 models, with their main fields.]
 
 ---
 
-## 🔄 Estado Actual del Proyecto
+## 🔄 Current Project Status
 
-### Propuestas Activas
+### Active Proposals
 
-| Prefijo | Propuesta | Estado | Prioridad | Progreso | Servicios |
+| Prefix | Proposal | Status | Priority | Progress | Services |
 |---|---|---|---|---|---|
-| [PREFIX] | [Nombre] | [🟡/🟢/✅] | [P1/P2/P3] | [X/Y tareas] | [servicios] |
+| [PREFIX] | [Name] | [🟡/🟢/✅] | [P1/P2/P3] | [X/Y tasks] | [services] |
 
-### Tareas Pendientes (próximas a ejecutar)
+### Pending Tasks (next to execute)
 
-[Listar hasta 10 tareas con estado `[ ]` de las propuestas activas de mayor prioridad, con su ID, descripción y propuesta de origen.]
+[List up to 10 tasks with `[ ]` status from the highest priority active proposals, with their ID, description, and source proposal.]
 
-| Task ID | Descripción | Historia | Propuesta |
+| Task ID | Description | Story | Proposal |
 |---|---|---|---|
-| TSK-XXX-001 | [descripción] | US-XXX-001 | [slug] |
+| TSK-XXX-001 | [description] | US-XXX-001 | [slug] |
 
 ---
 
-## 📋 Acuerdos del Equipo
+## 📋 Team Agreements
 
 ### Definition of Ready (DoR)
-[Extraído de 08-product-and-agreements.md. Si está vacío, indicar: "⚠️ El equipo aún no definió estos acuerdos. Ver `.quinoto-spec/discovery/08-product-and-agreements.md`".]
+[Extracted from 08-product-and-agreements.md. If empty, indicate: "⚠️ The team hasn't defined these agreements yet. See `.quinoto-spec/discovery/08-product-and-agreements.md`."]
 
 ### Definition of Done (DoD)
-[Ídem DoR.]
+[Same as DoR.]
 
 ---
 
-## 📅 Actividad Reciente
+## 📅 Recent Activity
 
-[Últimos 10 registros del changelog, mostrando fecha, título de acción y resumen breve.]
+[Last 10 changelog entries, showing date, action title, and brief summary.]
 
-| Fecha | Acción | Resumen |
+| Date | Action | Summary |
 |---|---|---|
-| YYYY-MM-DD | [título] | [resumen] |
+| YYYY-MM-DD | [title] | [summary] |
 
 ---
 
-## 🧭 Primeros Pasos Sugeridos
+## 🧭 Suggested First Steps
 
-[Basado en el ROL provisto (si existe) y las propuestas activas, generar una lista de 5-7 acciones concretas recomendadas para la primera semana:]
+[Based on the provided ROLE (if it exists) and active proposals, generate a list of 5-7 concrete recommended actions for the first week:]
 
-1. [ ] Levantar el proyecto localmente y correr los tests (`[comando test]`).
-2. [ ] Leer la propuesta activa de mayor prioridad en `.quinoto-spec/proposals/`.
-3. [ ] Revisar los acuerdos del equipo en `.quinoto-spec/discovery/08-product-and-agreements.md`.
-4. [ ] Ejecutar `@quinotospec.status` para ver el dashboard del proyecto.
-5. [tareas adicionales basadas en el ROL y propuestas activas]
+1. [ ] Set up the project locally and run tests (`[test command]`).
+2. [ ] Read the highest priority active proposal in `.quinoto-spec/proposals/`.
+3. [ ] Review the team agreements in `.quinoto-spec/discovery/08-product-and-agreements.md`.
+4. [ ] Run `@quinotospec.status` to see the project dashboard.
+5. [additional tasks based on ROLE and active proposals]
 
 ---
 
-## 📚 Recursos y Documentación
+## 📚 Resources and Documentation
 
-| Recurso | Ubicación |
+| Resource | Location |
 |---|---|
-| Discovery completo | `.quinoto-spec/discovery/` |
-| Propuestas técnicas | `.quinoto-spec/proposals/` |
-| Historial de cambios | `.quinoto-spec/changelog/` (v2) o `.quinoto-spec/quinoto-spec-changelog.md` (v1) |
-| Registro de prefijos | `.quinoto-spec/prefix-registry.md` |
-| Dashboard del proyecto | `PROJECT_STATUS.md` (si existe) |
-| Comandos del agente | Ver `AGENTS.md` en la raíz |
+| Full Discovery | `.quinoto-spec/discovery/` |
+| Technical proposals | `.quinoto-spec/proposals/` |
+| Change history | `.quinoto-spec/changelog/` (v2) or `.quinoto-spec/quinoto-spec-changelog.md` (v1) |
+| Prefix registry | `.quinoto-spec/prefix-registry.md` |
+| Project dashboard | `PROJECT_STATUS.md` (if it exists) |
+| Agent commands | See `AGENTS.md` at the root |
 
 ---
 
-_Generado por `@quinotospec.onboard` · QuinotoSpec_
+_Generated by `@quinotospec.onboard` · QuinotoSpec_
 ```
 
 ---
 
-## Paso 4 — Notificación final
+## Step 4 — Final Notification
 
-Al terminar, notificar al usuario:
+When finished, notify the user:
 
-> "✅ Documento de onboarding generado en `.quinoto-spec/onboarding-{{ROL_SLUG}}-{{FECHA}}.md`.
-> Podés compartirlo directamente o abrirlo para personalizarlo antes de enviarlo."
+> "✅ Onboarding document generated at `.quinoto-spec/onboarding-{{ROLE_SLUG}}-{{DATE}}.md`.
+> You can share it directly or open it to personalize it before sending."
 
 ---
 
-**Instrucción Final OBLIGATORIA (Changelog):**
-Una vez generado el documento, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Onboarding Generado — ROL: {{ROL}}
-- **Resumen**: Se generó el documento de onboarding en `.quinoto-spec/onboarding-{{ROL_SLUG}}-{{FECHA}}.md` para el rol "{{ROL}}". Basado en discovery de [Discovery Date].
+**MANDATORY Final Instruction (Changelog):**
+Once the document is generated, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: Onboarding Generated — ROLE: {{ROLE}}
+- **Summary**: Generated onboarding document at `.quinoto-spec/onboarding-{{ROLE_SLUG}}-{{DATE}}.md` for role "{{ROLE}}". Based on discovery from [Discovery Date].

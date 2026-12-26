@@ -1,116 +1,116 @@
 ---
 name: RFC Template
-description: Template base para generar RFCs QuinotoSpec compatibles con create-proposal y create-tasks
+description: Base template to generate QuinotoSpec RFCs compatible with create-proposal and create-tasks
 ---
 
 # RFC: {{TITLE}}
 
 **Contract Version:** 1
 
-| Campo | Valor |
+| Field | Value |
 |-------|-------|
 | **RFC ID** | {{RFC_ID}} |
-| **Título** | {{TITLE}} |
+| **Title** | {{TITLE}} |
 | **Slug** | {{SLUG}} |
-| **Autor** | {{AUTHOR}} |
-| **Fecha** | {{DATE}} |
-| **Revisores** | {{REVIEWERS}} |
-| **Referencia** | {{REFERENCE}} |
-| **Prioridad** | {{PRIORITY}} |
-| **Complejidad** | {{COMPLEXITY}} |
-| **Servicios Afectados** | {{AFFECTED_SERVICES}} |
+| **Author** | {{AUTHOR}} |
+| **Date** | {{DATE}} |
+| **Reviewers** | {{REVIEWERS}} |
+| **Reference** | {{REFERENCE}} |
+| **Priority** | {{PRIORITY}} |
+| **Complexity** | {{COMPLEXITY}} |
+| **Affected Services** | {{AFFECTED_SERVICES}} |
 
 ---
 
-## 1. Contexto
+## 1. Context
 
-<!-- Describe el problema actual concreto del stack/servicio -->
-
----
-
-## 2. Objetivo
-
-<!-- Resultado medible esperado -->
+<!-- Describe the concrete current problem with the stack/service -->
 
 ---
 
-## 3. Alcance
+## 2. Objective
 
-<!-- Qué está dentro y qué está fuera del alcance de este RFC -->
-
----
-
-## 4. Propuesta
-
-<!-- Solución técnica inicial coherente con la arquitectura vigente -->
+<!-- Expected measurable outcome -->
 
 ---
 
-## 5. Alternativas Consideradas
+## 3. Scope
 
-| Alternativa | Ventajas | Desventajas | Motivo de descarte |
-|-------------|----------|-------------|---------------------|
+<!-- What is in and out of scope for this RFC -->
+
+---
+
+## 4. Proposal
+
+<!-- Initial technical solution consistent with current architecture -->
+
+---
+
+## 5. Alternatives Considered
+
+| Alternative | Advantages | Disadvantages | Reason for discarding |
+|-------------|------------|---------------|----------------------|
 | | | | |
 
 ---
 
-## 6. Impacto Técnico
+## 6. Technical Impact
 
-<!-- Servicios, contratos y dependencias impactadas -->
+<!-- Impacted services, contracts, and dependencies -->
 
 ---
 
-## 7. Plan de Implementación
+## 7. Implementation Plan
 
-<!-- Fases iniciales y orden sugerido -->
+<!-- Initial phases and suggested order -->
 
-| Fase | Descripción | Estimación |
-|------|-------------|------------|
+| Phase | Description | Estimate |
+|-------|-------------|----------|
 | | | |
 
 ---
 
-## 8. Riesgos y Mitigaciones
+## 8. Risks and Mitigations
 
-| Riesgo | Probabilidad | Impacto | Mitigación |
-|--------|-------------|---------|------------|
+| Risk | Probability | Impact | Mitigation |
+|------|-------------|--------|------------|
 | | | | |
 | | | | |
 | | | | |
 
 ---
 
-## 9. Plan de Pruebas
+## 9. Test Plan
 
-| Tipo | Alcance | Criterio de éxito |
-|------|---------|-------------------|
-| Unitarias | | |
-| Integración | | |
+| Type | Scope | Success Criterion |
+|------|-------|-------------------|
+| Unit | | |
+| Integration | | |
 | E2E | | |
 
 ---
 
-## Proposal Seed (entrada para create-proposal)
+## Proposal Seed (input for create-proposal)
 
-<!-- Esta sección será utilizada por quinotospec.create-proposal como input directo -->
+<!-- This section will be used by quinotospec.create-proposal as direct input -->
 
-### Resumen de la propuesta
+### Proposal Summary
 
-### Motivación
+### Motivation
 
-### Cambios principales esperados
+### Main Expected Changes
 
-### Criterios de aceptación (DoD)
+### Acceptance Criteria (DoD)
 
 ---
 
-## User Stories (entrada para create-tasks)
+## User Stories (input for create-tasks)
 
 **Proposal ID:** {{PROPOSAL_ID}}
-**Prefijo:** {{PREFIX}}
-**Estado:** proposed
+**Prefix:** {{PREFIX}}
+**Status:** proposed
 
-| ID | User Story | Criterios de Aceptación | Prioridad | Estimación | Servicio |
-|----|-----------|------------------------|-----------|------------|----------|
+| ID | User Story | Acceptance Criteria | Priority | Estimate | Service |
+|----|-----------|---------------------|----------|----------|---------|
 | US-{{PREFIX}}-001 | | | | | |
 | US-{{PREFIX}}-002 | | | | | |

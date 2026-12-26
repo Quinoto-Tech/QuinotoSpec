@@ -1,5 +1,5 @@
 ---
-description: Inicializa la estructura .quinoto-spec/ desde cero sin ejecutar discovery completo. Crea directorios, archivos template y prepara el proyecto para usar QuinotoSpec. Si el proyecto está vacío, ofrece un wizard interactivo para generar un scaffold con el stack tecnológico deseado.
+description: Initializes the .quinoto-spec/ structure from scratch without running full discovery. Creates directories, template files, and prepares the project to use QuinotoSpec. If the project is empty, offers an interactive wizard to generate a scaffold with the desired technology stack.
 ---
 
 # Command: init

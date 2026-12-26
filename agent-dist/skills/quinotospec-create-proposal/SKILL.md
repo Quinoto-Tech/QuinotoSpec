@@ -1,292 +1,292 @@
 ---
 name: quinotospec-create-proposal
-description: crear una propuesta independiente
+description: create an independent proposal
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.create-proposal` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.create-proposal` command delegates here by file.
 
 # Skill: Create Proposal
 
-Analiza exhaustivamente la información del Discovery (`.quinoto-spec/discovery/`), poniendo atención especial a `01-stack-profile.md` para adaptar la arquitectura y el código al stack del proyecto, y a `08-product-and-agreements.md` para alinear la propuesta con la visión de producto y los acuerdos de trabajo (DoR/DoD). También revisa otras propuestas existentes en `.quinoto-spec/proposals/` para asegurar consistencia global y **detectar posibles conflictos o solapamientos** de alcance (mismos archivos, dominios o flujos afectados); si detectas alguno, documéntalo al inicio de la propuesta bajo `**⚠️ Conflictos Detectados:**`.
-El objetivo es generar una Propuesta Técnica específica para: "**{{PROPOSAL_DESCRIPTION}}**".
+Thoroughly analyze Discovery information (`.quinoto-spec/discovery/`), paying special attention to `01-stack-profile.md` to adapt architecture and code to the project stack, and to `08-product-and-agreements.md` to align the proposal with product vision and working agreements (DoR/DoD). Also review other existing proposals in `.quinoto-spec/proposals/` to ensure global consistency and **detect possible conflicts or scope overlaps** (same files, domains or affected flows); if any are detected, document them at the beginning of the proposal under `**⚠️ Conflicts Detected:**`.
+The goal is to generate a specific Technical Proposal for: "**{{PROPOSAL_DESCRIPTION}}**".
 
 ## Extension hooks
 
-Consulta los hooks `before_proposal` y `after_proposal` con `extension_manager.py hooks --point <point> --json`. No ejecutes hooks con efectos de escritura durante la investigación: después de la confirmación explícita, ejecuta únicamente hooks `auto` con `--run --yes` y reporta su exit code; ejecuta los de `after_proposal` al cerrar la generación.
+Consult the `before_proposal` and `after_proposal` hooks with `extension_manager.py hooks --point <point> --json`. Do not run hooks with write effects during research: after explicit confirmation, only run `auto` hooks with `--run --yes` and report their exit code; run `after_proposal` hooks when closing generation.
 
 **Flags:**
-- `--party [agents]`: Ejecuta Party Mode con los agentes especificados ANTES de generar la propuesta. El debate multi-agente enriquece la propuesta con perspectivas cruzadas. Si no se especifican agentes, se auto-seleccionan los mas relevantes segun el tema.
-- `--party-output <path>`: Destino de la transcripción del Party Mode (default: `.quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLUG}}/party-analysis.md`). El contenido se mantiene en la sesión y no se escribe hasta pasar la confirmación final.
-- `--goldfish`: ejecuta el Shootdown multi-lente con subagentes aislados antes de redactar (opcional, desactivado por defecto).
+- `--party [agents]`: Run Party Mode with specified agents BEFORE generating the proposal. The multi-agent debate enriches the proposal with cross-perspectives. If no agents are specified, the most relevant ones are auto-selected based on the topic.
+- `--party-output <path>`: Destination for the Party Mode transcript (default: `.quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLUG}}/party-analysis.md`). Content stays in session and is not written until final confirmation.
+- `--goldfish`: runs the multi-lens Shootdown with isolated subagents before drafting (optional, disabled by default).
 
-**Interacción `--party` + `--goldfish`:** son complementarios. `--party` comparte contexto y busca consenso; `--goldfish` aísla contexto y busca puntos ciegos. Si se pasan ambos, ejecuta **primero `--party`** (enriquece la idea) y **después `--goldfish`** sobre el brief resultante (lo audita sin sesgo). No los ejecutes en paralelo ni dupliques la ronda: suma coste sin valor.
+**Interaction `--party` + `--goldfish`:** they are complementary. `--party` shares context and seeks consensus; `--goldfish` isolates context and seeks blind spots. If both are passed, run **`--party` first** (enriches the idea) and **then `--goldfish`** on the resulting brief (audits it without bias). Do not run them in parallel or duplicate the round: it adds cost without value.
 
-PROPOSAL_NAME: deriva un nombre a partir de PROPOSAL_DESCRIPTION. Debe estar en español o inglés técnico, en Title Case, descriptivo y conciso (ej. `Rewards Stabilization`, `Payment Timeout Fix`, `Refactor Auth Layer`).
-PROPOSAL_SLUG: derivar de PROPOSAL_NAME en lowercase con palabras separadas por guión (ej. `rewards-stabilization`, `payment-timeout-fix`).
-DATE_PREFIX: fecha actual en formato YYYY-MM-DD.
-Tu objetivo es generar una Propuesta Técnica específica para este tema, INTEGRADA con el resto del sistema.
+PROPOSAL_NAME: derive a name from PROPOSAL_DESCRIPTION. It should be in Title Case, descriptive and concise (e.g. `Rewards Stabilization`, `Payment Timeout Fix`, `Refactor Auth Layer`). Use the language configured in `.quinoto-spec/config.yaml` → `output_language` for all generated content (headings, descriptions, criteria, tables). If the field is missing or the file does not exist, use English.
+PROPOSAL_SLUG: derive from PROPOSAL_NAME in lowercase with words separated by hyphens (e.g. `rewards-stabilization`, `payment-timeout-fix`).
+DATE_PREFIX: current date in YYYY-MM-DD format.
+Your goal is to generate a specific Technical Proposal for this topic, INTEGRATED with the rest of the system.
 
-**Contrato de artefactos — OBLIGATORIO:**
-Antes de generar archivos, ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict`. El proposal debe incluir `**ID:**`, `**Prefijo:**`, `**Fecha de Creación:**`, `**Estado:**`, `**Prioridad:**`, `**Complejidad:**` y `**Servicios Afectados:**`. Si el validador devuelve un error, detén el workflow.
+**Artifact contract — MANDATORY:**
+Before generating files, run `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict`. The proposal must include `**ID:**`, `**Prefix:**`, `**Creation Date:**`, `**Status:**`, `**Priority:**`, `**Complexity:**` and `**Affected Services:**`. If the validator returns an error, stop the workflow.
 
-**Paso Previo — Validación de Acuerdos de Producto (BLOQUEANTE):**
+**Prior Step — Product Agreements Validation (BLOCKING):**
 
-1. Lee `.quinoto-spec/discovery/08-product-and-agreements.md`.
-2. Si el archivo NO existe, contiene únicamente los títulos/placeholders originales, o está vacío de contenido sustantivo → **DETÉN LA EJECUCIÓN INMEDIATAMENTE**. No avances a los pasos siguientes ni generes ningún archivo.
-3. Notifica al usuario exactamente:
-   > "No puedo crear la propuesta porque no se han definido los Acuerdos de Producto (DoR/DoD) en `.quinoto-spec/discovery/08-product-and-agreements.md`. Por favor complétalo primero (o indícame explícitamente que quieres continuar sin ellos como excepción documentada)."
-4. Solo continúa al Paso 0 si el archivo tiene Definition of Ready (DoR) y Definition of Done (DoD) definidas con contenido real, o si el usuario confirmó explícitamente un override tras la advertencia anterior (en ese caso, documentar la excepción en `proposal.md` bajo `**⚠️ Excepción DoR/DoD:**` con el motivo dado por el usuario).
+1. Read `.quinoto-spec/discovery/08-product-and-agreements.md`.
+2. If the file does NOT exist, contains only original titles/placeholders, or is empty of substantive content → **STOP EXECUTION IMMEDIATELY**. Do not proceed to the following steps or generate any files.
+3. Notify the user exactly:
+   > "I cannot create the proposal because Product Agreements (DoR/DoD) have not been defined in `.quinoto-spec/discovery/08-product-and-agreements.md`. Please complete it first (or explicitly tell me you want to continue without them as a documented exception)."
+4. Only proceed to Step 0 if the file has Definition of Ready (DoR) and Definition of Done (DoD) defined with real content, or if the user explicitly confirmed an override after the previous warning (in that case, document the exception in `proposal.md` under `**⚠️ DoR/DoD Exception:**` with the reason given by the user).
 
-**Paso Previo — Lectura dirigida del Discovery (OBLIGATORIA antes de redactar):**
+**Prior Step — Directed Discovery Reading (MANDATORY before drafting):**
 
-El Discovery no se limita a stack y acuerdos: cada sección técnica de la propuesta tiene un archivo de origen. Lee estos archivos antes de escribir, no solo `01` y `08`:
+Discovery is not limited to stack and agreements: each technical section of the proposal has a source file. Read these files before writing, not just `01` and `08`:
 
-| Sección de `proposal.md` | Fuente en `.quinoto-spec/discovery/` |
+| Section of `proposal.md` | Source in `.quinoto-spec/discovery/` |
 |---|---|
-| Resumen Ejecutivo, Beneficios | `02-overview.md` (contexto, comandos, riesgos rápidos) |
-| Arquitectura y Diseño Técnico (diagrama de secuencia) | `03-architecture.md` |
-| Especificación Técnica Detallada, Impacto en el Sistema (endpoints y contratos) | `04-endpoints-and-openapi.md` |
-| Impacto en el Sistema (modelos de datos, integraciones externas) | `05-data-and-services.md` |
-| Riesgos y Mitigaciones, Plan de Verificación (CI, secretos, dependencias) | `06-devops-ci-security.md` |
-| Riesgos y Mitigaciones, Roadmap Futuro (deuda técnica ya conocida) | `07-findings-and-recommendations.md` |
+| Executive Summary, Benefits | `02-overview.md` (context, commands, quick risks) |
+| Architecture and Technical Design (sequence diagram) | `03-architecture.md` |
+| Detailed Technical Specification, System Impact (endpoints and contracts) | `04-endpoints-and-openapi.md` |
+| System Impact (data models, external integrations) | `05-data-and-services.md` |
+| Risks and Mitigations, Verification Plan (CI, secrets, dependencies) | `06-devops-ci-security.md` |
+| Risks and Mitigations, Future Roadmap (already known technical debt) | `07-findings-and-recommendations.md` |
 
-Reglas:
-1. Si el archivo existe, cita sus hallazgos concretos (endpoint, tabla, pipeline) en la sección correspondiente. No parafrasees generalidades.
-2. Si el archivo no existe o está vacío, declara el supuesto en esa sección; no inventes endpoints, tablas, pipelines ni integraciones que el discovery no documente.
-3. La falta de `02`–`07` NO es bloqueante (solo `08` lo es por regla de producto): se registra como supuesto y la propuesta continúa.
-4. Si existe `.quinoto-spec/specs/{{dominio}}/spec.md`, léelo junto con `04` y `05` para habilitar `MODIFIED`/`REMOVED` en los delta-specs (ver Paso Adicional). Revisa si la propuesta altera, elimina o renombra requirements vigentes; si lo hace, documéntalo explícitamente en los delta-specs correspondientes.
-5. Si la propuesta contradice un spec vigente y no incluye el delta correspondiente, detén la generación y solicita al usuario decidir: ajustar la propuesta al spec vigente o registrar el cambio como MODIFIED/REMOVED en los delta-specs.
+Rules:
+1. If the file exists, cite its concrete findings (endpoint, table, pipeline) in the corresponding section. Do not paraphrase generalities.
+2. If the file does not exist or is empty, declare the assumption in that section; do not invent endpoints, tables, pipelines or integrations that discovery does not document.
+3. The lack of `02`–`07` is NOT blocking (only `08` is blocking by product rule): it is recorded as an assumption and the proposal continues.
+4. If `.quinoto-spec/specs/{{domain}}/spec.md` exists, read it along with `04` and `05` to enable `MODIFIED`/`REMOVED` in delta-specs (see Additional Step). Review if the proposal alters, removes or renames current requirements; if so, document it explicitly in the corresponding delta-specs.
+5. If the proposal contradicts a current spec and does not include the corresponding delta, stop generation and ask the user to decide: adjust the proposal to the current spec or register the change as MODIFIED/REMOVED in the delta-specs.
 
-**Paso Previo (opcional) — Gate de Mimir (evitar duplicar decisiones):**
+**Prior Step (optional) — Mimir Gate (avoid duplicating decisions):**
 
-Si existe `.quinoto-spec/mimir/index.json` (generado por `quinotospec-mimir`), ejecuta:
+If `.quinoto-spec/mimir/index.json` exists (generated by `quinotospec-mimir`), run:
 ```bash
 python3 agent-dist/skills/quinotospec-mimir/search.py --root . "{{PROPOSAL_DESCRIPTION}}" --cite
 ```
-Si el resultado top1 tiene `score > 2.5` y cita una decisión previa (`proposal.md` o `delta-specs/`) potencialmente contradictoria o redundante con `{{PROPOSAL_DESCRIPTION}}`, advierte al usuario antes de continuar:
-> "⚠️ Decisión similar encontrada: {{PREFIX}} — {{cita textual}} ({{file:line}}). ¿Querés continuar con una propuesta nueva o preferís un MODIFIED sobre la decisión existente?"
+If the top1 result has `score > 2.5` and cites a previous decision (`proposal.md` or `delta-specs/`) potentially contradictory or redundant with `{{PROPOSAL_DESCRIPTION}}`, warn the user before continuing:
+> "⚠️ Similar decision found: {{PREFIX}} — {{textual citation}} ({{file:line}}). Do you want to continue with a new proposal or prefer a MODIFIED on the existing decision?"
 
-No es bloqueante — si no hay índice (`--check` falla o el archivo no existe), continúa sin advertencia. El usuario puede confirmar que la propuesta nueva es intencional y seguir adelante.
+Not blocking — if there is no index (`--check` fails or the file does not exist), continue without warning. The user can confirm that the new proposal is intentional and proceed.
 
-**Paso Previo (opcional, solo si `--goldfish`) — Shootdown multi-lente (Elephant-Goldfish):**
+**Prior Step (optional, only if `--goldfish`) — Multi-lens Shootdown (Elephant-Goldfish):**
 
-Si no se pasó `--goldfish`, omite este paso. Si se pasó, intenta **derribar la idea** con lentes fijos (subagentes aislados o `@quinotospec.party-mode`):
+If `--goldfish` was not passed, skip this step. If it was passed, try to **tear down the idea** with fixed lenses (isolated subagents or `@quinotospec.party-mode`):
 
-| Lente | Pregunta |
-|-------|----------|
-| Simplicidad / YAGNI | ¿Existe una solución más pequeña que resuelva el 80%? |
-| Reuso | ¿Ya hay infraestructura o skills que cubren esto? |
-| Escalabilidad | ¿Qué pasa con 10× volumen o 10× repos? |
-| Fallos | ¿Cuál es el modo de fallo más probable y cómo se detecta? |
-| Seguridad | ¿Qué superficie nueva expone? |
-| Coste operativo | ¿Quién lo mantiene, cuánto cuesta por ejecución? |
-| Reversibilidad | ¿Se puede deshacer sin migración dolorosa? |
+| Lens | Question |
+|------|----------|
+| Simplicity / YAGNI | Is there a smaller solution that solves 80%? |
+| Reuse | Is there existing infrastructure or skills that cover this? |
+| Scalability | What happens with 10× volume or 10× repos? |
+| Failures | What is the most likely failure mode and how is it detected? |
+| Security | What new surface does it expose? |
+| Operational cost | Who maintains it, how much does it cost per execution? |
+| Reversibility | Can it be undone without a painful migration? |
 
-Salida: un brief en la sesión con hipótesis y veredicto (GO / PIVOT / KILL). No escribas `concepts_brief.md` ni otros archivos antes de la confirmación final. Si el veredicto es KILL, detén la generación y presenta el análisis sin crear la propuesta. Al ser opcional, no afecta el flujo si no se pasa `--goldfish`.
+Output: a brief in the session with hypotheses and verdict (GO / PIVOT / KILL). Do not write `concepts_brief.md` or other files before final confirmation. If the verdict is KILL, stop generation and present the analysis without creating the proposal. Being optional, it does not affect the flow if `--goldfish` is not passed.
 
-**Paso 0 — Party Mode (opcional, solo si `--party`):**
+**Step 0 — Party Mode (optional, only if `--party`):**
 
-Si el usuario paso el flag `--party`, ejecuta Party Mode ANTES de generar la propuesta:
+If the user passed the `--party` flag, run Party Mode BEFORE generating the proposal:
 
-1. **Resolver agentes:**
-   - Si `--party` incluye lista de agentes (ej. `--party architect,security-auditor`), usar esos.
-   - Si `--party` se paso sin agentes, auto-seleccionar 2-4 agentes basado en `PROPOSAL_DESCRIPTION`:
-     - Propuestas de arquitectura → architect, devops-engineer, performance-optimizer
-     - Propuestas de seguridad → security-auditor, architect, devops-engineer
-     - Propuestas de refactor → refactor-specialist, test-writer, code-reviewer
-     - Propuestas de features → architect, test-writer, security-auditor
-     - Sin clasificar → architect, security-auditor, test-writer (default)
+1. **Resolve agents:**
+   - If `--party` includes agent list (e.g. `--party architect,security-auditor`), use those.
+   - If `--party` was passed without agents, auto-select 2-4 agents based on `PROPOSAL_DESCRIPTION`:
+     - Architecture proposals → architect, devops-engineer, performance-optimizer
+     - Security proposals → security-auditor, architect, devops-engineer
+     - Refactor proposals → refactor-specialist, test-writer, code-reviewer
+     - Feature proposals → architect, test-writer, security-auditor
+     - Unclassified → architect, security-auditor, test-writer (default)
 
-2. **Ejecutar Party Mode:**
+2. **Run Party Mode:**
    ```
     @quinotospec.party-mode "{{PROPOSAL_DESCRIPTION}}" \
       --agents {{AGENT_LIST}} \
       --rounds 2
-    ```
-    - Ronda 1: Cada agente analiza el problema y propone enfoque
-    - Ronda 2: Debate — los agentes reaccionan, desafian y refinan
-    - En esta invocación anidada, Party Mode mantiene el análisis en la sesión y no solicita ni escribe el archivo de salida todavía. Create Proposal persistirá `party-analysis.md` (o `--party-output`) solo después de la confirmación final.
+   ```
+   - Round 1: Each agent analyzes the problem and proposes an approach
+   - Round 2: Debate — agents react, challenge and refine
+   - In this nested invocation, Party Mode keeps the analysis in session and does not request or write the output file yet. Create Proposal will persist `party-analysis.md` (or `--party-output`) only after final confirmation.
 
-3. **Extraer conclusiones del party:**
-   - Puntos de consenso (todos coincidieron)
-   - Puntos de disenso (friccion productiva)
-   - Recomendaciones accionables
-   - Riesgos identificados desde cada especialidad
-   - Un **ledger de decisiones** con hechos respaldados por fuentes, decisiones ya confirmadas por el usuario, supuestos explícitos y decisiones que siguen abiertas
-   - El consenso de los agentes es una recomendación, nunca reemplaza una decisión del usuario
+3. **Extract party conclusions:**
+   - Consensus points (everyone agreed)
+   - Dissensus points (productive friction)
+   - Actionable recommendations
+   - Risks identified from each specialty
+   - A **decision ledger** with facts backed by sources, decisions already confirmed by the user, explicit assumptions and decisions still open
+   - Agent consensus is a recommendation, never replaces a user decision
 
-4. **Usar en la propuesta:**
-   - Las conclusiones del party alimentan directamente las secciones de la propuesta:
-     - `Resumen Ejecutivo` ← vision consensuada
-     - `Alternativas Consideradas` ← enfoques debatidos en el party
-     - `Riesgos y Mitigaciones` ← riesgos identificados por cada agente
-     - `Plan de Verificación` ← criterios de exito sugeridos por test-writer y security-auditor
-     - Las decisiones confirmadas por el usuario ← secciones correspondientes; conserva sus motivos y límites
-   - Reutiliza el ledger durante la alineación de Create Proposal. **No repitas decisiones confirmadas** salvo que aparezca evidencia contradictoria nueva; en ese caso explica el conflicto y pregunta si corresponde reabrirlas.
-   - Incluir seccion `Party Mode Analysis` en proposal.md con:
+4. **Use in the proposal:**
+   - Party conclusions directly feed the proposal sections:
+     - `Executive Summary` ← consensus vision
+     - `Alternatives Considered` ← approaches debated in the party
+     - `Risks and Mitigations` ← risks identified by each agent
+     - `Verification Plan` ← success criteria suggested by test-writer and security-auditor
+     - Decisions confirmed by the user ← corresponding sections; preserve their reasons and limits
+   - Reuse the ledger during Create Proposal alignment. **Do not repeat confirmed decisions** unless new contradictory evidence appears; in that case explain the conflict and ask whether to reopen them.
+   - Include `Party Mode Analysis` section in proposal.md with:
      ```markdown
      ## Party Mode Analysis
-     
-     > Esta propuesta fue debatida por un consejo de agentes especializados antes de ser redactada.
-     > Ver transcripcion completa en `party-analysis.md`.
-     
-     ### Agentes Participantes
+
+     > This proposal was debated by a council of specialized agents before being drafted.
+     > See full transcript in `party-analysis.md`.
+
+     ### Participating Agents
      {{AGENT_LIST}}
-     
-     ### Consenso
+
+     ### Consensus
      {{CONSENSUS_POINTS}}
-     
-     ### Disenso Productivo
+
+     ### Productive Dissensus
       {{DISSENSUS_POINTS}}
       ```
 
-## Alineación de Decisiones (Grill) — OBLIGATORIA antes de escribir
+## Decision Alignment (Grill) — MANDATORY before writing
 
-Después de completar las comprobaciones de contexto, Mimir, specs, conflictos y cualquier debate `--party`/`--goldfish`, alinea con el usuario todas las decisiones importantes que aún puedan cambiar el alcance o la solución. Esta fase solo cambia cómo se recogen requisitos; **no sustituye** los gates de contrato, DoR/DoD, aprobación humana, specs, prefijos, conflictos ni changelog.
+After completing context checks, Mimir, specs, conflicts and any `--party`/`--goldfish` debate, align with the user all important decisions that could still change scope or solution. This phase only changes how requirements are gathered; **it does not replace** contract, DoR/DoD, human approval, specs, prefix, conflict or changelog gates.
 
-### Investiga hechos; pregunta decisiones
+### Investigate facts; ask decisions
 
-1. **Hechos consultables: son responsabilidad del agente.** Busca en el Discovery, specs vigentes, propuestas activas, código, tests, configuración y documentación accesible. Cita la fuente concreta cuando sea útil. No preguntes al usuario algo que puedas comprobar en el repo.
-2. **Decisiones: son responsabilidad del usuario.** Distingue decisiones de producto/alcance de hechos, recomendaciones del agente y supuestos. No presentes una inferencia como si el usuario la hubiera aprobado.
-3. Antes de empezar, arma internamente un árbol de decisiones: identifica qué opción define el rumbo y qué preguntas dependen de ella. No preguntes una decisión hija mientras su requisito padre siga abierto.
-4. Pregunta **una decisión por turno**. Espera la respuesta, actualiza el árbol con lo aprendido y recién entonces formula la siguiente pregunta. No envíes una lista/cuestionario de decisiones dependientes.
-5. Pregunta solo cuando las respuestas posibles puedan cambiar la propuesta, sus criterios de aceptación o el plan de implementación. Si todas las respuestas llevan a la misma solución, declara el supuesto en el ledger en vez de pedir una respuesta ceremonial.
+1. **Consultable facts: are the agent's responsibility.** Search Discovery, current specs, active proposals, code, tests, configuration and accessible documentation. Cite the concrete source when useful. Do not ask the user something you can verify in the repo.
+2. **Decisions: are the user's responsibility.** Distinguish product/scope decisions from facts, agent recommendations and assumptions. Do not present an inference as if the user had approved it.
+3. Before starting, internally build a decision tree: identify which option defines the direction and which questions depend on it. Do not ask a child decision while its parent requirement is still open.
+4. Ask **one decision per turn**. Wait for the answer, update the tree with what was learned and only then ask the next question. Do not send a list/questionnaire of dependent decisions.
+5. Only ask when possible answers could change the proposal, its acceptance criteria or the implementation plan. If all answers lead to the same solution, declare the assumption in the ledger instead of asking for a ceremonial answer.
 
-### Formato de cada decisión
+### Format of each decision
 
 ```text
-❓ **Decisión — {{TÍTULO}}:** {{pregunta concreta y por qué cambia la propuesta}}
+❓ **Decision — {{TITLE}}:** {{concrete question and why it changes the proposal}}
 
-Opciones: {{2–4 alternativas reales, incluyendo una respuesta libre o “no lo sé”}}
-➡️ **Recomendación:** {{opción recomendada}} — {{motivo y trade-off principal}}.
+Options: {{2–4 real alternatives, including a free-form answer or "I don't know"}}
+➡️ **Recommendation:** {{recommended option}} — {{reason and main trade-off}}.
 ```
 
-- Formula la pregunta para que “sí” acepte la recomendación, pero permite al usuario elegir otra opción, dar una respuesta propia o posponerla.
-- Cada pregunta lleva una **recomendación razonada** con su motivo y trade-off; debe sostenerse por evidencia/producto y no elegirse solo porque coincide con una sugerencia previa del usuario.
-- Si el usuario pospone o no sabe, marca la decisión como **abierta** o el supuesto como **provisional**; nunca la cierres en silencio.
+- Formulate the question so that "yes" accepts the recommendation, but allow the user to choose another option, give their own answer or postpone it.
+- Each question carries a **reasoned recommendation** with its reason and trade-off; it must be supported by evidence/product and not chosen just because it matches a previous user suggestion.
+- If the user postpones or doesn't know, mark the decision as **open** or the assumption as **provisional**; never silently close it.
 
-### Límite y cierre
+### Limit and closure
 
-- Si una pregunta necesita inspección adicional del repo, documentación o una herramienta disponible, haz esa investigación antes de preguntar.
-- Si la respuesta depende de una experiencia visual, prototipo, benchmark o evidencia que no existe, detén esa rama: registra qué falta y recomienda un spike/experimento. No prolongues la conversación adivinando.
-- Si el alcance abre varias iniciativas que no caben en una propuesta coherente, recomienda dividirlo y pregunta cuál abordar primero.
-- Si `--party` ya obtuvo una decisión confirmada, reutilízala; no vuelvas a preguntar. Si se ejecutó Party Mode con `--no-grill`, la alineación de esta skill sigue vigente para las decisiones necesarias para una propuesta.
-- `--yes` y la selección de agentes no autorizan decisiones de producto ni sustituyen la confirmación final.
-- Antes de crear el directorio, reservar/escribir el prefijo, ejecutar hooks con efectos de escritura o generar cualquier artefacto (incluidos `party-analysis.md` y `concepts_brief.md`), muestra un resumen breve con:
-  - decisiones tomadas y su motivo;
-  - recomendaciones aceptadas o rechazadas;
-  - supuestos/provisionales;
-  - no-objetivos;
-  - hechos pendientes o experimentos requeridos;
-  - impacto en alcance y criterios de aceptación.
-- Pregunta: **“¿Confirmas este entendimiento para que escriba la propuesta y sus delta-specs?”**. Espera una confirmación explícita. Si hay correcciones, actualiza el resumen y vuelve a pedir confirmación.
-- Sin confirmación explícita, no escribas propuesta, delta-specs, registro de prefijos ni changelog. Los hooks `before_proposal` pueden consultarse durante la investigación, pero los hooks `auto` con `--run --yes` se ejecutan después de la confirmación y sus efectos/rutas se reportan.
-- Solo después de la confirmación ejecuta hooks `auto` autorizados, escribe el prefijo y los artefactos, y persiste el análisis `--party`/`--goldfish` en sus destinos.
-- Si no quedan decisiones importantes abiertas, informa que la entrevista se omitió por no ser necesaria y presenta igualmente el resumen para confirmar antes de escribir.
+- If a question needs additional inspection of the repo, documentation or an available tool, do that investigation before asking.
+- If the answer depends on a visual experience, prototype, benchmark or evidence that does not exist, stop that branch: record what is missing and recommend a spike/experiment. Do not prolong the conversation by guessing.
+- If the scope opens several initiatives that do not fit in a coherent proposal, recommend splitting and ask which to address first.
+- If `--party` already obtained a confirmed decision, reuse it; do not ask again. If Party Mode ran with `--no-grill`, the alignment in this skill remains in effect for decisions needed for a proposal.
+- `--yes` and agent selection do not authorize product decisions or replace final confirmation.
+- Before creating the directory, reserving/writing the prefix, running hooks with write effects or generating any artifact (including `party-analysis.md` and `concepts_brief.md`), show a brief summary with:
+   - decisions made and their reason;
+   - recommendations accepted or rejected;
+   - provisional assumptions;
+   - non-goals;
+   - pending facts or required experiments;
+   - impact on scope and acceptance criteria.
+- Ask: **"Do you confirm this understanding so I can write the proposal and its delta-specs?"**. Wait for explicit confirmation. If there are corrections, update the summary and ask for confirmation again.
+- Without explicit confirmation, do not write proposal, delta-specs, prefix registry or changelog. `before_proposal` hooks can be consulted during research, but `auto` hooks with `--run --yes` are executed after confirmation and their effects/paths are reported.
+- Only after confirmation run authorized `auto` hooks, write the prefix and artifacts, and persist the `--party`/`--goldfish` analysis to their destinations.
+- If no important decisions remain open, inform that the interview was omitted as unnecessary and still present the summary for confirmation before writing.
 
-Debes crear una carpeta `.quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLUG}}/` y generar dentro de ella el archivo `proposal.md` con el siguiente formato esperado:
+You must create a folder `.quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLUG}}/` and generate inside it the `proposal.md` file with the following expected format:
 
 1. **proposal.md**:
-    - **Título**: `# Propuesta Técnica: {{PROPOSAL_NAME}}`
-     - **Metadatos iniciales (en este orden)**:
-         - `**ID:** {{DATE_PREFIX}}-{{PROPOSAL_SLUG}}`
-         - `**Prefijo:** {{PREFIX}}`
-         - `**Fecha de Creación:** YYYY-MM-DD`
-         - `**Estado:** 🟡 Propuesta`
-         - `**Prioridad:** P1 | P2 | P3`
-         - `**Complejidad:** Baja | Media | Alta`
-         - `**Servicios Afectados:** [lista de servicios/sub-proyectos impactados, separados por comas. Ej: auth-service, user-service, gateway]`
-         - `**Party Mode:** — No ejecutado`
-    - **Separador**: `---`
-    - **Party Mode Analysis** (SOLO si `--party`): Transcripcion resumida del consejo de agentes — consenso, disenso, recomendaciones. Ver seccion `Party Mode Analysis` arriba para formato.
-    - **Resumen Ejecutivo**: Contexto, objetivo y valor. Si hubo Party Mode, incorporar la vision consensuada del consejo.
-    - **Problema Actual**: Lista concreta de fricciones actuales.
-    - **Alternativas Consideradas**: Tabla con al menos 2 alternativas evaluadas, sus pros/contras y el motivo por el que se descartaron.
-    - **Solución Propuesta**: Descripción clara de la iniciativa y por qué es la opción elegida.
-    - **Beneficios**: Impacto en tiempo, calidad, UX/DX o negocio.
-    - **Alineación con Producto y Acuerdos**:
-        - Visión de Producto.
-        - KPIs Impactados.
-        - Cumplimiento de DoR con checklist.
-    - **Arquitectura y Diseño Técnico**:
-        - **Diagrama de secuencia obligatorio en Mermaid** (`sequenceDiagram`) mostrando el flujo principal de la funcionalidad propuesta (actores, servicios, base de datos e integraciones externas involucradas).
-        - Estructura/variables principales.
-        - Flujo de ejecución paso a paso.
-    - **Especificación Técnica Detallada**:
-        - Resumen ejecutivo de cambios por dominio (ver abajo). NO incluye especificaciones completas — los detalles viven en `delta-specs/`.
-        - Por cada dominio afectado, incluir un bloque:
+    - **Title**: `# Technical Proposal: {{PROPOSAL_NAME}}`
+     - **Initial metadata (in this order)**:
+          - `**ID:** {{DATE_PREFIX}}-{{PROPOSAL_SLUG}}`
+          - `**Prefix:** {{PREFIX}}`
+          - `**Creation Date:** YYYY-MM-DD`
+          - `**Status:** 🟡 Proposal`
+          - `**Priority:** P1 | P2 | P3`
+          - `**Complexity:** Low | Medium | High`
+          - `**Affected Services:** [list of impacted services/sub-projects, separated by commas. E.g: auth-service, user-service, gateway]`
+          - `**Party Mode:** — Not executed`
+    - **Separator**: `---`
+    - **Party Mode Analysis** (ONLY if `--party`): Summarized transcript of the agent council — consensus, dissensus, recommendations. See `Party Mode Analysis` section above for format.
+    - **Executive Summary**: Context, objective and value. If Party Mode was held, incorporate the council's consensus vision.
+    - **Current Problem**: Concrete list of current frictions.
+    - **Alternatives Considered**: Table with at least 2 evaluated alternatives, their pros/cons and the reason they were discarded.
+    - **Proposed Solution**: Clear description of the initiative and why it is the chosen option.
+    - **Benefits**: Impact on time, quality, UX/DX or business.
+    - **Product and Agreements Alignment**:
+        - Product Vision.
+        - Impacted KPIs.
+        - DoR compliance with checklist.
+    - **Architecture and Technical Design**:
+        - **Mandatory Mermaid sequence diagram** (`sequenceDiagram`) showing the main flow of the proposed functionality (actors, services, databases and external integrations involved).
+        - Main structure/variables.
+        - Step-by-step execution flow.
+    - **Detailed Technical Specification**:
+        - Executive summary of changes per domain (see below). Does NOT include complete specifications — details live in `delta-specs/`.
+        - For each affected domain, include a block:
           ```
-          ### {{dominio}}
-          - **AGREGA**: {{resumen de nuevos requerimientos}} → ver `delta-specs/{{dominio}}/spec.md#added-requirements`
-          - **MODIFICA**: {{resumen de cambios}} → ver `delta-specs/{{dominio}}/spec.md#modified-requirements`
-          - **ELIMINA**: {{resumen de eliminaciones}} → ver `delta-specs/{{dominio}}/spec.md#removed-requirements`
+          ### {{domain}}
+          - **ADDS**: {{summary of new requirements}} → see `delta-specs/{{domain}}/spec.md#added-requirements`
+          - **MODIFIES**: {{summary of changes}} → see `delta-specs/{{domain}}/spec.md#modified-requirements`
+          - **REMOVES**: {{summary of removals}} → see `delta-specs/{{domain}}/spec.md#removed-requirements`
           ```
-    - **Riesgos y Mitigaciones**:
-        - Tabla de riesgos + estrategias de mitigación.
-    - **Plan de Implementación**:
-        - Fases con tiempos estimados.
-    - **Criterios de Aceptación (DoD)**:
-        - Checklist por implementación, testing y documentación.
-    - **Plan de Verificación**:
-        - Tests manuales: pasos detallados y resultados esperados.
-        - Tests automatizados sugeridos: tipo (unit/integration/e2e), qué cubrir y comando de ejecución.
-        - Criterio de éxito medible vinculado al KPI impactado (ej. "Reducción del tiempo de respuesta de X a Y ms").
-    - **Impacto en el Sistema**:
-        - Archivos nuevos/modificados.
-        - Dependencias y tooling requerido.
-    - **Roadmap Futuro (Opcional)**:
-        - Mejoras potenciales.
-    - **Conclusión**:
-        - Síntesis y próximos pasos.
-        - `**Aprobación Requerida**`, `**Estimación Total**`, `**Prioridad**`, `**Fecha Límite Sugerida**`.
+    - **Risks and Mitigations**:
+        - Table of risks + mitigation strategies.
+    - **Implementation Plan**:
+        - Phases with estimated times.
+    - **Acceptance Criteria (DoD)**:
+        - Checklist for implementation, testing and documentation.
+    - **Verification Plan**:
+        - Manual tests: detailed steps and expected results.
+        - Suggested automated tests: type (unit/integration/e2e), what to cover and execution command.
+        - Measurable success criterion linked to the impacted KPI (e.g. "Response time reduction from X to Y ms").
+    - **System Impact**:
+        - New/modified files.
+        - Required dependencies and tooling.
+    - **Future Roadmap (Optional)**:
+        - Potential improvements.
+    - **Conclusion**:
+        - Synthesis and next steps.
+        - `**Approval Required**`, `**Total Estimation**`, `**Priority**`, `**Suggested Deadline**`.
 
-**Instrucciones de Ejecución:**
-- Crea los directorios necesarios.
-- Escribe en español técnico.
-- Genera el archivo `proposal.md` y los archivos `delta-specs/` correspondientes. No generes historias ni tareas.
-- **Nota:** El artefacto `design.md` es opcional. Si la propuesta requiere decisiones arquitectónicas complejas, genera también `design.md` en la carpeta de la propuesta.
+**Execution Instructions:**
+- Create the necessary directories.
+- Write in technical Spanish.
+- Generate the `proposal.md` file and the corresponding `delta-specs/` files. Do not generate stories or tasks.
+- **Note:** The `design.md` artifact is optional. If the proposal requires complex architectural decisions, also generate `design.md` in the proposal folder.
 
-**Paso Adicional — Generar Delta Specs:**
+**Additional Step — Generate Delta Specs:**
 
-Despues de generar `proposal.md`, crea los archivos de especificacion delta en formato ADDED/MODIFIED/REMOVED/RENAMED:
+After generating `proposal.md`, create the delta specification files in ADDED/MODIFIED/REMOVED/RENAMED format:
 
-1. **Identificar dominios/servicios afectados** desde `**Servicios Afectados:**` en proposal.md.
-2. **Por cada dominio afectado:**
-   - Crea el directorio `.quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLUG}}/delta-specs/{{dominio}}/`
-   - Crea el archivo `spec.md` usando el template `delta-spec-template.md`.
-   - Lee `.quinoto-spec/specs/{{dominio}}/spec.md` si existe (para contexto de requerimientos actuales).
-3. **Llenar el delta spec:**
-   - **ADDED Requirements**: Nuevas capacidades que esta propuesta introduce. Una por cada funcionalidad nueva identificada en la propuesta.
-   - **MODIFIED Requirements**: Solo si `specs/{{dominio}}/spec.md` existe, identificar requerimientos existentes que cambian. Incluir `Was:` (texto anterior) y `Reason:` (motivo).
-   - **REMOVED Requirements**: Solo si `specs/{{dominio}}/spec.md` existe, identificar requerimientos a eliminar. Incluir `Reason:` y `Migration:` (como manejar la eliminacion).
-   - **RENAMED Requirements**: Solo si `specs/{{dominio}}/spec.md` existe e identificas renombres necesarios.
-4. Si `.quinoto-spec/specs/` no existe o esta vacio, solo usa ADDED — no hay base para MODIFIED/REMOVED/RENAMED.
-5. Si un dominio no tiene cambios, no crear archivo spec para ese dominio.
-6. **Resumen en proposal.md**: La seccion `Especificacion Tecnica Detallada` de proposal.md debe contener un resumen ejecutivo con referencias a los delta-specs, NO la especificacion completa.
+1. **Identify affected domains/services** from `**Affected Services:**` in proposal.md.
+2. **For each affected domain:**
+   - Create the directory `.quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLUG}}/delta-specs/{{domain}}/`
+   - Create the `spec.md` file using the `delta-spec-template.md` template.
+   - Read `.quinoto-spec/specs/{{domain}}/spec.md` if it exists (for current requirements context).
+3. **Fill the delta spec:**
+   - **ADDED Requirements**: New capabilities this proposal introduces. One for each new functionality identified in the proposal.
+   - **MODIFIED Requirements**: Only if `specs/{{domain}}/spec.md` exists, identify existing requirements that change. Include `Was:` (previous text) and `Reason:` (reason).
+   - **REMOVED Requirements**: Only if `specs/{{domain}}/spec.md` exists, identify requirements to remove. Include `Reason:` and `Migration:` (how to handle removal).
+   - **RENAMED Requirements**: Only if `specs/{{domain}}/spec.md` exists and you identify necessary renames.
+4. If `.quinoto-spec/specs/` does not exist or is empty, only use ADDED — there is no base for MODIFIED/REMOVED/RENAMED.
+5. If a domain has no changes, do not create a spec file for that domain.
+6. **Summary in proposal.md**: The `Detailed Technical Specification` section of proposal.md should contain an executive summary with references to the delta-specs, NOT the complete specification.
 
-**Gestion de Prefijos (CRITICO):**
-1. Lee el archivo `.quinoto-spec/prefix-registry.md` si existe.
-2. Determina un prefijo que combine un mnemonico de 4 letras + un sufijo unico de 4 caracteres alfanumericos (ej. `AUTH-a1b2`, `REWA-c3d4`, `PAYF-x9y0`).
-   - El mnemonico debe representar la propuesta (ej. `REWA` para Rewards).
-   - El sufijo garantiza la idempotencia y evita colisiones en entornos multi-usuario.
-3. **Validacion en Tiempo Real**: Antes de registrar el prefijo:
-   - Verifica que no exista ya en `prefix-registry.md` (ni el mnemonico completo ni el prefijo completo)
-   - Si el mnemonico existe con diferente sufijo, sugiere reutilizarlo: "El mnemonico AUTH ya existe como AUTH-a1b2. ¿Reutilizar AUTH-{nuevo}?"
-   - Si el prefijo completo existe, genera un nuevo sufijo automaticamente
-4. Anade una nueva fila a la tabla en `.quinoto-spec/prefix-registry.md`: `| {{PREFIX}} | {{PROPOSAL_NAME}} | {{DATE}} |`.
-5. En el `proposal.md` generado, incluye una linea al inicio (despues del titulo) que diga: `**Prefijo:** {{PREFIX}}`.
+**Prefix Management (CRITICAL):**
+1. Read the file `.quinoto-spec/prefix-registry.md` if it exists.
+2. Determine a prefix combining a 4-letter mnemonic + a unique 4-character alphanumeric suffix (e.g. `AUTH-a1b2`, `REWA-c3d4`, `PAYF-x9y0`).
+   - The mnemonic should represent the proposal (e.g. `REWA` for Rewards).
+   - The suffix guarantees idempotency and avoids collisions in multi-user environments.
+3. **Real-time Validation**: Before registering the prefix:
+   - Verify it does not already exist in `prefix-registry.md` (neither the full mnemonic nor the full prefix)
+   - If the mnemonic exists with a different suffix, suggest reusing it: "The AUTH mnemonic already exists as AUTH-a1b2. Reuse AUTH-{new}?"
+   - If the full prefix exists, automatically generate a new suffix
+4. Add a new row to the table in `.quinoto-spec/prefix-registry.md`: `| {{PREFIX}} | {{PROPOSAL_NAME}} | {{DATE}} |`.
+5. In the generated `proposal.md`, include a line at the beginning (after the title) that says: `**Prefix:** {{PREFIX}}`.
 
-**Deteccion de Conflictos con Propuestas Existentes:**
-Antes de finalizar la propuesta, ejecuta un check de conflictos:
-1. Lee todas las propuestas activas en `.quinoto-spec/proposals/*/proposal.md`
-2. Compara "Servicios Afectados" con los de propuestas activas
-3. Compara archivos mencionados en "Archivos Afectados"
-4. Si detectas solapamiento:
-   - Documentalo bajo `**Conflictos Detectados:**` al inicio de la propuesta
-   - Sugiere al usuario: "Esta propuesta solapa con {propuesta_existente} en {area}. ¿Continuar o ajustar alcance?"
-5. Si no hay conflictos, indica: `**Conflictos Detectados:** Ninguno`
+**Conflict Detection with Existing Proposals:**
+Before finalizing the proposal, run a conflict check:
+1. Read all active proposals in `.quinoto-spec/proposals/*/proposal.md`
+2. Compare "Affected Services" with those of active proposals
+3. Compare files mentioned in "Affected Files"
+4. If overlap is detected:
+   - Document it under `**Conflicts Detected:**` at the beginning of the proposal
+   - Suggest to the user: "This proposal overlaps with {existing_proposal} in {area}. Continue or adjust scope?"
+5. If there are no conflicts, indicate: `**Conflicts Detected:** None`
 
-**Instrucción Final OBLIGATORIA (Changelog):**
-Una vez completada, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Proposal Generated: {{PROPOSAL_NAME}}{{#if PARTY}} (Party Mode: {{AGENT_COUNT}} agentes){{/if}}
-- **Resumen**: Se generó la propuesta base '{{PROPOSAL_NAME}}' en .quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLUG}}/. {{#if PARTY}}Precedida por Party Mode con {{AGENT_COUNT}} agentes — ver party-analysis.md.{{/if}}`
+**MANDATORY Final Instruction (Changelog):**
+Once completed, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: Proposal Generated: {{PROPOSAL_NAME}}{{#if PARTY}} (Party Mode: {{AGENT_COUNT}} agents){{/if}}
+- **Summary**: Generated the base proposal '{{PROPOSAL_NAME}}' in .quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLUG}}/. {{#if PARTY}}Preceded by Party Mode with {{AGENT_COUNT}} agents — see party-analysis.md.{{/if}}`

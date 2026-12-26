@@ -1,76 +1,76 @@
 ---
 name: quinotospec-agent-train
-description: Ayudar al desarrollador a crear agentes abstractos especializados basados en el discovery y estructura del proyecto
+description: Help the developer create specialized abstract agents based on discovery and project structure
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.agent-train` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.agent-train` command delegates here by file.
 
-[INSTRUCCIÓN MAESTRA]
+[MASTER INSTRUCTION]
 
 # Workflow: Agent Train
 
-Este workflow ayuda al desarrollador a crear agentes abstractos especializados, haciendo sugerencias basadas en el discovery y la estructura del proyecto. No genera perfiles automáticamente, sino que guía y sugiere basándose en el análisis del código.
+This workflow helps the developer create specialized abstract agents, making suggestions based on discovery and project structure. It does not generate profiles automatically, but guides and suggests based on code analysis.
 
 ---
 
-## Parámetros
+## Parameters
 
-| Parámetro | Descripción | Valores |
-|-----------|-------------|---------|
-| `AGENT_NAME` | Nombre del agente a crear (opcional) | Nombre especificado por el usuario |
-| `--suggest` | Modo de sugerencias | Genera sugerencias basadas en análisis |
-| `--edit` | Modo edición | Editar un agente existente |
-| `--model` | Forzar modelo específico (opcional) | `opencode/big-pickle`, `opencode-go/mimo-v2-pro`, `opencode-go/mimo-v2-omni`, `opencode-go/glm-5.1` |
-| `--type` | Forzar tipo de agente (opcional) | `primary`, `subagent` |
-
----
-
-## Flujo Principal
-
-### Paso 0 — Refrescar Discovery
-
-**OBLIGATORIO**: Ejecutar `quinotospec.refresh-discovery.md` para asegurar datos actualizadas.
-
-1. Ejecutar el workflow `quinotospec.refresh-discovery.md`
-2. Si no existe discovery, informar al usuario y ofrecer crear uno primero.
+| Parameter | Description | Values |
+|-----------|-------------|--------|
+| `AGENT_NAME` | Name of the agent to create (optional) | Name specified by the user |
+| `--suggest` | Suggestion mode | Generates suggestions based on analysis |
+| `--edit` | Edit mode | Edit an existing agent |
+| `--model` | Force specific model (optional) | `opencode/big-pickle`, `opencode-go/mimo-v2-pro`, `opencode-go/mimo-v2-omni`, `opencode-go/glm-5.1` |
+| `--type` | Force agent type (optional) | `primary`, `subagent` |
 
 ---
 
-### Paso 1 — Analizar Estructura del Proyecto
+## Main Flow
 
-Escanear la estructura del proyecto para detectar áreas potenciales:
+### Step 0 — Refresh Discovery
 
-1. **Detectar estructura de directorios**:
-   - Buscar en raíz y nivel 1-2
-   - Identificar: `src/`, `app/`, `modules/`, `packages/`, `services/`, `apps/`, `lib/`
+**MANDATORY**: Run `quinotospec.refresh-discovery.md` to ensure up-to-date data.
 
-2. **Detectar sub-módulos**:
-   - Listar directorios con código fuente
-   - Identificar patrones: `auth/`, `users/`, `payments/`, `products/`, etc.
+1. Run the `quinotospec.refresh-discovery.md` workflow
+2. If no discovery exists, inform the user and offer to create one first.
 
-3. **Detectar stack tecnológico**:
-   - Buscar: `package.json`, `go.mod`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `pom.xml`
+---
 
-4. **Analizar complejidad**:
-   - Cantidad de archivos y líneas de código
-   - Número de integraciones externas
-   - Complejidad de lógica de negocio
+### Step 1 — Analyze Project Structure
 
-5. **Presentar análisis al usuario**:
+Scan the project structure to detect potential areas:
+
+1. **Detect directory structure**:
+   - Search at root and level 1-2
+   - Identify: `src/`, `app/`, `modules/`, `packages/`, `services/`, `apps/`, `lib/`
+
+2. **Detect sub-modules**:
+   - List directories with source code
+   - Identify patterns: `auth/`, `users/`, `payments/`, `products/`, etc.
+
+3. **Detect technology stack**:
+   - Search for: `package.json`, `go.mod`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `pom.xml`
+
+4. **Analyze complexity**:
+   - Number of files and lines of code
+   - Number of external integrations
+   - Business logic complexity
+
+5. **Present analysis to user**:
    ```
-   Análisis del proyecto:
+   Project Analysis:
 
-   [Stack Detectado]
-   - Lenguaje: {detectado}
-   - Framework: {detectado}
-   - Build tool: {detectado}
+   [Detected Stack]
+   - Language: {detected}
+   - Framework: {detected}
+   - Build tool: {detected}
 
-   [Estructura]
-   - Directorios principales: {lista}
-   - Sub-módulos: {lista}
-   - Complejidad: {baja/media/alta}
+   [Structure]
+   - Main directories: {list}
+   - Sub-modules: {list}
+   - Complexity: {low/medium/high}
 
-   [Sugerencias de agentes]
+   [Agent suggestions]
    1. {suggestion 1}
    2. {suggestion 2}
    3. {suggestion 3}
@@ -78,137 +78,137 @@ Escanear la estructura del proyecto para detectar áreas potenciales:
 
 ---
 
-### Paso 2 — Sugerir Modelo y Tipo de Agente
+### Step 2 — Suggest Agent Model and Type
 
-**OBLIGATORIO**: Basado en el análisis, proporcionar recomendaciones concretas:
+**MANDATORY**: Based on the analysis, provide concrete recommendations:
 
-#### 2.1 Criterios para Selección de Modelo
+#### 2.1 Model Selection Criteria
 
-| Complejidad | Sugerencia |
-|-------------|------------|
-| Baja (proyecto simple, < 20 archivos) | Modelo rápido/económico disponible |
-| Media (proyecto medio, 20-100 archivos) | Modelo de capacidad media disponible |
-| Alta (proyecto complejo, > 100 archivos) | Modelo de alta capacidad disponible |
-| Requiere visión multimodal | Modelo con soporte de imagen disponible |
+| Complexity | Suggestion |
+|------------|------------|
+| Low (simple project, < 20 files) | Fast/cheap model available |
+| Medium (medium project, 20-100 files) | Mid-capacity model available |
+| High (complex project, > 100 files) | High-capacity model available |
+| Requires multimodal vision | Model with image support available |
 
-> **Nota:** Los modelos específicos disponibles dependen de la configuración del IDE y el proveedor. Consultar la documentación del IDE para ver modelos disponibles.
+> **Note:** Specific available models depend on IDE configuration and provider. Consult IDE documentation for available models.
 
-#### 2.2 Criterios para Selección de Tipo
+#### 2.2 Type Selection Criteria
 
-| Uso | Tipo Sugerido |
-|-----|---------------|
-| Tareas específicas dentro de workflows | subagent |
-| Orquestador de múltiples workflows | primary |
-| Tareas generales del proyecto | subagent |
-| Análisis profundo y planificación | subagent |
+| Usage | Suggested Type |
+|-------|---------------|
+| Specific tasks within workflows | subagent |
+| Orchestrator of multiple workflows | primary |
+| General project tasks | subagent |
+| Deep analysis and planning | subagent |
 
-#### 2.3 Presentar Sugerencias al Usuario
+#### 2.3 Present Suggestions to User
 
 ```
-### Sugerencia de Configuración
+### Configuration Suggestion
 
-**Modelo recomendado**: [modelo basado en complejidad]
-- Justificación: {razón basada en complejidad del proyecto}
+**Recommended model**: [model based on complexity]
+- Justification: {reason based on project complexity}
 
-**Tipo recomendado**: subagent
-- Justificación: {razón basada en uso previsto}
+**Recommended type**: subagent
+- Justification: {reason based on intended use}
 
-**Alternativas**:
-- Ajustar modelo según necesidades específicas (multimodal, mayor capacidad, etc.)
+**Alternatives**:
+- Adjust model according to specific needs (multimodal, higher capacity, etc.)
 ```
 
 ---
 
-### Paso 3 — Definir Agente Abstracto
+### Step 3 — Define Abstract Agent
 
-Ayudar al usuario a definir el agente preguntando:
+Help the user define the agent by asking:
 
-1. **Propósito del agente**:
-   - ¿Qué área del proyecto cubirá?
-   - ¿Qué tipo de tareas realizará?
+1. **Agent purpose**:
+   - Which area of the project will it cover?
+   - What type of tasks will it perform?
 
-2. **Sugerencias basadas en análisis**:
-   - Proponer agentes según sub-módulos detectados
-   - Proponer agentes según capas (backend, frontend, api, etc.)
+2. **Suggestions based on analysis**:
+   - Propose agents based on detected sub-modules
+   - Propose agents based on layers (backend, frontend, api, etc.)
 
-3. **Loop de sugerencias**:
-   - Mostrar sugerencia al usuario
-   - Esperar confirmación o modificación
-   - **SOLO DETENER** cuando el usuario exprese explícitamente que no quiere seguir editando, por ejemplo:
-     - "ya está bien", "asÍ está bien", "listo", "no quiero más", "terminado", "ya no"
-    - Si el usuario no responde o da una respuesta abierta, continuar ofreciendo sugerencias
+3. **Suggestion loop**:
+   - Show suggestion to user
+   - Wait for confirmation or modification
+   - **ONLY STOP** when the user explicitly says they don't want to keep editing, for example:
+     - "it's good enough", "that's fine", "done", "I don't want more", "finished", "no more"
+   - If the user doesn't respond or gives an open answer, continue offering suggestions
 
-4. **Plantilla de definición**:
+4. **Definition template**:
    ```
-   # Agente: {NOMBRE}
+   # Agent: {NAME}
 
-   ## Propósito
-   {descripción del propósito}
+   ## Purpose
+   {purpose description}
 
-   ## Áreas de conocimiento
-   - {área 1}
-   - {área 2}
+   ## Knowledge areas
+   - {area 1}
+   - {area 2}
 
-   ## Convenciones sugeridas (basadas en análisis)
-   - Naming: {patrón detectado}
-   - Estructura: {patrón detectado}
+   ## Suggested conventions (based on analysis)
+   - Naming: {detected pattern}
+   - Structure: {detected pattern}
 
-   ## Comandos sugeridos
-   - {comando 1}: {descripción}
-   - {comando 2}: {descripción}
+   ## Suggested commands
+   - {command 1}: {description}
+   - {command 2}: {description}
    ```
 
 ---
 
-### Paso 4 — Generar Sugerencias
+### Step 4 — Generate Suggestions
 
-Basado en el análisis, ofrecer sugerencias concretas:
+Based on the analysis, offer concrete suggestions:
 
-#### 4.1 Sugerencias por Área Detectada
+#### 4.1 Suggestions by Detected Area
 
-Para cada sub-módulo o capa detectada:
-- **Nombre sugerido**: `{nombre del área}`
-- **Responsabilidades**: Basadas en la estructura de archivos
-- **Convenciones**: Extraer naming patterns de archivos existentes
+For each detected sub-module or layer:
+- **Suggested name**: `{area name}`
+- **Responsibilities**: Based on file structure
+- **Conventions**: Extract naming patterns from existing files
 
-#### 4.2 Sugerencias por Stack
+#### 4.2 Suggestions by Stack
 
-- **Frontend**: Componentes, hooks, estilos
+- **Frontend**: Components, hooks, styles
 - **Backend**: Controllers, services, models
 - **API**: Endpoints, schemas, validators
 - **Database**: Models, migrations, queries
 
-#### 4.3 Sugerencias por Integraciones
+#### 4.3 Suggestions by Integrations
 
-- APIs externas detectadas
-- Bases de datos usadas
-- Servicios internos
+- External APIs detected
+- Databases used
+- Internal services
 
-### Paso 5 — Crear Perfil (Opcional)
+### Step 5 — Create Profile (Optional)
 
-Si el usuario desea guardar el agente:
+If the user wants to save the agent:
 
-1. **Crear carpeta**: `.quinoto-spec/agents/`
-2. **Generar archivo**: `.quinoto-spec/agents/{AGENT_NAME}.md`
-3. **Incluir**:
-   - Propósito definido por el usuario
-   - Áreas asignadas
-   - Convenciones detectadas
-   - **Modelo sugerido**: `{modelo recomendado}`
-   - **Tipo sugerido**: `primary` o `subagent`
-   - Comandos útiles
-   - Ejemplos de código
-4. **Instrucción Final OBLIGATORIA (Changelog)**: Si el perfil fue guardado, DEBES ejecutar la skill `quinotospec-update-changelog`.
-   - **Título de la Acción**: Agente Creado: {{AGENT_NAME}}
-   - **Resumen**: Se generó el perfil de agente en `.quinoto-spec/agents/{{AGENT_NAME}}.md`. Modelo: {{modelo sugerido}}. Tipo: {{primary|subagent}}.
+1. **Create folder**: `.quinoto-spec/agents/`
+2. **Generate file**: `.quinoto-spec/agents/{AGENT_NAME}.md`
+3. **Include**:
+   - Purpose defined by the user
+   - Assigned areas
+   - Detected conventions
+   - **Suggested model**: `{recommended model}`
+   - **Suggested type**: `primary` or `subagent`
+   - Useful commands
+   - Code examples
+4. **MANDATORY Final Instruction (Changelog)**: If the profile was saved, you MUST run the `quinotospec-update-changelog` skill.
+   - **Action Title**: Agent Created: {{AGENT_NAME}}
+   - **Summary**: Agent profile generated at `.quinoto-spec/agents/{{AGENT_NAME}}.md`. Model: {{suggested model}}. Type: {{primary|subagent}}.
 
-#### Plantilla de Archivo
+#### File Template
 
 ```yaml
 ---
 name: {AGENT_NAME}
-description: {descripción del propósito}
-model: {modelo sugerido}
+description: {purpose description}
+model: {suggested model}
 mode: {primary | subagent}
 tools:
   read: true
@@ -216,113 +216,113 @@ tools:
   bash: false
 ---
 
-# Agente: {AGENT_NAME}
+# Agent: {AGENT_NAME}
 
-## Propósito
-{descripción}
+## Purpose
+{description}
 
-## Modelo Recomendado
-- **Modelo**: `{modelo}`
-- **Justificación**: {razón basada en análisis}
+## Recommended Model
+- **Model**: `{model}`
+- **Justification**: {reason based on analysis}
 
-## Tipo
-- **Modo**: `{primary | subagent}`
-- **Justificación**: {razón basada en uso previsto}
+## Type
+- **Mode**: `{primary | subagent}`
+- **Justification**: {reason based on intended use}
 
-## Áreas de conocimiento
-- {área 1}
-- {área 2}
+## Knowledge areas
+- {area 1}
+- {area 2}
 
-## Convenciones (basadas en análisis)
-- Naming: {patrón detectado}
-- Estructura: {patrón detectado}
+## Conventions (based on analysis)
+- Naming: {detected pattern}
+- Structure: {detected pattern}
 
-## Comandos sugeridos
-- {comando 1}: {descripción}
-- {comando 2}: {descripción}
+## Suggested commands
+- {command 1}: {description}
+- {command 2}: {description}
 ```
 
 ---
 
-## Modo Edición (--edit)
+## Edit Mode (--edit)
 
-Si se invoca con `--edit AGENT_NAME`, el workflow permitirá editar un agente existente.
+If invoked with `--edit AGENT_NAME`, the workflow will allow editing an existing agent.
 
-### Paso 1 — Cargar Agente Existente
+### Step 1 — Load Existing Agent
 
-1. Buscar archivo: `.quinoto-spec/agents/{AGENT_NAME}.md`
-2. Si no existe, informar al usuario y ofrecer crear uno nuevo
-3. Si existe, mostrar el contenido actual al usuario (incluyendo modelo y tipo actuales)
+1. Search for file: `.quinoto-spec/agents/{AGENT_NAME}.md`
+2. If it doesn't exist, inform the user and offer to create a new one
+3. If it exists, show the current content to the user (including current model and type)
 
-### Paso 2 — Loop de Edición
+### Step 2 — Edit Loop
 
-1. **Preguntar qué desea modificar**:
-   - Propósito del agente
-   - Modelo (sugerir cambio si es necesario)
-   - Tipo (primary/subagent)
-   - Áreas de conocimiento
-   - Convenciones
-   - Comandos
-   - Agregar nuevo elemento
-   - Eliminar elemento
-   - Otra cosa
+1. **Ask what to modify**:
+   - Agent purpose
+   - Model (suggest change if needed)
+   - Type (primary/subagent)
+   - Knowledge areas
+   - Conventions
+   - Commands
+   - Add new element
+   - Remove element
+   - Other
 
-2. **Procesar cada cambio**:
-   - Aplicar modificaciones solicitadas
-   - Mostrar resultado actualizado
+2. **Process each change**:
+   - Apply requested modifications
+   - Show updated result
 
-3. **Continuar hasta que el usuario exprese que no quiere más**: "ya está bien", "así está bien", "listo", "no quiero más", "terminado", "ya no"
+3. **Continue until user expresses they want no more**: "it's good enough", "that's fine", "done", "I don't want more", "finished", "no more"
 
-### Paso 3 — Guardar Cambios
+### Step 3 — Save Changes
 
-1. Sobrescribir archivo `.quinoto-spec/agents/{AGENT_NAME}.md`
-2. Confirmar al usuario que los cambios fueron guardados
-3. **Instrucción Final OBLIGATORIA (Changelog)**: DEBES ejecutar la skill `quinotospec-update-changelog`.
-   - **Título de la Acción**: Agente Editado: {{AGENT_NAME}}
-   - **Resumen**: Se actualizó el perfil de agente en `.quinoto-spec/agents/{{AGENT_NAME}}.md`.
+1. Overwrite file `.quinoto-spec/agents/{AGENT_NAME}.md`
+2. Confirm to user that changes were saved
+3. **MANDATORY Final Instruction (Changelog)**: You MUST run the `quinotospec-update-changelog` skill.
+   - **Action Title**: Agent Edited: {{AGENT_NAME}}
+   - **Summary**: Agent profile updated at `.quinoto-spec/agents/{{AGENT_NAME}}.md`.
 
 ---
 
-## Ejemplos de Uso
+## Usage Examples
 
 ```bash
-# Obtener sugerencias de agentes para el proyecto
+# Get agent suggestions for the project
 @quinotospec.agent-train --suggest
 
-# Crear un agente específico con ayuda
+# Create a specific agent with assistance
 @quinotospec.agent-train --agent auth-expert
 
-# Análisis completo y sugerencias
+# Full analysis and suggestions
 @quinotospec.agent-train
 
-# Editar un agente existente
+# Edit an existing agent
 @quinotospec.agent-train --edit auth-expert
 
-# Forzar modelo específico
+# Force specific model
 @quinotospec.agent-train --agent payment-expert --model opencode-go/mimo-v2-pro
 
-# Forzar tipo de agente
+# Force agent type
 @quinotospec.agent-train --agent orchestrator --type primary
 
-# Forzar modelo y tipo
+# Force model and type
 @quinotospec.agent-train --agent vision-analyzer --model opencode-go/mimo-v2-omni --type subagent
 ```
 
 ---
 
-## Notas
+## Notes
 
-1. El workflow **no genera perfiles automáticamente**, ayuda al usuario a crearlos.
+1. The workflow **does not generate profiles automatically**, it helps the user create them.
 
-2. Las sugerencias se basan en:
-   - Estructura de directorios
-   - Archivos de configuración detectados
-   - Convenciones de naming observadas
+2. Suggestions are based on:
+   - Directory structure
+   - Detected configuration files
+   - Observed naming conventions
 
-3. El loop de sugerencias continúa hasta que el usuario exprese explícitamente que no quiere más, usando frases como: "ya está bien", "así está bien", "listo", "no quiero más", "terminado", "ya no".
+3. The suggestion loop continues until the user explicitly says they want no more, using phrases like: "it's good enough", "that's fine", "done", "I don't want more", "finished", "no more".
 
-4. El usuario tiene control total sobre la definición del agente.
+4. The user has total control over the agent definition.
 
-5. Este workflow complementa:
-   - `quinotospec.discovery`: Base de conocimiento
-   - `quinotospec.refresh-discovery`: Datos actualizados
+5. This workflow complements:
+   - `quinotospec.discovery`: Knowledge base
+   - `quinotospec.refresh-discovery`: Up-to-date data

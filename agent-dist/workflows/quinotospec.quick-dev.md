@@ -1,5 +1,5 @@
 ---
-description: Via rapida para cambios simples — tech-spec ligera, TDD y sin user stories intermedias.
+description: Fast track for Simple changes — lightweight tech-spec, TDD, no intermediate user stories.
 ---
 
 # Command: quick-dev

@@ -8,7 +8,7 @@ type: change
 
 ## [{{DATE}}] - {{TITLE}}
 
-### Resumen
+### Summary
 {{SUMMARY}}
 
-**Tiempo Ahorrado**: ~{{HUMAN_TIME}} (IA: {{AI_TIME}} vs Humano: {{HUMAN_TIME}})
+**Time Saved**: ~{{HUMAN_TIME}} (AI: {{AI_TIME}} vs Human: {{HUMAN_TIME}})

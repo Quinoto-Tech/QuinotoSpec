@@ -1,22 +1,22 @@
 ---
 name: quinotospec-contract
-description: Define y valida el contrato común de proposals, user stories, tasks, IDs, estados y changelog con compatibilidad legacy.
+description: Defines and validates the common contract for proposals, user stories, tasks, IDs, statuses and changelog with legacy compatibility.
 ---
 
 # Skill: QuinotoSpec Contract
 
-Esta skill es la fuente de verdad operativa para leer y validar artefactos QuinotoSpec sin depender de interpretación ad hoc de cada workflow.
+This skill is the operational source of truth for reading and validating QuinotoSpec artifacts without relying on ad hoc interpretation by each workflow.
 
-## Contrato canónico
+## Canonical contract
 
-- `proposal.md`: `**ID:**`, `**Prefijo:**`, `**Fecha de Creación:**`, `**Estado:**`, `**Prioridad:**`, `**Complejidad:**` y `**Servicios Afectados:**`.
-- `user-stories.md`: tabla con `ID`, `User Story`, `Criterios de Aceptación`, `Prioridad`, `Estimación` y `Servicio`.
-- `*_tasks.md`: tabla con `ID`, `Tipo`, `Título`, `Descripción`, `Historia Relacionada`, `Servicio`, `Archivos a Modificar`, `Estimación`, `Prioridad`, `Dependencias` y `Estado`.
-- IDs canónicos: `US-MNEM-suffix-NNN` y `TSK-MNEM-suffix-NNN`, donde `MNEM` contiene cuatro letras y `suffix` cuatro caracteres alfanuméricos.
-- Estados canónicos: `proposed`, `in_progress`, `pending`, `completed`, `blocked`, `cancelled` y `archived`.
-- Changelog: v2 en `.quinoto-spec/changelog/`; v1 se acepta como entrada legacy.
+- `proposal.md`: `**ID:**`, `**Prefix:**`, `**Creation Date:**`, `**Status:**`, `**Priority:**`, `**Complexity:**` and `**Affected Services:**`.
+- `user-stories.md`: table with `ID`, `User Story`, `Acceptance Criteria`, `Priority`, `Estimation` and `Service`.
+- `*_tasks.md`: table with `ID`, `Type`, `Title`, `Description`, `Related Story`, `Service`, `Files to Modify`, `Estimation`, `Priority`, `Dependencies` and `Status`.
+- Canonical IDs: `US-MNEM-suffix-NNN` and `TSK-MNEM-suffix-NNN`, where `MNEM` contains four letters and `suffix` four alphanumeric characters.
+- Canonical statuses: `proposed`, `in_progress`, `pending`, `completed`, `blocked`, `cancelled` and `archived`.
+- Changelog: v2 in `.quinoto-spec/changelog/`; v1 is accepted as legacy input.
 
-## Comandos
+## Commands
 
 ```bash
 python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json
@@ -24,22 +24,22 @@ python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --s
 python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json
 ```
 
-El comando `validate` es read-only. Devuelve código 1 ante errores y también ante warnings cuando se usa `--strict`.
+The `validate` command is read-only. Returns exit code 1 on errors and also on warnings when using `--strict`.
 
-## Compatibilidad legacy
+## Legacy compatibility
 
-El parser acepta bloques `## US-...` y `## TSK-...`, tablas antiguas, IDs cortos como `TSK-AUTH-001`, estados expresados como `**Estado**: completada` y checkboxes. `all_tasks.md` se reconoce como índice derivado y no duplica tareas primarias.
+The parser accepts `## US-...` and `## TSK-...` blocks, legacy tables, short IDs like `TSK-AUTH-001`, statuses expressed as `**Status**: completed` and checkboxes. `all_tasks.md` is recognized as a derived index and does not duplicate primary tasks.
 
-No se deben reescribir automáticamente los artefactos legacy. La normalización ocurre en la lectura y en la salida JSON; la migración de contenido se realiza mediante merge explícito.
+Legacy artifacts should not be automatically rewritten. Normalization occurs at read time and in JSON output; content migration is performed through explicit merge.
 
-## Integración
+## Integration
 
-- `quinotospec-syntax-validate` usa este contrato para decidir si un artefacto es válido.
-- `quinotospec-validate` lo usa antes de workflows de creación o modificación.
-- `status`, `suggest-next`, `mark-done` y `archive` deben interpretar IDs y estados desde la misma API.
-- `update-changelog` y `changelog-view` deben consultar el parser para evitar divergencias v1/v2.
-- El rollback nunca elimina una entrada v2: agrega una entrada de reversión o estado equivalente.
+- `quinotospec-syntax-validate` uses this contract to decide whether an artifact is valid.
+- `quinotospec-validate` uses it before creation or modification workflows.
+- `status`, `suggest-next`, `mark-done` and `archive` must interpret IDs and statuses from the same API.
+- `update-changelog` and `changelog-view` must consult the parser to avoid v1/v2 divergence.
+- Rollback never deletes a v2 entry: it adds a reversal or equivalent status entry.
 
-## Salida
+## Output
 
-El JSON incluye `raw_id`, `canonical_id`, `prefix`, `status`, `source_path`, `source_format`, línea y diagnósticos. Los warnings no bloquean por defecto; los errores sí.
+The JSON includes `raw_id`, `canonical_id`, `prefix`, `status`, `source_path`, `source_format`, line and diagnostics. Warnings do not block by default; errors do.

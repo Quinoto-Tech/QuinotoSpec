@@ -1,5 +1,5 @@
 ---
-description: Crear un Request for Comments (RFC) en modo conversacional, compatible con create-tasks --from-rfc
+description: Create a Request for Comments (RFC) in conversational mode, compatible with create-tasks --from-rfc
 ---
 
 # Command: create-rfc

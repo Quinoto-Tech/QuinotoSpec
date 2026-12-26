@@ -1,5 +1,5 @@
 ---
-description: Orquestador Enterprise — encadena el SDLC completo con constitution gates, compliance y aprobación humana estructurada.
+description: Enterprise orchestrator — chains the full SDLC with constitution gates, compliance, and structured human approval.
 ---
 
 # Command: flow

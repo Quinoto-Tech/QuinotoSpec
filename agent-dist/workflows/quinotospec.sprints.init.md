@@ -1,5 +1,5 @@
 ---
-description: Inicializa la estructura de configuración de sprints del proyecto
+description: Initializes the project's sprint configuration structure
 ---
 
 # Command: sprints.init

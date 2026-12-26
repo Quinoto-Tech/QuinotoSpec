@@ -1,60 +1,60 @@
 ---
 name: quinotospec-complexity-router
-description: Routing adaptativo por complejidad — clasifica un cambio en Quick Fix, Simple, Complex o Enterprise y deriva al workflow y gates correspondientes.
+description: Adaptive complexity routing — classifies a change as Quick Fix, Simple, Complex or Enterprise and routes to the corresponding workflow and gates.
 ---
 
 # Skill: Quinotospec Complexity Router
 
-> No todos los cambios merecen el mismo ceremonial. Este router decide cuanto proceso aplicar segun el alcance real, sin dejar de proteger los gates criticos.
+> Not all changes deserve the same ceremony. This router decides how much process to apply based on actual scope, without skipping critical gates.
 
-## Cuando usar
+## When to use
 
-- Al inicio de `/quinotospec.apply` o `/quinotospec.quick-dev`
-- Antes de abrir una propuesta: validar si el cambio realmente la necesita
-- Cuando el usuario pide "algo rapido" y hay que decidir sin degradar calidad
-- Para justificar ante revision por que un cambio no requiere user stories
+- At the start of `/quinotospec.apply` or `/quinotospec.quick-dev`
+- Before opening a proposal: validate whether the change actually needs one
+- When the user asks for "something quick" and a decision is needed without degrading quality
+- To justify during review why a change does not require user stories
 
-## Invocacion
+## Invocation
 
 ```bash
 python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files 2 --services 1 --json
-python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files 1 --description "typo en README"
+python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files 1 --description "typo in README"
 python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files 8 --services 2 --auth --json
 ```
 
 ## Tracks
 
-| Track | Profundidad | Gatillo | Workflow |
-|-------|-------------|---------|----------|
-| **Quick Fix** | Spec minima -> implementacion directa | `<=1` archivo, `1` servicio, sin DB/auth/API | `/quinotospec.fix` |
-| **Simple** | Tech-spec ligera -> tasks -> implementacion | `2-3` archivos, `1` servicio | `/quinotospec.quick-dev` |
-| **Complex** | Spec -> design -> US -> tasks | `4-10` archivos, o DB/auth/API publica, o `>1` servicio | `/quinotospec.create-proposal` |
-| **Enterprise** | SDLC completo + constitution + compliance | `>10` archivos, `>2` servicios, contexto regulado | `/quinotospec.flow` |
+| Track | Depth | Trigger | Workflow |
+|-------|-------|---------|----------|
+| **Quick Fix** | Minimal spec -> direct implementation | `<=1` file, `1` service, no DB/auth/API | `/quinotospec.fix` |
+| **Simple** | Lightweight tech-spec -> tasks -> implementation | `2-3` files, `1` service | `/quinotospec.quick-dev` |
+| **Complex** | Spec -> design -> US -> tasks | `4-10` files, or DB/auth/public API, or `>1` service | `/quinotospec.create-proposal` |
+| **Enterprise** | Full SDLC + constitution + compliance | `>10` files, `>2` services, regulated context | `/quinotospec.flow` |
 
-## Senales evaluadas
+## Signals evaluated
 
-| Senal | Flag | Efecto minimo |
-|-------|------|---------------|
-| Archivos estimados | `--files N` | Define el track base (`1/3/10`) |
-| Servicios afectados | `--services N` | `>1` -> Complex; `>2` -> Enterprise |
-| Equipos involucrados | `--teams N` | `>1` -> Complex |
-| Base de datos / migracion | `--db` | Complex |
-| Autenticacion / autorizacion | `--auth` | Complex |
-| API publica | `--public-api` | Complex |
-| Compliance / regulacion | `--regulated` | Enterprise |
-| Descripcion libre | `--description "..."` | Ajusta por palabras clave |
-| Override manual | `--override TRACK` | Fuerza el track elegido |
+| Signal | Flag | Minimum effect |
+|--------|------|----------------|
+| Estimated files | `--files N` | Defines base track (`1/3/10`) |
+| Affected services | `--services N` | `>1` -> Complex; `>2` -> Enterprise |
+| Teams involved | `--teams N` | `>1` -> Complex |
+| Database / migration | `--db` | Complex |
+| Authentication / authorization | `--auth` | Complex |
+| Public API | `--public-api` | Complex |
+| Compliance / regulation | `--regulated` | Enterprise |
+| Free-form description | `--description "..."` | Adjusts by keywords |
+| Manual override | `--override TRACK` | Forces the chosen track |
 
-Ninguna senal puede *bajar* el track por debajo del que impone otra: las senales solo escalan (`quick_fix < simple < complex < enterprise`).
+No signal can *lower* the track below what another imposes: signals only escalate (`quick_fix < simple < complex < enterprise`).
 
-## Salida `--json`
+## `--json` output
 
 ```json
 {
   "schema_version": 1,
   "track": "complex",
   "label": "Complex",
-  "depth": "Spec -> design -> US -> tasks -> implementacion",
+  "depth": "Spec -> design -> US -> tasks -> implementation",
   "needs_proposal": true,
   "recommended_workflow": "/quinotospec.create-proposal",
   "gates": ["tdd", "verify-before-done", "validate", "review"],
@@ -63,9 +63,9 @@ Ninguna senal puede *bajar* el track por debajo del que impone otra: las senales
 }
 ```
 
-## Reglas
+## Rules
 
-- El router solo recomienda: el usuario puede forzar `--override` y la decision queda en el `rationale`.
-- `enterprise` nunca omite gates de constitution, evidencia o aprobacion humana.
-- Si el cambio toca seguridad, datos o API publica, el minimo es `complex` aunque sea un solo archivo.
-- El resultado debe registrarse en el contexto del workflow elegido (tech-spec o propuesta).
+- The router only recommends: the user can force `--override` and the decision is recorded in `rationale`.
+- `enterprise` never omits constitution, evidence or human approval gates.
+- If the change touches security, data or public API, the minimum is `complex` even for a single file.
+- The result must be recorded in the context of the chosen workflow (tech-spec or proposal).

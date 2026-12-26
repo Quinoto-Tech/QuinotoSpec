@@ -1,5 +1,5 @@
 ---
-description: Inicializa el directorio specs/ desde discovery o propuestas existentes
+description: Initializes the specs/ directory from existing discovery or proposals
 ---
 
 # Command: specs-init

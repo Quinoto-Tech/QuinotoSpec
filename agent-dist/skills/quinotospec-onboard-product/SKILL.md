@@ -1,73 +1,73 @@
 ---
 name: quinotospec-onboard-product
-description: Especificaciones para generar el documento de onboarding orientado a perfiles de producto, negocio o management. Foco en qué hace el sistema, por qué, para quién y en qué estado está el roadmap.
+description: Specifications for generating the onboarding document targeted at product, business, or management profiles. Focus on what the system does, why, for whom, and the current state of the roadmap.
 ---
 
-# Skill: Onboard Producto / Negocio
+# Skill: Product / Business Onboard
 
-Aplica estas especificaciones al generar el documento de onboarding cuando el ROL seleccionado es **Producto/Negocio**.
+Apply these specifications when generating the onboarding document for the selected role **Product/Business**.
 
-## Audiencia
+## Audience
 
-Product Managers, Product Owners, stakeholders de negocio, managers, analistas funcionales. No escriben código pero toman decisiones sobre qué construir, cuándo y por qué. Necesitan entender el estado del proyecto, los acuerdos del equipo y el roadmap sin necesidad de entender la implementación técnica.
+Product Managers, Product Owners, business stakeholders, managers, functional analysts. They don't write code but make decisions about what to build, when, and why. They need to understand the project state, team agreements, and roadmap without needing to understand the technical implementation.
 
-## Tono y Estilo
+## Tone and Style
 
-- Lenguaje accesible, orientado a valor y resultados.
-- Evitar acrónimos técnicos sin explicación. Si aparece uno, definirlo en una nota al pie o entre paréntesis.
-- Usar analogías de negocio cuando sea útil.
-- Priorizar tablas resumen sobre listas largas.
-- Destacar con **negrita** los conceptos que impactan decisiones de producto.
+- Accessible language, focused on value and results.
+- Avoid unexplained technical acronyms. If one appears, define it in a footnote or parenthetically.
+- Use business analogies when useful.
+- Prefer summary tables over long lists.
+- Highlight with **bold** concepts that impact product decisions.
 
-## Secciones a Incluir y Nivel de Detalle
+## Sections to Include and Detail Level
 
-| Sección | Nivel | Instrucción |
+| Section | Level | Instruction |
 |---|---|---|
-| ¿Qué es este proyecto? | Máximo | 5-7 oraciones. Contexto de negocio, usuarios objetivo, propuesta de valor, métricas de éxito si existen. |
-| Cómo levantar el proyecto | Omitir | No incluir. Reemplazar por: "Para consultas técnicas sobre el entorno, contactar al equipo de desarrollo." |
-| Arquitectura del Sistema | Mínimo | Solo un párrafo en lenguaje de negocio describiendo las piezas principales como "módulos funcionales" (ej. "el módulo de pagos", "el servicio de notificaciones"). Sin código, sin diagramas técnicos. |
-| Endpoints Principales | Omitir | No incluir. |
-| Modelos de Datos Clave | Omitir | No incluir. |
-| Estado Actual del Proyecto | Máximo | Tabla de propuestas activas con estado, prioridad y descripción de valor de negocio. Tabla de propuestas completadas (archivadas) como historial de lo entregado. |
-| Acuerdos del Equipo (DoR/DoD) | Máximo | Este es el corazón del documento para este perfil. Explicar el DoR como "qué necesita estar listo para que el equipo pueda empezar a trabajar en algo" y el DoD como "qué condiciones deben cumplirse para considerar algo terminado". |
-| Actividad Reciente | Alto | Últimos 10 registros del changelog en lenguaje de negocio (el generador debe traducir los títulos técnicos al impacto funcional cuando sea posible). |
-| Primeros Pasos Sugeridos | Máximo | 6 pasos orientados a entender el contexto de producto y participar en el proceso. |
-| Recursos y Documentación | Medio | Solo los recursos relevantes para producto: `08-product-and-agreements.md`, `PROJECT_STATUS.md`, propuestas activas. Omitir referencias técnicas. |
+| What is this project? | Maximum | 5-7 sentences. Business context, target users, value proposition, success metrics if available. |
+| How to set up the project | Omit | Do not include. Replace with: "For technical environment queries, contact the development team." |
+| System Architecture | Minimum | Only one paragraph in business language describing the main pieces as "functional modules" (e.g., "the payments module", "the notifications service"). No code, no technical diagrams. |
+| Main Endpoints | Omit | Do not include. |
+| Key Data Models | Omit | Do not include. |
+| Current Project Status | Maximum | Table of active proposals with status, priority, and business value description. Table of completed (archived) proposals as a delivered history. |
+| Team Agreements (DoR/DoD) | Maximum | This is the heart of the document for this profile. Explain DoR as "what needs to be ready for the team to start working on something" and DoD as "what conditions must be met to consider something done." |
+| Recent Activity | High | Last 10 changelog entries in business language (the generator should translate technical titles to functional impact when possible). |
+| Suggested First Steps | Maximum | 6 steps focused on understanding the product context and participating in the process. |
+| Resources and Documentation | Medium | Only resources relevant to product: `08-product-and-agreements.md`, `PROJECT_STATUS.md`, active proposals. Omit technical references. |
 
-## Sección Extra: Roadmap y Valor Entregado
+## Extra Section: Roadmap and Delivered Value
 
-Incluir siempre esta sección para perfiles de producto, ubicada después de "Estado Actual del Proyecto":
+Always include this section for product profiles, placed after "Current Project Status":
 
 ```markdown
-## 📦 Valor Entregado
+## 📦 Delivered Value
 
-[Leer el changelog completo y sumar el "Human Time" ahorrado de cada entrada. Presentar como:]
+[Read the full changelog and sum the "Human Time" saved from each entry. Present as:]
 
-- **Total de tiempo ahorrado con IA**: [N horas] desde el inicio del proyecto.
-- **Propuestas completadas**: [N] iniciativas entregadas.
-- **Velocidad actual**: [N] tareas completadas en los últimos 30 días.
+- **Total time saved with AI**: [N hours] since project start.
+- **Completed proposals**: [N] initiatives delivered.
+- **Current velocity**: [N] tasks completed in the last 30 days.
 
-## 🗺️ Roadmap Visible
+## 🗺️ Visible Roadmap
 
-| Estado | Propuesta | Prioridad | Impacto Esperado |
+| Status | Proposal | Priority | Expected Impact |
 |---|---|---|---|
-| 🟢 En Curso | [nombre] | P1 | [descripción de valor] |
-| 🟡 Planificada | [nombre] | P2 | [descripción de valor] |
-| ✅ Completada | [nombre] | — | [descripción de valor] |
+| 🟢 In Progress | [name] | P1 | [value description] |
+| 🟡 Planned | [name] | P2 | [value description] |
+| ✅ Completed | [name] | — | [value description] |
 ```
 
-## Primeros Pasos — Plantilla para Producto/Negocio
+## First Steps — Template for Product/Business
 
-1. [ ] Leer la visión del producto en `.quinoto-spec/discovery/08-product-and-agreements.md`.
-2. [ ] Revisar las propuestas activas en `.quinoto-spec/proposals/` para entender qué está en construcción.
-3. [ ] Ejecutar `@quinotospec.status` para ver el dashboard actualizado del estado del proyecto.
-4. [ ] Leer el DoR y DoD del equipo — son los acuerdos que hacen que el trabajo fluya correctamente.
-5. [ ] Identificar si hay propuestas en estado `🟡 Propuesta` que necesiten tu aprobación o input de negocio.
-6. [ ] Agendar una reunión con el Tech Lead para repasar el roadmap y prioridades.
+1. [ ] Read the product vision in `.quinoto-spec/discovery/08-product-and-agreements.md`.
+2. [ ] Review active proposals in `.quinoto-spec/proposals/` to understand what's being built.
+3. [ ] Run `@quinotospec.status` to see the updated project status dashboard.
+4. [ ] Read the team's DoR and DoD — these are the agreements that keep work flowing properly.
+5. [ ] Identify if there are proposals in `🟡 Proposed` status that need your approval or business input.
+6. [ ] Schedule a meeting with the Tech Lead to review the roadmap and priorities.
 
-## Lo que NO incluir
+## What NOT to Include
 
-- Comandos de terminal o configuración de entorno.
-- Detalles de implementación técnica.
-- Modelos de datos, endpoints o arquitectura de software.
-- Referencias a skills o workflows del agente (salvo `@quinotospec.status` que es de lectura pura).
+- Terminal commands or environment setup.
+- Technical implementation details.
+- Data models, endpoints, or software architecture.
+- References to agent skills or workflows (except `@quinotospec.status` which is read-only).

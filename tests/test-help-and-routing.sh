@@ -251,7 +251,7 @@ import json, sys
 data = json.load(sys.stdin)
 config = data["config"]
 assert config["display_name"] == "Alba"
-assert config["communication_style"]["language"] == "espanol"
+assert config["communication_style"]["language"] == "english"
 assert config["principles"]
 ' || RC=$?
 check "agent_config.py resuelve la configuracion efectiva de un agente" "$RC"
@@ -272,7 +272,7 @@ config = data["config"]
 assert config["display_name"] == "Alba Local", config["display_name"]
 assert config["principles"] == ["Regla de equipo"]
 assert config["communication_style"]["verbosity"] == "bajo"
-assert config["communication_style"]["language"] == "espanol"
+assert config["communication_style"]["language"] == "english"
 assert [layer["layer"] for layer in data["layers"]] == ["defaults", "team", "personal"]
 ' || RC=$?
 check "agent_config.py aplica merge defaults -> team -> personal" "$RC"

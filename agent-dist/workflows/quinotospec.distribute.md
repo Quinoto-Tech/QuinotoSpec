@@ -1,5 +1,5 @@
 ---
-description: Distribuye las tareas de una propuesta centralizada hacia los sub-proyectos correspondientes según el campo Servicio
+description: Distributes tasks from a centralized proposal to the corresponding sub-projects based on the Service field
 ---
 
 # Command: distribute

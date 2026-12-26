@@ -1,121 +1,121 @@
 ---
 name: quinotospec-mark-done
-description: Automatiza el marcado de tareas como completadas, actualizando archivos de seguimiento y moviendo artefactos completados a la carpeta _archived/.
+description: Automates marking tasks as completed, updating tracking files, and moving completed artifacts to the _archived/ folder.
 ---
 
 # Skill: Mark Done
 
-Usa esta skill cuando el usuario indica que una tarea técnica (`TSK-MNEM-suffix-NNN`) ha sido completada. Antes de modificar estados, ejecuta `quinotospec-verify-before-done`; después actualiza los archivos de seguimiento usando el contrato común y, si el elemento está 100% completo, lo mueve a `_archived/`.
+Use this skill when the user indicates that a technical task (`TSK-MNEM-suffix-NNN`) has been completed. Before modifying states, run `quinotospec-verify-before-done`; then update the tracking files using the common contract and, if the element is 100% complete, move it to `_archived/`.
 
-## Instrucciones de Ejecución
+## Execution Instructions
 
-### Modo Individual
+### Individual Mode
 
-#### Paso 0 — Verificar antes de modificar estados
+#### Step 0 — Verify before modifying states
 
-1. Ejecuta `quinotospec-verify-before-done` con el `TASK_ID` y la evidencia de la tarea.
-2. Valida `.quinoto-spec/evidence/{{TASK_ID}}/verify-before-done.json` con `evidence_validate.py --kind verify-before-done --require --json`.
-3. Ejecuta la pasada Goldfish con un subagente sin contexto (solo propuesta + tareas) y valida `.quinoto-spec/evidence/{{TASK_ID}}/goldfish.json` con `evidence_validate.py --kind goldfish --require --json`.
-4. Revisa cada criterio DoD, tests, lint, typecheck y el diff.
-5. Si falta evidencia, el Goldfish no explica el alcance o una verificación falla, detén el proceso y mantén la tarea en `in_progress` o `blocked`.
-6. Solo después de un gate exitoso continúa marcando el checkbox o moviendo archivos.
+1. Run `quinotospec-verify-before-done` with the `TASK_ID` and the task evidence.
+2. Validate `.quinoto-spec/evidence/{{TASK_ID}}/verify-before-done.json` with `evidence_validate.py --kind verify-before-done --require --json`.
+3. Run the Goldfish pass with a context-free subagent (proposal + tasks only) and validate `.quinoto-spec/evidence/{{TASK_ID}}/goldfish.json` with `evidence_validate.py --kind goldfish --require --json`.
+4. Review each DoD criterion, tests, lint, typecheck, and the diff.
+5. If evidence is missing, the Goldfish does not explain the scope, or a verification fails, stop the process and keep the task in `in_progress` or `blocked`.
+6. Only after a successful gate, proceed with marking the checkbox or moving files.
 
-#### Paso 1 — Marcar la tarea como completada
+#### Step 1 — Mark the task as completed
 
-1. Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json` y localiza el `canonical_id` de la tarea.
-2. Busca el archivo `*_tasks.md` que contenga el task ID; no asumas que el nombre del archivo contiene el story ID.
-3. Si el ID no existe, notifica al usuario y detén el proceso.
-4. Cambia la columna `Estado` de `[ ]` a `[x]` para esa tarea. En legacy, cambia el checkbox o etiqueta de estado equivalente.
+1. Run `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json` and locate the `canonical_id` of the task.
+2. Find the `*_tasks.md` file containing the task ID; do not assume the filename contains the story ID.
+3. If the ID does not exist, notify the user and stop the process.
+4. Change the `Estado` column from `[ ]` to `[x]` for that task. In legacy format, change the equivalent checkbox or status label.
 
-#### Paso 2 — Verificar completitud del archivo de tareas
+#### Step 2 — Check task file completeness
 
-- Consulta el contrato normalizado y cuenta tareas con `status: pending`, `blocked` o `unknown`.
-- Si todas las tareas de la story tienen `status: completed`:
-  1. Mueve el archivo a `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/_archived/{{TASKS_FILE}}`.
-  2. Ve al Paso 3.
-- Si aún quedan tareas pendientes, ve directo al Paso 4.
+- Consult the normalized contract and count tasks with `status: pending`, `blocked`, or `unknown`.
+- If all tasks in the story have `status: completed`:
+  1. Move the file to `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/_archived/{{TASKS_FILE}}`.
+  2. Go to Step 3.
+- If there are still pending tasks, go directly to Step 4.
 
-#### Paso 3 — Verificar completitud de la User Story
+#### Step 3 — Check User Story completeness
 
-- Busca la story por el campo `Historia Relacionada` de las tareas, no por similitud numérica.
-- Si todas las tareas de esa story están `completed` y no quedan stories con tareas pendientes:
-  1. Mueve `user-stories.md` a `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/_archived/user-stories.md`.
-  2. Actualiza el `**Estado:**` en `proposal.md` a `✅ Completada`.
-  3. Ejecuta nuevamente el validador del contrato antes de archivar la propuesta completa.
+- Find the story by the `Historia Relacionada` field of the tasks, not by numeric similarity.
+- If all tasks in that story are `completed` and there are no stories with pending tasks:
+  1. Move `user-stories.md` to `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/_archived/user-stories.md`.
+  2. Update `**Estado:**` in `proposal.md` to `✅ Completada`.
+  3. Run the contract validator again before archiving the complete proposal.
 
-#### Paso 4 — Registrar en el Changelog
+#### Step 4 — Record in Changelog
 
-Ejecuta la skill `quinotospec-update-changelog` con:
-- **Título de la Acción**: Task Completed: {{TSK_ID}}
-- **Resumen**: Se completó la tarea '{{TSK_ID}}' perteneciente a la historia '{{US_ID}}' en la propuesta '{{PROPOSAL_SLUG}}'.
+Run the `quinotospec-update-changelog` skill with:
+- **Action Title**: Task Completed: {{TSK_ID}}
+- **Summary**: Task '{{TSK_ID}}' belonging to story '{{US_ID}}' in proposal '{{PROPOSAL_SLUG}}' was completed.
 
-### Modo Bulk (Múltiples Tareas)
+### Bulk Mode (Multiple Tasks)
 
-#### Paso 0 — Verificar el lote
+#### Step 0 — Verify the batch
 
-Ejecuta `quinotospec-verify-before-done` y valida `evidence_validate.py` para cada tarea, tanto `verify-before-done` como `goldfish`, antes de modificar cualquier checkbox. Si una tarea falla el gate, procesa solo las tareas permitidas y reporta el bloqueo de las demás.
+Run `quinotospec-verify-before-done` and validate `evidence_validate.py` for each task, both `verify-before-done` and `goldfish`, before modifying any checkbox. If a task fails the gate, process only the allowed tasks and report the block on the others.
 
-Usa `--bulk` o `-b` para marcar múltiples tareas a la vez:
+Use `--bulk` or `-b` to mark multiple tasks at once:
 
 ```bash
 /quinotospec-mark-done TSK-AUTH-a1b2-001,TSK-AUTH-a1b2-002,TSK-AUTH-a1b2-003 --bulk
 ```
 
-#### Paso 1 — Procesar lista de tareas
+#### Step 1 — Process task list
 
-1. Recibe array de IDs de tareas: `[TSK-AUTH-a1b2-001, TSK-AUTH-a1b2-002, ...]`
-2. Para cada ID:
-   - Busca y marca como completada `[x]`
-   - Acumula éxitos y errores
+1. Receives array of task IDs: `[TSK-AUTH-a1b2-001, TSK-AUTH-a1b2-002, ...]`
+2. For each ID:
+   - Find and mark as completed `[x]`
+   - Accumulate successes and errors
 
-#### Paso 2 — Verificar completitud por US
+#### Step 2 — Check completeness per US
 
-Después de procesar todas las tareas:
-- Para cada US afectada, verificar si todas sus tareas están completas
-- Si US completa, mover a `_archived/`
+After processing all tasks:
+- For each affected US, check if all its tasks are complete
+- If US is complete, move to `_archived/`
 
-#### Paso 3 — Consolidar Changelog
+#### Step 3 — Consolidate Changelog
 
-- Una sola entrada de changelog para todas las tareas
-- **Título**: Bulk Task Completion: {{CANTIDAD}} tasks
-- **Resumen**: Se completaron {{CANTIDAD}} tareas: {{LISTA_DE_IDS}}
+- A single changelog entry for all tasks
+- **Title**: Bulk Task Completion: {{COUNT}} tasks
+- **Summary**: {{COUNT}} tasks were completed: {{ID_LIST}}
 
-### Modo Force (Forzar Archive)
+### Force Mode (Force Archive)
 
-Usa `--force` para mover a archive aunque no esté 100% completo:
+Use `--force` to move to archive even if not 100% complete:
 
 ```bash
 /quinotospec-mark-done US-AUTH-a1b2-001 --force
 ```
 
-⚠️ **Advertencia**: Esto archivará el archivo de tareas aunque tenga tareas pendientes.
+⚠️ **Warning**: This will archive the task file even if it has pending tasks.
 
-## Validacion Pre-Completion
+## Pre-Completion Validation
 
-La validación completa se delega a `quinotospec-verify-before-done` y al contrato de evidencia:
+Full validation is delegated to `quinotospec-verify-before-done` and the evidence contract:
 
-1. Lee `01-stack-profile.md` para obtener los comandos del stack.
-2. Ejecuta tests focalizados y, cuando el riesgo lo requiera, la suite completa.
-3. Ejecuta lint y typecheck disponibles.
-4. Asocia cada criterio DoD con evidencia fresca.
-5. Si una comprobación falla o no puede ejecutarse, detén el cambio de estado y reporta el bloqueo.
+1. Read `01-stack-profile.md` to get the stack commands.
+2. Run focused tests and, when risk requires it, the full suite.
+3. Run available lint and typecheck.
+4. Associate each DoD criterion with fresh evidence.
+5. If a check fails or cannot be run, stop the state change and report the block.
 
-`--skip-tests` solo puede usarse para una comprobación secundaria con confirmación explícita; nunca omite `quinotospec-verify-before-done` ni la evidencia `goldfish`. Las tareas de documentación o configuración usan una validación determinista equivalente y deben justificar por qué no requieren un test de comportamiento.
+`--skip-tests` can only be used for a secondary check with explicit confirmation; it never skips `quinotospec-verify-before-done` or the `goldfish` evidence. Documentation or configuration tasks use an equivalent deterministic validation and must justify why they do not require a behavioral test.
 ## Flags
 
-| Flag | Descripcion |
+| Flag | Description |
 |------|-------------|
-| `--bulk` `-b` | Procesar multiples tareas separadas por coma |
-| `--force` `-f` | Forzar archivado sin declarar `completed`; requiere confirmación doble |
-| `--skip-changelog` | No actualizar changelog (solo testing) |
-| `--dry-run` | Simular sin hacer cambios reales |
-| `--skip-tests` | Omitir solo una comprobación secundaria; no omite verify-before-done |
+| `--bulk` `-b` | Process multiple comma-separated tasks |
+| `--force` `-f` | Force archive without declaring `completed`; requires double confirmation |
+| `--skip-changelog` | Do not update changelog (testing only) |
+| `--dry-run` | Simulate without making real changes |
+| `--skip-tests` | Skip only a secondary check; does not skip verify-before-done |
 
-## Manejo de Errores
+## Error Handling
 
-- Si los tests fallan -> No marcar como completada, listar failures
-- Si el archivo de tareas no existe -> notificar: *"No se encontro el archivo de tareas para {{US_ID}} en la propuesta {{PROPOSAL_SLUG}}."*
-- Si el ID de tarea no existe en el archivo -> notificar: *"El ID {{TSK_ID}} no fue encontrado en el archivo de tareas."*
-- Si `_archived/` no existe, crealo antes de mover archivos.
-- Si bulk y parcial falla -> reportar que tareas fallaron y cuales se completaron exitosamente
-- Si `--force` se usa con tareas pendientes -> requiere confirmacion doble
+- If tests fail -> Do not mark as completed, list failures
+- If the task file does not exist -> notify: *"Task file for {{US_ID}} not found in proposal {{PROPOSAL_SLUG}}."*
+- If the task ID does not exist in the file -> notify: *"ID {{TSK_ID}} was not found in the task file."*
+- If `_archived/` does not exist, create it before moving files.
+- If bulk and partial fails -> report which tasks failed and which were completed successfully
+- If `--force` is used with pending tasks -> requires double confirmation

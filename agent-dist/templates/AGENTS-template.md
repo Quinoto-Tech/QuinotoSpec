@@ -1,43 +1,43 @@
-# Guía para Agentes QuinotoSpec — {{PROJECT_NAME}}
+# QuinotoSpec Agent Guide — {{PROJECT_NAME}}
 
-> **Proyecto:** {{PROJECT_NAME}}
+> **Project:** {{PROJECT_NAME}}
 > **Stack:** {{STACK}}
-> **Lenguaje:** {{LANGUAGE}}
+> **Language:** {{LANGUAGE}}
 > **Tech stack:** {{TECH_STACK}}
-> **Convenciones:** {{CONVENTIONS}}
+> **Conventions:** {{CONVENTIONS}}
 > **Testing:** {{TESTING}}
-> **Reglas:** {{STRICTNESS}}
-> **Generado desde:** `.quinoto-spec/config.yaml`
+> **Rules:** {{STRICTNESS}}
+> **Generated from:** `.quinoto-spec/config.yaml`
 
-## Workflows activos
+## Active Workflows
 
 {{WORKFLOWS}}
 
-## Workflows opcionales
+## Optional Workflows
 
 {{OPTIONAL_WORKFLOWS}}
 
-## Skills activas
+## Active Skills
 
 {{SKILLS}}
 
-## Reglas
+## Rules
 
 {{RULES}}
 
-## Extensiones
+## Extensions
 
 {{EXTENSIONS}}
 
-## Contexto del proyecto
+## Project Context
 
-- Proposal First: crear contexto y propuesta antes de modificar código.
-- Context Slicing: seleccionar solo el contexto relevante.
-- TDD: registrar RED antes de producción.
-- Verify Before Done: exigir evidencia fresca antes de completar.
-- Changelog: registrar cambios mediante `quinotospec-update-changelog`.
+- Proposal First: create context and proposal before modifying code.
+- Context Slicing: select only the relevant context.
+- TDD: record RED before production.
+- Verify Before Done: require fresh evidence before completing.
+- Changelog: record changes via `quinotospec-update-changelog`.
 
-## Comandos de referencia
+## Reference Commands
 
 - `@quinotospec.discovery`
 - `@quinotospec.create-proposal`

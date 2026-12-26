@@ -1,5 +1,5 @@
 ---
-description: Genera el plan de sprint óptimo basado en el estado actual, prioridades y estimaciones
+description: Generates the optimal sprint plan based on current state, priorities and estimates
 ---
 
 # Command: sprint.plan

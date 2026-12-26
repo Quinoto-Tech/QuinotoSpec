@@ -1,56 +1,56 @@
 ---
 name: quinotospec-generate-github-branch
-description: Crea un nuevo branch feature siguiendo la convención de nombrado del sistema QuinotoSpec.
+description: Create a new feature branch following the QuinotoSpec naming convention.
 ---
 
 # Skill: Generate GitHub Branch
 
-Usa esta skill para crear un branch de Git vinculado a una tarea técnica (`TSK-XXX`) o user story (`US-XXX`).
+Use this skill to create a Git branch linked to a technical task (`TSK-XXX`) or user story (`US-XXX`).
 
-**IMPORTANTE**: Antes de ejecutar esta skill, DEBES confirmar con el usuario que está de acuerdo en crear un nuevo branch. Si el usuario no confirma, no ejecutes la skill.
+**IMPORTANT**: Before running this skill, you MUST confirm with the user that they agree to create a new branch. If the user does not confirm, do not run the skill.
 
-## Instrucciones de Ejecución
+## Execution Instructions
 
-### 1. Verificar estado del working directory
+### 1. Check working directory status
 
 ```bash
 git status
 ```
 
-Si hay cambios sin commitear no relacionados a la tarea actual, notifica al usuario antes de continuar.
+If there are uncommitted changes unrelated to the current task, notify the user before continuing.
 
-### 2. Identificar la rama base
+### 2. Identify the base branch
 
-- Por defecto, crear el branch desde `main` o `develop` (el que exista en el repo).
-- Verificar cuál es la rama principal con:
+- By default, create the branch from `main` or `develop` (whichever exists in the repo).
+- Check which is the main branch with:
 
 ```bash
 git remote show origin | grep 'HEAD branch'
 ```
 
-### 3. Crear el branch con convención de nombrado
+### 3. Create the branch with naming convention
 
-El nombre del branch debe seguir el formato:
+The branch name must follow the format:
 ```
-feature/{{TASK_ID}}-descripcion-corta-en-kebab-case
+feature/{{TASK_ID}}-short-description-in-kebab-case
 ```
 
-Ejemplos:
+Examples:
 - `feature/TSK-AUTH-001-add-login-endpoint`
 - `feature/US-PAY-003-checkout-flow`
 
 ```bash
-git checkout -b feature/{{TASK_ID}}-descripcion-corta
+git checkout -b feature/{{TASK_ID}}-short-description
 ```
 
-### 4. Publicar el branch
+### 4. Push the branch
 
 ```bash
-git push -u origin feature/{{TASK_ID}}-descripcion-corta
+git push -u origin feature/{{TASK_ID}}-short-description
 ```
 
-## Convenciones
+## Conventions
 
-- Siempre kebab-case para la descripción.
-- Siempre vincular al `TASK_ID` o `US_ID` al inicio del nombre.
-- Nunca crear branches sin prefijo `feature/`, `fix/` o `chore/`.
+- Always kebab-case for the description.
+- Always link to the `TASK_ID` or `US_ID` at the beginning of the name.
+- Never create branches without the `feature/`, `fix/`, or `chore/` prefix.

@@ -1,41 +1,41 @@
 # 03 — Architecture
 
-## Estilo
+## Style
 
-Monolito de una sola capa con separacion por responsabilidad, sin capa de
-persistencia: el ejemplo prioriza legibilidad sobre realismo de produccion.
+Single-layer monolith with separation by responsibility, no persistence layer:
+the example prioritizes readability over production realism.
 
 ```text
 HTTP request
     |
     v
-app/main.py          FastAPI app, monta los routers y expone / y /health
+app/main.py          FastAPI app, mounts routers and exposes / and /health
     |
     v
-app/routes/users.py  Router /users: valida entrada, aplica reglas, responde
+app/routes/users.py  /users router: validates input, applies rules, responds
     |
     v
-app/models.py        Contratos pydantic: User (salida) y UserCreate (entrada)
+app/models.py        Pydantic contracts: User (output) and UserCreate (input)
 ```
 
-## Decisiones
+## Decisions
 
-| Decision | Motivo | Consecuencia |
-|----------|--------|--------------|
-| Persistencia en lista (`users_db`) | Cero dependencias externas para una demo | Los datos se pierden al reiniciar |
-| Router separado por recurso | Mostrar la estructura que crece con el proyecto | Un archivo por recurso |
-| `APIRouter(prefix="/users")` | El prefijo vive en un solo lugar | Cambiar la ruta base es una linea |
-| Sin capa de servicios | El ejemplo no justifica abstraccion extra | La logica vive en el router |
-| `from app.routes import users` | Import absoluto, sin sorpresas | Requiere correr desde la raiz del ejemplo |
+| Decision | Reason | Consequence |
+|----------|--------|-------------|
+| Persistence in list (`users_db`) | Zero external dependencies for a demo | Data is lost on restart |
+| Separate router per resource | Show the structure that grows with the project | One file per resource |
+| `APIRouter(prefix="/users")` | Prefix lives in one place | Changing the base route is one line |
+| No service layer | Example doesn't justify extra abstraction | Logic lives in the router |
+| `from app.routes import users` | Absolute import, no surprises | Requires running from the example root |
 
-## Flujo de una escritura
+## Write flow
 
-1. FastAPI parsea el body contra `UserCreate` (422 si no valida).
-2. El router asigna `id = len(users_db) + 1` y construye el `User`.
-3. Se agrega a `users_db` y se responde 201 con el modelo de salida.
+1. FastAPI parses the body against `UserCreate` (422 if validation fails).
+2. The router assigns `id = len(users_db) + 1` and builds the `User`.
+3. It's added to `users_db` and 201 is returned with the output model.
 
-## Limites conocidos
+## Known limits
 
-- `users_db` es global al proceso: no hay aislamiento entre requests de escritura
-  concurrentes ni entre workers de uvicorn.
-- `sqlalchemy` figura en `requirements.txt` pero no se importa (ver `07-findings`).
+- `users_db` is global to the process: no isolation between concurrent write
+  requests or between uvicorn workers.
+- `sqlalchemy` appears in `requirements.txt` but is not imported (see `07-findings`).

@@ -1,104 +1,104 @@
 ---
 name: Proposal Template
-description: Template para generar proposal.md con resumen ejecutivo, delta-specs y plan de implementacion
+description: Template to generate proposal.md with executive summary, delta-specs, and implementation plan
 ---
 
-# Propuesta Técnica: {{PROPOSAL_NAME}}
+# Technical Proposal: {{PROPOSAL_NAME}}
 
 **Contract Version:** 1
 **ID:** {{DATE_PREFIX}}-{{SLUG}}
-**Prefijo:** {{PREFIX}}
-**Fecha de Creación:** {{DATE}}
-**Estado:** 🟡 Propuesta
-**Prioridad:** P1
-**Complejidad:** Media
-**Servicios Afectados:** {{SERVICIOS}}
-**Autor:** {{AUTHOR}}
+**Prefix:** {{PREFIX}}
+**Creation Date:** {{DATE}}
+**Status:** 🟡 Proposed
+**Priority:** P1
+**Complexity:** Medium
+**Affected Services:** {{SERVICES}}
+**Author:** {{AUTHOR}}
 
 ---
 
-## Resumen Ejecutivo
+## Executive Summary
 
-{{SUMMARY — problema, solucion propuesta, impacto esperado, 3-5 lineas}}
-
----
-
-## Contexto y Problema
-
-### Problema Actual
-{{descripcion del problema que motiva la propuesta}}
-
-### Evidencia / Discovery
-- Stack relevante: {{referencia a 01-stack-profile.md}}
-- Arquitectura afectada: {{referencia a 03-architecture.md}}
-- Endpoints/servicios: {{referencia a 04-endpoints-and-openapi.md}}
-- Deuda/hallazgos: {{referencia a 07-findings-and-recommendations.md}}
+{{SUMMARY — problem, proposed solution, expected impact, 3-5 lines}}
 
 ---
 
-## Solucion Propuesta
+## Context and Problem
 
-### Enfoque
-{{enfoque tecnico a alto nivel}}
+### Current Problem
+{{description of the problem motivating the proposal}}
 
-### Alternativas Consideradas
-| Alternativa | Pros | Contras | Descartada porque |
-|-------------|------|---------|-------------------|
-| {{alt 1}} | {{pros}} | {{cons}} | {{razon}} |
+### Evidence / Discovery
+- Relevant stack: {{reference to 01-stack-profile.md}}
+- Affected architecture: {{reference to 03-architecture.md}}
+- Endpoints/services: {{reference to 04-endpoints-and-openapi.md}}
+- Debt/findings: {{reference to 07-findings-and-recommendations.md}}
+
+---
+
+## Proposed Solution
+
+### Approach
+{{high-level technical approach}}
+
+### Alternatives Considered
+| Alternative | Pros | Cons | Discarded because |
+|-------------|------|------|-------------------|
+| {{alt 1}} | {{pros}} | {{cons}} | {{reason}} |
 
 ### Delta Specs
-Los requerimientos detallados estan en `delta-specs/`:
-- `delta-specs/{{DOMAIN}}/spec.md` — secciones ADDED / MODIFIED / REMOVED / RENAMED con escenarios GIVEN/WHEN/THEN opcionales
+Detailed requirements are in `delta-specs/`:
+- `delta-specs/{{DOMAIN}}/spec.md` — ADDED / MODIFIED / REMOVED / RENAMED sections with optional GIVEN/WHEN/THEN scenarios
 
 ---
 
-## Alcance
+## Scope
 
-### Incluye
+### Includes
 - {{item 1}}
 - {{item 2}}
 
-### No Incluye (Out of Scope)
+### Does Not Include (Out of Scope)
 - {{item}}
 
-### Servicios/Dominios Afectados
-- {{servicio/dominio 1}}
-- {{servicio/dominio 2}}
+### Affected Services/Domains
+- {{service/domain 1}}
+- {{service/domain 2}}
 
 ---
 
-## Riesgos y Mitigaciones
+## Risks and Mitigations
 
-| Riesgo | Probabilidad | Impacto | Mitigacion |
-|--------|--------------|---------|------------|
-| {{riesgo}} | {{alta/media/baja}} | {{alto/medio/bajo}} | {{accion}} |
-
----
-
-## Plan de Implementacion
-
-1. **User Stories** → `user-stories.md` (desglose por valor)
-2. **Tasks** → `*_tasks.md` (atomicas, verificables)
-3. **Apply** → implementacion incremental con tests
-4. **Changelog** → trazabilidad via `quinotospec-update-changelog`
-5. **Archive** → merge de delta-specs en `specs/`
-
-### Criterios de Exito
-- [ ] {{criterio 1}}
-- [ ] {{criterio 2}}
+| Risk | Probability | Impact | Mitigation |
+|------|-------------|--------|------------|
+| {{risk}} | {{high/medium/low}} | {{high/medium/low}} | {{action}} |
 
 ---
 
-## Plan de Verificacion
+## Implementation Plan
 
-- Tests: {{comando segun stack, ej. npm test / pytest / cargo test}}
-- Validacion: `/quinotospec-syntax-validate --type proposal --slug {{SLUG}}`
-- Review: `/quinotospec.review` contra criterios de aceptacion
+1. **User Stories** → `user-stories.md` (breakdown by value)
+2. **Tasks** → `*_tasks.md` (atomic, verifiable)
+3. **Apply** → incremental implementation with tests
+4. **Changelog** → traceability via `quinotospec-update-changelog`
+5. **Archive** → merge delta-specs into `specs/`
+
+### Success Criteria
+- [ ] {{criterion 1}}
+- [ ] {{criterion 2}}
 
 ---
 
-## Referencias
+## Verification Plan
+
+- Tests: {{command per stack, e.g. npm test / pytest / cargo test}}
+- Validation: `/quinotospec-syntax-validate --type proposal --slug {{SLUG}}`
+- Review: `/quinotospec.review` against acceptance criteria
+
+---
+
+## References
 
 - Discovery: `.quinoto-spec/discovery/`
 - Schema: `.quinoto-spec/schema.yaml`
-- Reglas: `agent-dist/rules/quinotospec-rules.md`
+- Rules: `agent-dist/rules/quinotospec-rules.md`

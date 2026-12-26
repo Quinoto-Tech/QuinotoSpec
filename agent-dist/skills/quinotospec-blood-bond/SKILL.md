@@ -1,165 +1,165 @@
 ---
 name: quinotospec-blood-bond
-description: Analiza patrones de trabajo y predice siguientes acciones proactivamente
+description: Analyzes work patterns and proactively predicts next actions
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.blood-bond` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.blood-bond` command delegates here by file.
 
 # Skill: Blood Bond
 
-Blood-Bond analiza tu historial de trabajo y predice qué necesitas hacer a continuación, sugiriendo proactivamente cuando detecta inactividad.
+Blood-Bond analyzes your work history and predicts what you need to do next, proactively suggesting actions when it detects inactivity.
 
 ---
 
-## Concepto
+## Concept
 
-Blood-Bond forma un "vínculo de sangre" con tu patrón de trabajo:
-- Aprende tus secuencias de trabajo (AUTH → REWA → INTE)
-- Detecta tu velocidad y ritmo
-- Predice qué viene después
-- Te avisa proactivamente cuando llevas mucho sin actividad
+Blood-Bond forms a "blood bond" with your work pattern:
+- Learns your work sequences (AUTH → REWA → INTE)
+- Detects your speed and rhythm
+- Predicts what comes next
+- Proactively alerts you when you've been inactive for too long
 
-## Arquitectura
+## Architecture
 
-Los 4 entrypoints (`blood-bond`, `-analyzer`, `-predictor`, `-monitor`) comparten `agent-dist/lib/quinotospec_common.py` (`resolve_root`, `load_contract_module`); cada uno solo aporta su CLI y su lógica de dominio. No copies helpers: reutiliza el módulo común.
+The 4 entrypoints (`blood-bond`, `-analyzer`, `-predictor`, `-monitor`) share `agent-dist/lib/quinotospec_common.py` (`resolve_root`, `load_contract_module`); each only contributes its CLI and domain logic. Do not copy helpers: reuse the common module.
 
 ---
 
-## Comandos
+## Commands
 
-| Comando | Descripción |
+| Command | Description |
 |---------|-------------|
-| `@quinotospec.blood-bond` | Análisis completo + sugerencias |
-| `@quinotospec.blood-bond --suggest` | Solo generar sugerencias |
-| `@quinotospec.blood-bond --profile` | Solo mostrar tu perfil de trabajo |
-| `@quinotospec.blood-bond --alerts` | Solo alertas de estancamiento |
+| `@quinotospec.blood-bond` | Full analysis + suggestions |
+| `@quinotospec.blood-bond --suggest` | Generate suggestions only |
+| `@quinotospec.blood-bond --profile` | Show your work profile only |
+| `@quinotospec.blood-bond --alerts` | Stagnation alerts only |
 
 ---
 
-## Flujo de Ejecución (--suggest)
+## Execution Flow (--suggest)
 
-### Paso 1 — Invocar Analyzer
-Ejecutar skill `quinotospec-blood-bond-analyzer`:
-- Lee changelog, prefix registry, proposals, tasks
-- Genera `.quinoto-spec/blood-bond/analysis.json`
+### Step 1 — Invoke Analyzer
+Run skill `quinotospec-blood-bond-analyzer`:
+- Reads changelog, prefix registry, proposals, tasks
+- Generates `.quinoto-spec/blood-bond/analysis.json`
 
-### Paso 2 — Invocar Predictor
-Ejecutar skill `quinotospec-blood-bond-predictor`:
-- Toma `analysis.json`
-- Aplica reglas de predicción
-- Genera `.quinoto-spec/blood-bond/suggestions.md`
+### Step 2 — Invoke Predictor
+Run skill `quinotospec-blood-bond-predictor`:
+- Takes `analysis.json`
+- Applies prediction rules
+- Generates `.quinoto-spec/blood-bond/suggestions.md`
 
-### Paso 3 — Mostrar Resultados
-Lee `suggestions.md` y presenta las sugerencias al usuario:
+### Step 3 — Display Results
+Read `suggestions.md` and present suggestions to the user:
 
 ```
-🩸 **Blood-Bond: Predicciones**
+🩸 **Blood-Bond: Predictions**
 
-🔥 **Continuar con AUTH** (85% confianza)
-Hace 60% de tu trabajo en AUTH. Tenés 3 tasks pendientes.
+🔥 **Continue with AUTH** (85% confidence)
+60% of your work is in AUTH. You have 3 pending tasks.
 → `@quinotospec.apply TSK-AUTH-003`
 
-🔥 **Preparar REWA** (70% confianza)  
-Secuencia típica: AUTH → REWA
-→ Preparar contexto para reward system
+🔥 **Prepare REWA** (70% confidence)
+Typical sequence: AUTH → REWA
+→ Prepare context for reward system
 
-⚠️ **Estancamiento**: `legacy-auth` sin avance en 18 días
+⚠️ **Stagnation**: `legacy-auth` no progress in 18 days
 ```
 
-### Paso 4 — Acciones Listas
-Para cada sugerencia, ofrecer el comando listo:
-- "Ejecutar: `@quinotospec.apply TSK-AUTH-003`"
-- "Ejecutar: `@quinotospec.create-proposal reward-system`"
+### Step 4 — Ready Actions
+For each suggestion, offer the ready command:
+- "Run: `@quinotospec.apply TSK-AUTH-003`"
+- "Run: `@quinotospec.create-proposal reward-system`"
 
 ---
 
-## Flujo de Ejecución (--profile)
+## Execution Flow (--profile)
 
-Muestra solo estadísticas del perfil:
-- Día más activo
-- Área principal
-- Velocidad típica
+Shows profile statistics only:
+- Most active day
+- Main area
+- Typical speed
 - Context switch rate
-- Total completado
+- Total completed
 
 ---
 
-## Flujo de Ejecución (--alerts)
+## Execution Flow (--alerts)
 
-Solo muestra alertas de estancamiento:
-- Propuestas sin avance en >=14 días
-- Historias bloqueadas
-- Tareas huérfanas
-
----
-
-## Auto-Activación (Proactividad)
-
-Blood-Bond se activa automáticamente cuando detecta inactividad:
-
-1. **Trigger**: Cualquier comando `@quinotospec` ejecutado después de >=14 días de inactividad
-2. **Acción**: Genera suggestions y muestra recordatorio pasivo
-3. **Objetivo**: Recordar sin interrumpir
+Shows stagnation alerts only:
+- Proposals with no progress for >=14 days
+- Blocked stories
+- Orphan tasks
 
 ---
 
-## Archivos Generados
+## Auto-Activation (Proactivity)
+
+Blood-Bond activates automatically when it detects inactivity:
+
+1. **Trigger**: Any `@quinotospec` command executed after >=14 days of inactivity
+2. **Action**: Generates suggestions and displays a passive reminder
+3. **Goal**: Remind without interrupting
+
+---
+
+## Generated Files
 
 ```
 .quinoto-spec/blood-bond/
-├── analysis.json     # Datos crudos del análisis
-├── suggestions.md    # Predicciones formateadas
-└── reminder.md       # Mensaje de recordatorio (si inactivo)
+├── analysis.json     # Raw analysis data
+├── suggestions.md    # Formatted predictions
+└── reminder.md       # Reminder message (if inactive)
 ```
 
 ---
 
 ## Cold Start
 
-Si el proyecto tiene menos de 5 entradas en el changelog:
-- Blood-Bond funciona en modo limitado
-- Sugerencias básicas nada más
-- Mensaje: "Necesito más historial para predicciones precisas"
+If the project has fewer than 5 changelog entries:
+- Blood-Bond operates in limited mode
+- Basic suggestions only
+- Message: "I need more history for accurate predictions"
 
 ---
 
-## Ejemplo de Sesión
+## Session Example
 
 ```
 👤: @quinotospec.blood-bond
-🤖: 🩸 **Blood-Bond: Análisis Completo**
+🤖: 🩸 **Blood-Bond: Full Analysis**
 
-📊 **Tu Perfil**
-- Última actividad: hace 3 días
-- Área principal: AUTH (60%)
-- Velocidad: 3 tasks/sesión
+📊 **Your Profile**
+- Last activity: 3 days ago
+- Main area: AUTH (60%)
+- Speed: 3 tasks/session
 
-🔥 **Sugerencias**
-1. Continuar con AUTH — `@quinotospec.apply TSK-AUTH-003`
-2. Preparar REWA para después
-3. Revisar `billing-migration` (P1 sin progreso)
+🔥 **Suggestions**
+1. Continue with AUTH — `@quinotospec.apply TSK-AUTH-003`
+2. Prepare REWA for later
+3. Review `billing-migration` (P1 no progress)
 
-⚠️ **Alertas**: Ninguna (proyecto activo)
+⚠️ **Alerts**: None (project active)
 
 👤: @quinotospec.blood-bond --alerts
-🤖: 🩸 **Blood-Bond: Alertas**
+🤖: 🩸 **Blood-Bond: Alerts**
 
-⚠️ `legacy-auth-refactor` sin avance en 18 días
-   40% completada — ¿Bloqueada o abandonada?
+⚠️ `legacy-auth-refactor` no progress in 18 days
+   40% completed — Blocked or abandoned?
 
-💡 Sugerencia: `@quinotospec.apply TSK-AUTH-007` para continuar
+💡 Suggestion: `@quinotospec.apply TSK-AUTH-007` to continue
 ```
 
 
-## Arquitectura (4 entrypoints, código compartido)
+## Architecture (4 entrypoints, shared code)
 
-Las 4 skills `quinotospec-blood-bond{,-analyzer,-predictor,-monitor}` son **entrypoints con disparadores distintos** sobre una misma implementación; no son features duplicadas:
+The 4 skills `quinotospec-blood-bond{,-analyzer,-predictor,-monitor}` are **entrypoints with different triggers** over the same implementation; they are not duplicated features:
 
-| Entrypoint | Responsabilidad |
+| Entrypoint | Responsibility |
 |---|---|
-| `quinotospec-blood-bond` | Orquesta (`--suggest`, `--profile`, `--alerts`) |
-| `-analyzer` | Construye `.quinoto-spec/blood-bond/analysis.json` |
-| `-predictor` | Aplica reglas y genera `suggestions.md` |
-| `-monitor` | Detecta inactividad y decide `should_remind` |
+| `quinotospec-blood-bond` | Orchestrates (`--suggest`, `--profile`, `--alerts`) |
+| `-analyzer` | Builds `.quinoto-spec/blood-bond/analysis.json` |
+| `-predictor` | Applies rules and generates `suggestions.md` |
+| `-monitor` | Detects inactivity and decides `should_remind` |
 
-`resolve_root()` y `load_contract_module()` viven en `agent-dist/lib/quinotospec_common.py`; cada entrypoint solo aporta su CLI y su lógica de dominio. Si agregas un quinto entrypoint, reutiliza ese módulo — no copies helpers.
+`resolve_root()` and `load_contract_module()` live in `agent-dist/lib/quinotospec_common.py`; each entrypoint only contributes its CLI and domain logic. If you add a fifth entrypoint, reuse that module — do not copy helpers.

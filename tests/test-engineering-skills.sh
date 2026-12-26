@@ -33,13 +33,13 @@ else
     fail "TDD Iron Law or cycle missing"
 fi
 
-if grep -q "cuatro fases" "$ROOT/agent-dist/skills/quinotospec-debug/SKILL.md" && grep -q "tres hipótesis" "$ROOT/agent-dist/skills/quinotospec-debug/SKILL.md"; then
+if grep -q "Four-phase" "$ROOT/agent-dist/skills/quinotospec-debug/SKILL.md" && grep -q "three failed hypotheses" "$ROOT/agent-dist/skills/quinotospec-debug/SKILL.md"; then
     pass "debug four-phase method and escalation"
 else
     fail "debug method incomplete"
 fi
 
-if grep -q "Gate de seis pasos" "$ROOT/agent-dist/skills/quinotospec-verify-before-done/SKILL.md" && grep -q "evidencia fresca" "$ROOT/agent-dist/skills/quinotospec-verify-before-done/SKILL.md" && grep -q "Goldfish gate" "$ROOT/agent-dist/skills/quinotospec-verify-before-done/SKILL.md"; then
+if grep -q "Six-Step Gate" "$ROOT/agent-dist/skills/quinotospec-verify-before-done/SKILL.md" && grep -q "fresh evidence" "$ROOT/agent-dist/skills/quinotospec-verify-before-done/SKILL.md" && grep -q "Goldfish" "$ROOT/agent-dist/skills/quinotospec-verify-before-done/SKILL.md"; then
     pass "verify-before-done gate, evidence and goldfish gate"
 else
     fail "verify-before-done gate incomplete"
@@ -53,7 +53,7 @@ for file in "$ROOT/agent-dist/rules/quinotospec-rules.md" "$ROOT/agent-dist/skil
     fi
 done
 
-if grep -q "Paso 0 — Verificar antes de modificar estados" "$ROOT/agent-dist/skills/quinotospec-mark-done/SKILL.md" && grep -q "verify-before-done" "$ROOT/agent-dist/skills/quinotospec-mark-done/SKILL.md"; then
+if grep -q "Step 0 — Verify before modifying states" "$ROOT/agent-dist/skills/quinotospec-mark-done/SKILL.md" && grep -q "verify-before-done" "$ROOT/agent-dist/skills/quinotospec-mark-done/SKILL.md"; then
     pass "mark-done verification gate is before state changes"
 else
     fail "mark-done verification gate missing"

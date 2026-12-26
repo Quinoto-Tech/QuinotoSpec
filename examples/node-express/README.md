@@ -1,28 +1,28 @@
-# Ejemplo: Node.js Express con QuinotoSpec
+# Example: Node.js Express with QuinotoSpec
 
-Proyecto de ejemplo mostrando QuinotoSpec con Node.js + Express + Jest.
+Example project showing QuinotoSpec with Node.js + Express + Jest.
 
 ## Stack
 
-- **Lenguaje**: JavaScript (Node.js 18+)
+- **Language**: JavaScript (Node.js 18+)
 - **Framework**: Express
 - **Package Manager**: npm
 - **Testing**: Jest + Supertest
 
-## Estructura
+## Structure
 
 ```
 node-express/
-├── .quinoto-spec/           # Se genera con /quinotospec.init (ver demo completa en python-fastapi)
-│   ├── discovery/           # 8 archivos de discovery
-│   ├── proposals/           # Propuestas técnicas
-│   └── prefix-registry.md   # Prefijos registrados
+├── .quinoto-spec/           # Generated with /quinotospec.init (see full demo in python-fastapi)
+│   ├── discovery/           # 8 discovery files
+│   ├── proposals/           # Technical proposals
+│   └── prefix-registry.md   # Registered prefixes
 ├── src/
-│   ├── index.js             # Aplicación Express
+│   ├── index.js             # Express application
 │   └── routes/
-│       └── users.js         # Endpoints de usuarios
+│       └── users.js         # User endpoints
 ├── tests/
-│   └── users.test.js        # Tests de usuarios
+│   └── users.test.js        # User tests
 ├── package.json
 └── README.md
 ```
@@ -30,52 +30,52 @@ node-express/
 ## Setup
 
 ```bash
-# Instalar dependencias
+# Install dependencies
 npm install
 
-# Ejecutar aplicación
+# Run application
 npm start
 
-# Ejecutar tests
+# Run tests
 npm test
 
-# Ejecutar con cobertura
+# Run with coverage
 npm run test:coverage
 ```
 
-## Uso con QuinotoSpec
+## Usage with QuinotoSpec
 
 ### 1. Discovery
 ```bash
 @quinotospec.discovery
 ```
 
-### 2. Crear Propuesta
+### 2. Create Proposal
 ```bash
 @quinotospec.create-proposal
-# Descripción: "Agregar autenticación JWT con refresh tokens"
+# Description: "Add JWT authentication with refresh tokens"
 ```
 
-### 3. Generar Historias de Usuario
+### 3. Generate User Stories
 ```bash
 @quinotospec.create-user-stories --slug auth-jwt
 ```
 
-### 4. Generar Tareas
+### 4. Generate Tasks
 ```bash
 @quinotospec.create-tasks --slug auth-jwt
 ```
 
-### 5. Implementar
+### 5. Implement
 ```bash
 @quinotospec.apply --task-id TSK-AUTH-001
 ```
 
 ## Endpoints
 
-| Método | Ruta | Descripción |
-|--------|------|-------------|
+| Method | Route | Description |
+|--------|-------|-------------|
 | GET | `/` | Health check |
-| GET | `/users` | Listar usuarios |
-| POST | `/users` | Crear usuario |
-| GET | `/users/:id` | Obtener usuario |
+| GET | `/users` | List users |
+| POST | `/users` | Create user |
+| GET | `/users/:id` | Get user |

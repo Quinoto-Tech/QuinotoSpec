@@ -1,5 +1,5 @@
 ---
-description: Genera y gobierna la constitución del proyecto con principios verificables y aprobación explícita
+description: Generates and governns the project constitution with verifiable principles and explicit approval
 ---
 
 # Command: constitution

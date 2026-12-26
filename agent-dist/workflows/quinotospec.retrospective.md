@@ -1,5 +1,5 @@
 ---
-description: Genera una retrospectiva del proyecto analizando propuestas completadas, métricas de tiempo y patrones de trabajo. Identifica qué funcionó bien y qué mejorar del flujo QuinotoSpec.
+description: Generates a project retrospective by analyzing completed proposals, time metrics and work patterns. Identifies what worked well and what to improve in the QuinotoSpec workflow.
 ---
 
 # Command: retrospective

@@ -1,5 +1,5 @@
 ---
-description: Exportar propuestas, tareas y user stories a formatos externos (JSON, CSV, Markdown consolidado)
+description: Export proposals, tasks, and user stories to external formats (JSON, CSV, consolidated Markdown)
 ---
 
 # Command: export

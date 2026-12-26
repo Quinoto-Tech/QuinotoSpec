@@ -1,27 +1,27 @@
-# 07 — Hallazgos y recomendaciones
+# 07 — Findings and recommendations
 
-## Deuda tecnica
+## Technical debt
 
-| # | Hallazgo | Impacto | Recomendacion |
-|---|----------|---------|---------------|
-| 1 | Persistencia en lista en memoria | Datos volatiles; no apto para produccion | SQLAlchemy + SQLite, como ya sugiere `05-data-and-services.md` |
-| 2 | `sqlalchemy`, `python-jose` y `passlib` declaradas sin uso | Instalacion mas lenta y superficie de ataque mayor | **Resuelto**: se quitaron de `requirements.txt` (se agregan cuando se implemente la feature) |
-| 3 | `id = len(users_db) + 1` | Ids repetibles si se agrega borrado | Contador monotono o `id` de la base |
-| 4 | `email` sin validacion de formato | Acepta valores invalidos | `EmailStr` (`pydantic[email]`) |
-| 5 | Sin paginacion en `GET /users` | La respuesta crece sin limite | `limit`/`offset` con defaults |
-| 6 | Sin CI del ejemplo | Una regresion pasa desapercibida | Workflow `pytest` en cada push |
-| 7 | Sin `CORS` ni auth | Inutilizable fuera de localhost | Definir antes de exponerlo |
+| # | Finding | Impact | Recommendation |
+|---|---------|--------|----------------|
+| 1 | In-memory list persistence | Volatile data; not suitable for production | SQLAlchemy + SQLite, as already suggested in `05-data-and-services.md` |
+| 2 | `sqlalchemy`, `python-jose` and `passlib` declared but unused | Slower installation and larger attack surface | **Resolved**: removed from `requirements.txt` (added when the feature is implemented) |
+| 3 | `id = len(users_db) + 1` | Repeatable ids if deletion is added | Monotonic counter or database `id` |
+| 4 | `email` without format validation | Accepts invalid values | `EmailStr` (`pydantic[email]`) |
+| 5 | No pagination in `GET /users` | Response grows without limit | `limit`/`offset` with defaults |
+| 6 | No example CI | A regression goes unnoticed | `pytest` workflow on every push |
+| 7 | No `CORS` or auth | Unusable outside localhost | Define before exposing it |
 
-## Lo que esta bien y conviene mantener
+## What's good and worth keeping
 
-- Contratos separados (`User` vs `UserCreate`): evita aceptar `id` desde el cliente.
-- Un router por recurso con prefijo propio.
-- Tests con `TestClient`, sin levantar servidor real.
-- Versiones fijas en `requirements.txt`.
+- Separate contracts (`User` vs `UserCreate`): avoids accepting `id` from the client.
+- One router per resource with its own prefix.
+- Tests with `TestClient`, without starting a real server.
+- Fixed versions in `requirements.txt`.
 
-## Proximos pasos sugeridos
+## Suggested next steps
 
-1. Migrar a SQLite + SQLAlchemy detras de `app/db.py` (no cambia el contrato).
-2. Agregar `EmailStr` y un test de validacion (422).
-3. Implementar `DELETE /users/{id}` y recien despues revisar la estrategia de ids.
-4. Sumar workflow de CI del ejemplo.
+1. Migrate to SQLite + SQLAlchemy behind `app/db.py` (contract doesn't change).
+2. Add `EmailStr` and a validation test (422).
+3. Implement `DELETE /users/{id}` and only then review the id strategy.
+4. Add example CI workflow.

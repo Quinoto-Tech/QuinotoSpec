@@ -1,88 +1,88 @@
 ---
 name: quinotospec-mjolnir-refactor
-description: Flujo para generar una Propuesta de Refactor "Mjolnir" que reescribe módulos enteros bajo demanda.
+description: Workflow to generate a "Mjolnir" Refactor Proposal that rewrites entire modules on demand.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.mjolnir-refactor` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.mjolnir-refactor` command delegates here by file.
 
 # Skill: Mjolnir Refactor
 
-Flujo para generar una Propuesta de Refactor "Mjolnir" que reescribe módulos enteros bajo demanda. Este workflow usa el sistema estándar de proposals de QuinotoSpec (`.quinoto-spec/proposals/{slug}/`) en lugar de una estructura paralela.
+Workflow to generate a "Mjolnir" Refactor Proposal that rewrites entire modules on demand. This workflow uses the standard QuinotoSpec proposals system (`.quinoto-spec/proposals/{slug}/`) instead of a parallel structure.
 
-## Datos requeridos para ejecutar el workflow
+## Required data to run the workflow
 
-El workflow debe ser invocado con los siguientes datos. **Si falta alguno, detener el proceso y solicitar al usuario antes de continuar.**
+The workflow must be invoked with the following data. **If any is missing, stop the process and ask the user before continuing.**
 
-- **nombre**: Nombre del módulo que se desea refactorizar. Se usa como slug de la propuesta (kebab-case).
-- **problema**: Descripción del motivo por el que se desea refactorizar el módulo.
-- **resultado_esperado**: Qué resultado se espera alcanzar a través de la refactorización.
-- **detalles_adicionales**: Otras informaciones de valor (librerías, formatos, tecnologías, restricciones, etc.).
+- **name**: Name of the module to be refactored. Used as the proposal slug (kebab-case).
+- **problem**: Description of the reason for refactoring the module.
+- **expected_result**: What result is expected to be achieved through the refactoring.
+- **additional_details**: Other relevant information (libraries, formats, technologies, constraints, etc.).
 
 ---
 
-## Paso 1 — Inicialización del contexto
+## Step 1 — Context initialization
 
-Genera el archivo `.quinoto-spec/proposals/{SLUG}/mjolnir-refactor.yml` con el siguiente schema exacto:
+Generate the file `.quinoto-spec/proposals/{SLUG}/mjolnir-refactor.yml` with the following exact schema:
 
 ```yaml
-nombre: ""
-problema: ""
-resultado_esperado: ""
-detalles_adicionales: ""
-ultimo_paso_completado: 0
+name: ""
+problem: ""
+expected_result: ""
+additional_details: ""
+last_step_completed: 0
 ```
 
-Completa los campos con los datos provistos. El campo `ultimo_paso_completado` se usará para reanudar el flujo si falla en algún punto.
+Fill in the fields with the provided data. The `last_step_completed` field will be used to resume the flow if it fails at any point.
 
-> **⚠️ Verificación humana requerida**: Solicitar confirmación del usuario antes de continuar al paso 2. El usuario puede editar el `.yml` antes de aprobar.
+> **⚠️ Human verification required**: Ask the user for confirmation before proceeding to step 2. The user may edit the `.yml` before approving.
 
-Después de la confirmación, registra la decisión en `.quinoto-spec/approvals/{{APPROVAL_ID}}.json` y valida el gate `human-approval` para el subject `.quinoto-spec/proposals/{{SLUG}}/mjolnir-refactor.yml` y action `mjolnir-refactor` antes de continuar.
+After confirmation, register the decision in `.quinoto-spec/approvals/{{APPROVAL_ID}}.json` and validate the `human-approval` gate for the subject `.quinoto-spec/proposals/{{SLUG}}/mjolnir-refactor.yml` and action `mjolnir-refactor` before continuing.
 
-Una vez confirmado, ejecuta `quinotospec-update-changelog`:
-- **Título**: Mjolnir Init: {nombre}
-- **Resumen**: Archivo de contexto generado en `.quinoto-spec/{nombre}/mjolnir-refactor.yml`.
-
----
-
-## Paso 2 — Discovery del módulo + Mapa de Impacto
-
-> Actualiza `ultimo_paso_completado: 1` en el `.yml` al iniciar este paso. Si falla, el proceso puede reanudarse desde aquí.
-
-1. **Mapa de impacto previo al discovery**: Antes de analizar el módulo, identificar qué otros módulos, archivos o servicios del proyecto **importan o dependen** del módulo a refactorizar. Documentar este mapa en `.quinoto-spec/proposals/{SLUG}/00-impact-map.md`.
-2. Realiza un discovery completo del módulo actual usando como contexto los archivos de `.quinoto-spec/proposals/{SLUG}/`.
-3. El discovery debe incluir la definición de DoR/DoD específica para este refactor (no dejar `08-product-and-agreements.md` vacío).
-
-Una vez completado, ejecuta `quinotospec-update-changelog`:
-- **Título**: Mjolnir Discovery: {nombre}
-- **Resumen**: Discovery del módulo '{nombre}' generado en `.quinoto-spec/{nombre}/`. Mapa de impacto documentado.
+Once confirmed, run `quinotospec-update-changelog`:
+- **Title**: Mjolnir Init: {name}
+- **Summary**: Context file generated at `.quinoto-spec/{name}/mjolnir-refactor.yml`.
 
 ---
 
-## Paso 3 — Generación de la Propuesta Técnica
+## Step 2 — Module Discovery + Impact Map
 
-> Actualiza `ultimo_paso_completado: 2` en el `.yml` al iniciar este paso.
+> Update `last_step_completed: 1` in the `.yml` when starting this step. If it fails, the process can be resumed from here.
 
-1. Vuelve a leer el archivo `.quinoto-spec/proposals/{SLUG}/mjolnir-refactor.yml` por si el usuario realizó cambios desde el paso 1.
-2. Ejecuta el workflow `quinotospec.create-proposal` con `PROPOSAL_DESCRIPTION` basado en `{problema}: {resultado_esperado}`. La propuesta se crea en `.quinoto-spec/proposals/{SLUG}/` usando el sistema estándar de QuinotoSpec.
+1. **Pre-discovery impact map**: Before analyzing the module, identify which other modules, files, or services in the project **import or depend on** the module being refactored. Document this map in `.quinoto-spec/proposals/{SLUG}/00-impact-map.md`.
+2. Perform a complete discovery of the current module using the files in `.quinoto-spec/proposals/{SLUG}/` as context.
+3. The discovery must include the definition of DoR/DoD specific to this refactor (do not leave `08-product-and-agreements.md` empty).
 
-Una vez completado, ejecuta `quinotospec-update-changelog`:
-- **Título**: Mjolnir Proposal: {nombre}
-- **Resumen**: Propuesta técnica de refactor generada para el módulo '{nombre}'.
-
----
-
-## Paso 4 — Generación de User Stories
-
-> Actualiza `ultimo_paso_completado: 3` en el `.yml` al iniciar este paso.
-
-Ejecuta el workflow `quinotospec.create-user-stories` sobre la propuesta generada en el paso 3 (`.quinoto-spec/proposals/{SLUG}/`), completando así el ciclo estándar: propuesta → stories → listo para `create-tasks`.
-
-Una vez completado, ejecuta `quinotospec-update-changelog`:
-- **Título**: Mjolnir User Stories: {nombre}
-- **Resumen**: User stories generadas para el refactor del módulo '{nombre}'.
+Once completed, run `quinotospec-update-changelog`:
+- **Title**: Mjolnir Discovery: {name}
+- **Summary**: Discovery for module '{name}' generated in `.quinoto-spec/{name}/`. Impact map documented.
 
 ---
 
-## Instrucción de Reanudación
+## Step 3 — Technical Proposal Generation
 
-Si el proceso fue interrumpido, leer el campo `ultimo_paso_completado` del archivo `.quinoto-spec/proposals/{SLUG}/mjolnir-refactor.yml` para saber desde qué paso continuar. No repetir pasos ya completados.
+> Update `last_step_completed: 2` in the `.yml` when starting this step.
+
+1. Re-read the file `.quinoto-spec/proposals/{SLUG}/mjolnir-refactor.yml` in case the user made changes since step 1.
+2. Run the `quinotospec.create-proposal` workflow with `PROPOSAL_DESCRIPTION` based on `{problem}: {expected_result}`. The proposal is created in `.quinoto-spec/proposals/{SLUG}/` using the standard QuinotoSpec system.
+
+Once completed, run `quinotospec-update-changelog`:
+- **Title**: Mjolnir Proposal: {name}
+- **Summary**: Technical refactor proposal generated for module '{name}'.
+
+---
+
+## Step 4 — User Story Generation
+
+> Update `last_step_completed: 3` in the `.yml` when starting this step.
+
+Run the `quinotospec.create-user-stories` workflow on the proposal generated in step 3 (`.quinoto-spec/proposals/{SLUG}/`), thus completing the standard cycle: proposal → stories → ready for `create-tasks`.
+
+Once completed, run `quinotospec-update-changelog`:
+- **Title**: Mjolnir User Stories: {name}
+- **Summary**: User stories generated for the refactor of module '{name}'.
+
+---
+
+## Resumption Instruction
+
+If the process was interrupted, read the `last_step_completed` field from the file `.quinoto-spec/proposals/{SLUG}/mjolnir-refactor.yml` to know which step to continue from. Do not repeat already completed steps.

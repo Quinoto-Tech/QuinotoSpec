@@ -1,53 +1,53 @@
 ---
 name: quinotospec-search
-description: Búsqueda filtrada sobre el índice BM25 de Mimir con citas file:line, filtros por tipo, prefijo, fecha y estado.
+description: Filtered search over Mimir's BM25 index with file:line citations, filters by type, prefix, date, and status.
 ---
 
 # Skill: quinotospec-search
 
-Busqueda inteligente y filtrada dentro de `.quinoto-spec/` y del changelog del proyecto. **Backend unico: el indice BM25 de `quinotospec-mimir`** — esta skill no mantiene un motor paralelo, solo agrega filtros que el indice no aplica por si solo.
+Smart and filtered search within `.quinoto-spec/` and the project's changelog. **Single backend: the BM25 index from `quinotospec-mimir`** — this skill doesn't maintain a parallel engine, it only adds filters the index doesn't apply on its own.
 
-> Fuente de verdad del scoring: `agent-dist/skills/quinotospec-mimir/search.py` (BM25, `k1=1.5`, `b=0.75`, solo stdlib). Esta skill construye/usa `.quinoto-spec/mimir/index.json` y filtra `chunk` por metadatos.
+> Scoring source of truth: `agent-dist/skills/quinotospec-mimir/search.py` (BM25, `k1=1.5`, `b=0.75`, stdlib only). This skill builds/uses `.quinoto-spec/mimir/index.json` and filters `chunk` by metadata.
 
-## Cuando usar
+## When to use
 
-- Buscar un termino en discovery, specs, propuestas y changelog con cita `file:line`
-- Localizar tareas o stories por prefijo antes de abrir una propuesta
-- Encontrar decisiones previas (evita duplicar con `mimir --trace`)
+- Search for a term in discovery, specs, proposals, and changelog with `file:line` citation
+- Locate tasks or stories by prefix before opening a proposal
+- Find previous decisions (avoids duplicating with `mimir --trace`)
 
-## Invocacion
+## Invocation
 
 ```bash
-python3 -B agent-dist/skills/quinotospec-search/search.py --root . --query "autenticacion"
+python3 -B agent-dist/skills/quinotospec-search/search.py --root . --query "authentication"
 python3 -B agent-dist/skills/quinotospec-search/search.py --root . --query "login" --type task
 python3 -B agent-dist/skills/quinotospec-search/search.py --root . --query "endpoint" --prefix AUTH --since 2026-01-01
 python3 -B agent-dist/skills/quinotospec-search/search.py --root . --query "security" --json --limit 5
-python3 -B agent-dist/skills/quinotospec-search/search.py --root . --query "criterios" --cite
+python3 -B agent-dist/skills/quinotospec-search/search.py --root . --query "criteria" --cite
 ```
 
-## Parametros
+## Parameters
 
-| Parametro | Descripcion | Default |
+| Parameter | Description | Default |
 |-----------|-------------|---------|
-| `--query TEXT` | Texto a buscar (tambien acepta la query como posicional) | requerido |
+| `--query TEXT` | Text to search (also accepts query as positional) | required |
 | `--type` | `all`, `proposal`, `task`, `story`, `discovery`, `spec` | `all` |
-| `--prefix` | Prefijo de propuesta (ej. `AUTH`, `PAY`) | — |
-| `--since` | Fecha minima `YYYY-MM-DD` (usa metadato `fecha` o prefijo del nombre) | — |
-| `--status` | Estado declarado (`En Curso`, `Completada`, `Archivada`) | — |
-| `--limit N` | Maximo de resultados | `10` |
-| `--cite` | Incluye hasta 6 lineas de contexto por resultado | off |
-| `--json` | Salida JSON con estructura estable | off |
+| `--prefix` | Proposal prefix (e.g., `AUTH`, `PAY`) | — |
+| `--since` | Minimum date `YYYY-MM-DD` (uses `fecha` metadata or name prefix) | — |
+| `--status` | Declared status (`In Progress`, `Completed`, `Archived`) | — |
+| `--limit N` | Maximum results | `10` |
+| `--cite` | Includes up to 6 lines of context per result | off |
+| `--json` | JSON output with stable structure | off |
 
-## Comportamiento
+## Behavior
 
-1. **Indice**: si `.quinoto-spec/mimir/index.json` no existe, ejecuta `quinotospec-mimir/index.py` una vez para construirlo. Si sospechas staleness, corre `index.py --full`.
-2. **Scoring**: delega en `quinotospec-mimir/search.py` (`bm25_search`), sin re-tokenizar el corpus por su cuenta.
-3. **Filtros**: se aplican sobre los metadatos del `chunk` (archivo, prefijo, fecha) y, para `--status`, sobre el `**Estado:**` del archivo de la propuesta.
-4. **Salida**: `file:line_start-line_end`, score y metadatos en texto; array JSON con `schema_version: 1` en modo `--json`.
+1. **Index**: if `.quinoto-spec/mimir/index.json` doesn't exist, run `quinotospec-mimir/index.py` once to build it. If you suspect staleness, run `index.py --full`.
+2. **Scoring**: delegates to `quinotospec-mimir/search.py` (`bm25_search`), doesn't re-tokenize the corpus on its own.
+3. **Filters**: applied on `chunk` metadata (file, prefix, date) and, for `--status`, on the `**Estado:**` of the proposal file.
+4. **Output**: `file:line_start-line_end`, score, and metadata in text; JSON array with `schema_version: 1` in `--json` mode.
 
-## Notas
+## Notes
 
-- La busqueda es case-insensitive; los terminos siguen la tokenizacion BM25 de Mimir (sin stopwords externas).
-- Si `.quinoto-spec/` no existe, el indice queda vacio: ejecuta `@quinotospec.discovery` primero.
-- Para linaje de un prefijo (propuesta → stories → tareas → changelog) usa `/quinotospec-mimir --trace PREFIX`.
-- `INDEX.md` y `.quinoto-spec/mimir/` son artefactos regenerables, no fuente de verdad.
+- Search is case-insensitive; terms follow Mimir's BM25 tokenization (no external stopwords).
+- If `.quinoto-spec/` doesn't exist, the index is empty: run `@quinotospec.discovery` first.
+- For prefix lineage (proposal → stories → tasks → changelog) use `/quinotospec-mimir --trace PREFIX`.
+- `INDEX.md` and `.quinoto-spec/mimir/` are regenerable artifacts, not source of truth.

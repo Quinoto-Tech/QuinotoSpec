@@ -1,29 +1,29 @@
-# Defensa en profundidad
+# Defense in depth
 
-## Principio
+## Principle
 
-Corrige la causa raíz en su capa responsable y añade defensas solo en los límites donde un valor inválido puede causar daño.
+Fix the root cause in its responsible layer and add defenses only at boundaries where an invalid value can cause harm.
 
-## Capas
+## Layers
 
-1. **Dominio**: valida invariantes y rechaza datos imposibles.
-2. **Frontera**: valida esquema, formato y permisos.
-3. **Integración**: limita reintentos, timeouts y payloads.
-4. **Persistencia**: usa constraints, claves y migraciones seguras.
-5. **Observabilidad**: registra el contexto mínimo sin secretos.
+1. **Domain**: validate invariants and reject impossible data.
+2. **Boundary**: validate schema, format and permissions.
+3. **Integration**: limit retries, timeouts and payloads.
+4. **Persistence**: use constraints, keys and safe migrations.
+5. **Observability**: log minimum context without secrets.
 
-## Reglas
+## Rules
 
-- No escudas una causa raíz con más condicionales.
-- Cada defensa tiene un test y un mensaje accionable.
-- La validación repetida debe tener una razón de seguridad o contrato.
-- Evita silenciar errores que ocultan pérdida de datos.
-- Revisa defensas existentes antes de añadir otra.
+- Do not shield a root cause with more conditionals.
+- Each defense has a test and an actionable message.
+- Repeated validation must have a security or contract reason.
+- Avoid silencing errors that hide data loss.
+- Review existing defenses before adding another one.
 
 ## Checklist
 
-- [ ] La causa raíz tiene una corrección propia.
-- [ ] La defensa está en el límite correcto.
-- [ ] El fallo se observa aunque la defensa exista.
-- [ ] El test demuestra el comportamiento de la defensa.
-- [ ] No se registran datos sensibles.
+- [ ] The root cause has its own fix.
+- [ ] The defense is at the correct boundary.
+- [ ] The failure is observed even if the defense exists.
+- [ ] The test demonstrates the defense behavior.
+- [ ] No sensitive data is logged.

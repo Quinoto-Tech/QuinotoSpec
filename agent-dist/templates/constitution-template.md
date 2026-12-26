@@ -1,87 +1,87 @@
 ---
 name: Constitution Template
-description: Template para generar .quinoto-spec/constitution.md con principios verificables del proyecto
+description: Template to generate .quinoto-spec/constitution.md with verifiable project principles
 ---
 
-# Constitución del Proyecto — {{PROJECT_NAME}}
+# Project Constitution — {{PROJECT_NAME}}
 
-> **Versión:** 1.0.0
-> **Fecha:** {{DATE}}
+> **Version:** 1.0.0
+> **Date:** {{DATE}}
 > **Stack:** {{STACK}}
 > **Owner:** {{OWNER}}
-> **Estado:** draft — requiere aprobación explícita
+> **Status:** draft — requires explicit approval
 
-Esta constitución define decisiones de arquitectura e implementación. No deroga reglas globales, legales, de seguridad ni los gates de TDD y verify-before-done; solo puede añadir restricciones más estrictas. Todos los workflows deben revisar sus principios.
+This constitution defines architecture and implementation decisions. It does not override global, legal, security rules, or the TDD and verify-before-done gates; it can only add stricter constraints. All workflows must review its principles.
 
 ---
 
-## Principios Fundamentales
+## Fundamental Principles
 
-### I. Calidad de Código
+### I. Code Quality
 
 - **CODE-01:** {{PRINCIPLE_QUALITY}}
 - **CODE-02:** {{PRINCIPLE_SIMPLICITY}}
 
-### II. Estándares de Testing
+### II. Testing Standards
 
 - **TEST-01:** {{PRINCIPLE_TESTING}}
 - **TEST-02:** {{COVERAGE_OR_NA}}
 
-### III. Consistencia de UX
+### III. UX Consistency
 
 - **UX-01:** {{PRINCIPLE_UX_OR_NA}}
 - **UX-02:** {{ACCESSIBILITY_OR_NA}}
 
-### IV. Requisitos de Performance
+### IV. Performance Requirements
 
 - **PERF-01:** {{PERFORMANCE_OR_NA}}
 - **PERF-02:** {{PERFORMANCE_BUDGET_OR_NA}}
 
 ---
 
-## Restricciones Adicionales
+## Additional Constraints
 
-### Seguridad
+### Security
 
 - **SEC-01:** {{SECURITY_REQUIREMENT}}
 
-### Cumplimiento Normativo
+### Regulatory Compliance
 
 - **COMP-01:** {{COMPLIANCE_OR_NA}}
 
-### Dependencias y Stack
+### Dependencies and Stack
 
 - **DEP-01:** {{DEPENDENCY_RULE}}
 
 ---
 
-## Flujo de Desarrollo
+## Development Flow
 
-### Proceso de Review
+### Review Process
 
-- Todo PR debe verificar compliance con esta constitución.
-- El checklist incluye calidad, testing, seguridad, performance y principios aplicables.
-- Cada excepción registra razón, owner y fecha de revisión.
+- Every PR must verify compliance with this constitution.
+- The checklist includes quality, testing, security, performance, and applicable principles.
+- Each exception records the reason, owner, and review date.
 
 ### Quality Gates
 
-- [ ] **Simplicity Gate:** ¿Se puede hacer más simple sin perder valor?
-- [ ] **Anti-Abstraction Gate:** ¿La abstracción está justificada por usos reales?
-- [ ] **Integration-First Gate:** ¿Se probó integración antes de usar mocks profundos?
-- [ ] **Constitution Gate:** ¿La implementación cumple todos los principios activos?
+- [ ] **Simplicity Gate:** Can it be made simpler without losing value?
+- [ ] **Anti-Abstraction Gate:** Is the abstraction justified by real usage?
+- [ ] **Integration-First Gate:** Was integration tested before using deep mocks?
+- [ ] **Constitution Gate:** Does the implementation comply with all active principles?
 
 ---
 
-## Gobernanza
+## Governance
 
-- Enmiendas requieren proposal, revisión y aprobación explícita.
-- No se agregan capacidades especulativas.
-- Los cambios breaking requieren una versión mayor.
-- Una regla global siempre prevalece sobre una excepción local.
+- Amendments require a proposal, review, and explicit approval.
+- Speculative capabilities are not added.
+- Breaking changes require a major version bump.
+- A global rule always takes precedence over a local exception.
 
-## Aprobación
+## Approval
 
-- [ ] Principios revisados por el usuario
-- [ ] Placeholders resueltos o marcados `N/A — no aplica`
-- [ ] Estado aprobado explícitamente
-- [ ] Registro de aprobación validado en `.quinoto-spec/approvals/{{APPROVAL_ID}}.json`
+- [ ] Principles reviewed by the user
+- [ ] Placeholders resolved or marked `N/A — not applicable`
+- [ ] Status explicitly approved
+- [ ] Approval record validated in `.quinoto-spec/approvals/{{APPROVAL_ID}}.json`

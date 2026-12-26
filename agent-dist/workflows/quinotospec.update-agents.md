@@ -1,6 +1,6 @@
 ---
 name: quinotospec.update-agents
-description: Regenera AGENTS.md desde config.yaml y el inventario activo del proyecto.
+description: Regenerates AGENTS.md from config.yaml and the project's active inventory.
 ---
 
 # Command: update-agents

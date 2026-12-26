@@ -1,75 +1,75 @@
 ---
 name: quinotospec-suggest-next
-description: Sugiere la siguiente tarea a ejecutar analizando el archivo de tareas de la propuesta activa. Detecta dependencias y orden lógico.
+description: Suggests the next task to execute by analyzing the active proposal's task file. Detects dependencies and logical order.
 ---
 
 # Skill: Suggest Next
 
-> Para navegación global (cuando no hay propuesta activa o no sabes qué workflow toca), usa primero `/quinotospec.help`. Esta skill resuelve la siguiente tarea *dentro* de una propuesta.
+> For global navigation (when there is no active proposal or you don't know which workflow to use), use `/quinotospec.help` first. This skill resolves the next task *within* a proposal.
 
-Analiza el estado actual de las tareas de una propuesta y sugiere cuál debería ejecutarse a continuación, respetando dependencias y orden numérico.
+Analyzes the current state of a proposal's tasks and suggests which one should be executed next, respecting dependencies and numeric order.
 
-## Instrucciones de Ejecución
+## Execution Instructions
 
-### Paso 1 - Recibir parámetros
+### Step 1 - Receive parameters
 
-Recibir uno de:
-- `--task-id {{TASK_ID}}` (ej. `TSK-AUTH-a1b2-001`): deriva US_ID y busca en la propuesta
-- `--proposal-slug {{SLUG}}`: busca siguiente tarea en toda la propuesta, no solo en la story actual
-- `--us-id {{US_ID}}` + `--proposal-slug {{SLUG}}`: busca siguiente tarea en una story específica
+Receive one of:
+- `--task-id {{TASK_ID}}` (e.g. `TSK-AUTH-a1b2-001`): derives US_ID and searches in the proposal
+- `--proposal-slug {{SLUG}}`: searches for next task across the entire proposal, not just the current story
+- `--us-id {{US_ID}}` + `--proposal-slug {{SLUG}}`: searches for next task in a specific story
 
-### Paso 2 - Derivar contexto
+### Step 2 - Derive context
 
-Si se usó `--task-id`:
-1. Consulta `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json`.
-2. Busca el `raw_id` o `canonical_id` de la tarea en el snapshot.
-3. Obtén la story desde `story_id`/`story_raw_id`; nunca la derivas del número de la tarea.
-4. Busca el archivo `*_tasks.md` que contenga esa relación explícita.
+If `--task-id` was used:
+1. Query `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json`.
+2. Find the task's `raw_id` or `canonical_id` in the snapshot.
+3. Get the story from `story_id`/`story_raw_id`; never derive it from the task number.
+4. Find the `*_tasks.md` file that contains that explicit relation.
 
-### Paso 3 - Encontrar siguiente tarea
+### Step 3 - Find next task
 
-1. Usa el contrato común para leer `status`, `dependencies` y `story_id`; acepta tablas canónicas y legacy.
-2. Recorre las tareas por `canonical_id` numérico.
-3. Una tarea está lista si `status == pending` y todas sus dependencias están `completed`.
-4. La primera tarea que cumpla ambas condiciones es la siguiente.
-5. `all_tasks.md` es un índice derivado y no debe duplicar candidatos.
+1. Use the common contract to read `status`, `dependencies` and `story_id`; accepts canonical and legacy tables.
+2. Iterate tasks by numeric `canonical_id`.
+3. A task is ready if `status == pending` and all its dependencies are `completed`.
+4. The first task meeting both conditions is the next one.
+5. `all_tasks.md` is a derived index and should not duplicate candidates.
 
-### Paso 4 - Formular sugerencia
+### Step 4 - Formulate suggestion
 
-Responder con uno de estos 3 mensajes:
+Respond with one of these 3 messages:
 
-**Caso A - Hay siguiente tarea en la misma story:**
+**Case A - There is a next task in the same story:**
 ```
-Siguiente tarea: {{NEXT_TASK_ID}} — {{NEXT_TASK_DESCRIPTION}}
-¿Deseas continuar? Ejecutá: @quinotospec.apply --task-id {{NEXT_TASK_ID}}
-```
-
-**Caso B - No hay más tareas en esta story, pero sí en la propuesta:**
-```
-No hay más tareas pendientes en {{US_ID}}.
-Próxima story con tareas: {{NEXT_US_ID}}
-Primera tarea: {{NEXT_TASK_ID}} — {{NEXT_TASK_DESCRIPTION}}
+Next task: {{NEXT_TASK_ID}} — {{NEXT_TASK_DESCRIPTION}}
+Do you want to continue? Run: @quinotospec.apply --task-id {{NEXT_TASK_ID}}
 ```
 
-**Caso C - Todas las tareas de la propuesta completadas:**
+**Case B - No more tasks in this story, but there are tasks in the proposal:**
 ```
-¡Propuesta {{PROPOSAL_SLUG}} completada! Todas las tareas están [x].
+No more pending tasks in {{US_ID}}.
+Next story with tasks: {{NEXT_US_ID}}
+First task: {{NEXT_TASK_ID}} — {{NEXT_TASK_DESCRIPTION}}
 ```
 
-### Paso 5 - Modo alternativo (--next para saltear)
+**Case C - All proposal tasks completed:**
+```
+Proposal {{PROPOSAL_SLUG}} completed! All tasks are [x].
+```
 
-Si se usa `--next`, buscar el penúltimo `[x]` y sugerir la tarea siguiente a esa (útil cuando se quiere saltear manualmente una tarea).
+### Step 5 - Alternative mode (--next to skip)
 
-## Modos y Flags
+If `--next` is used, find the second-to-last `[x]` and suggest the task after it (useful when manually skipping a task).
 
-| Flag | Descripción |
+## Modes and Flags
+
+| Flag | Description |
 |------|-------------|
-| `--task-id {{ID}}` | ID de la tarea actual (deriva contexto automáticamente) |
-| `--proposal-slug {{SLUG}}` | Buscar en toda la propuesta, no solo la story actual |
-| `--us-id {{US_ID}}` | Buscar siguiente tarea en una user story específica |
-| `--next` | Saltea la tarea actual (busca la siguiente después de la última completada) |
+| `--task-id {{ID}}` | Current task ID (derives context automatically) |
+| `--proposal-slug {{SLUG}}` | Search across the entire proposal, not just the current story |
+| `--us-id {{US_ID}}` | Search for next task in a specific user story |
+| `--next` | Skip the current task (finds the next one after the last completed) |
 
-## Ejemplos
+## Examples
 
 ```
 @quinotospec-suggest-next --task-id TSK-AUTH-a1b2-001
@@ -77,8 +77,8 @@ Si se usa `--next`, buscar el penúltimo `[x]` y sugerir la tarea siguiente a es
 @quinotospec-suggest-next --us-id US-AUTH-a1b2-001 --proposal-slug auth-jwt --next
 ```
 
-## Notas
+## Notes
 
-- Si el archivo de tareas no existe, retornar error con sugerencia: "Ejecutá @quinotospec.create-tasks primero."
-- Si no hay discovery, advertir pero continuar.
-- Esta skill también se ejecuta automáticamente al final de `@quinotospec.apply`.
+- If the task file doesn't exist, return an error with suggestion: "Run @quinotospec.create-tasks first."
+- If there is no discovery, warn but continue.
+- This skill also runs automatically at the end of `@quinotospec.apply`.

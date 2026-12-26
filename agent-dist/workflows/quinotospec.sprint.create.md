@@ -1,5 +1,5 @@
 ---
-description: Crea la estructura de un nuevo sprint con configuración vacía
+description: Creates a new sprint structure with empty configuration
 ---
 
 # Command: sprint.create

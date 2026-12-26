@@ -1,6 +1,6 @@
 ---
 name: quinotospec.extension-install
-description: Instala una extensión local o de catálogo con validación de manifest, staging y registro auditable.
+description: Install a local or catalog extension with manifest validation, staging and auditable registry.
 ---
 
 # Command: extension-install

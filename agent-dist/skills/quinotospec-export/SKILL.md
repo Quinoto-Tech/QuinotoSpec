@@ -1,47 +1,47 @@
 ---
 name: quinotospec-export
-description: Exportar propuestas, tareas y user stories a formatos externos (JSON, CSV, Markdown consolidado)
+description: Export proposals, tasks and user stories to external formats (JSON, CSV, consolidated Markdown)
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.export` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.export` command delegates here by file.
 
 # Skill: Export
 
-Exporta datos de `.quinoto-spec/` a formatos externos para integracion con herramientas de gestion de proyectos (Jira, GitHub Projects) o para reportes.
+Exports data from `.quinoto-spec/` to external formats for integration with project management tools (Jira, GitHub Projects) or for reporting.
 
-## Precondiciones
+## Prerequisites
 
-- El proyecto tiene `.quinoto-spec/` con al menos una propuesta
-- Se tiene permisos de escritura en el directorio de salida
+- The project has `.quinoto-spec/` with at least one proposal
+- Write permissions are available in the output directory
 
-## Instrucciones
+## Instructions
 
-### Paso 1 - Determinar Alcance de Exportacion
-Recibe parametros:
-- `--proposal`: Slug de propuesta especifica (default: todas)
-- `--format`: Formato de salida (`json`, `csv`, `markdown`, `jira-csv`) (default: `json`)
-- `--output`: Directorio o archivo de salida (default: `.quinoto-spec/exports/`)
-- `--include`: Que exportar (`all`, `proposals`, `tasks`, `stories`) (default: `all`)
+### Step 1 - Determine Export Scope
+Receives parameters:
+- `--proposal`: Slug of a specific proposal (default: all)
+- `--format`: Output format (`json`, `csv`, `markdown`, `jira-csv`) (default: `json`)
+- `--output`: Output directory or file (default: `.quinoto-spec/exports/`)
+- `--include`: What to export (`all`, `proposals`, `tasks`, `stories`) (default: `all`)
 
-### Paso 2 - Recopilar Datos
+### Step 2 - Gather Data
 
-Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json` y usa el snapshot normalizado. Excluye `all_tasks.md` de las fuentes primarias.
+Run `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json` and use the normalized snapshot. Exclude `all_tasks.md` from primary sources.
 
-Segun el alcance:
+Depending on the scope:
 
-**Propuestas:**
-- Lee cada `proposal.md` en `.quinoto-spec/proposals/*/`
-- Extrae: slug, titulo, estado, fecha creacion, prefijo, descripcion, archivos afectados
+**Proposals:**
+- Read each `proposal.md` in `.quinoto-spec/proposals/*/`
+- Extract: slug, title, status, creation date, prefix, description, affected files
 
 **User Stories:**
-- Lee cada `user-stories.md`
-- Extrae: US_ID, titulo, descripcion, criterios de aceptacion, estado
+- Read each `user-stories.md`
+- Extract: US_ID, title, description, acceptance criteria, status
 
-**Tareas:**
-- Lee cada `*_tasks.md`
-- Extrae: TASK_ID, titulo, descripcion, estado, dependencias, criterios
+**Tasks:**
+- Read each `*_tasks.md`
+- Extract: TASK_ID, title, description, status, dependencies, criteria
 
-### Paso 3 - Transformar segun Formato
+### Step 3 - Transform According to Format
 
 **JSON:**
 ```json
@@ -51,8 +51,8 @@ Segun el alcance:
   "proposals": [
     {
       "slug": "auth-jwt",
-      "title": "Implementar Auth JWT",
-      "status": "En Curso",
+      "title": "Implement JWT Auth",
+      "status": "In Progress",
       "prefix": "AUTH-a1b2",
       "created": "2026-04-01",
       "user_stories": [...],
@@ -65,90 +65,90 @@ Segun el alcance:
 **CSV:**
 ```csv
 type,id,title,status,proposal,description
-proposal,auth-jwt,Implementar Auth JWT,in_progress,AUTH-a1b2,...
+proposal,auth-jwt,Implement JWT Auth,in_progress,AUTH-a1b2,...
 story,US-AUTH-a1b2-001,Login endpoint,in_progress,auth-jwt,...
-task,TSK-AUTH-a1b2-001,Crear endpoint POST /login,completed,auth-jwt,...
+task,TSK-AUTH-a1b2-001,Create endpoint POST /login,completed,auth-jwt,...
 ```
 
-Escapa celdas que comiencen con `=`, `+`, `-` o `@` para evitar fórmulas ejecutables al abrir el CSV.
+Escape cells starting with `=`, `+`, `-` or `@` to prevent executable formulas when opening the CSV.
 
-**Jira CSV (para import en Jira):**
+**Jira CSV (for import into Jira):**
 ```csv
 Summary,Issue Type,Description,Priority,Status,Labels
-"Implementar Auth JWT","Epic","...","High","In Progress","quinotospec,auth"
+"Implement JWT Auth","Epic","...","High","In Progress","quinotospec,auth"
 "Login endpoint","Story","...","High","In Progress","quinotospec,auth"
-"Crear endpoint POST /login","Task","...","Medium","Done","quinotospec,auth"
+"Create endpoint POST /login","Task","...","Medium","Done","quinotospec,auth"
 ```
 
-**Markdown Consolidado:**
-Genera un unico archivo Markdown con toda la informacion formateada para lectura humana.
+**Consolidated Markdown:**
+Generate a single Markdown file with all information formatted for human readability.
 
-### Paso 4 - Escribir Archivo de Salida
-1. Crea `.quinoto-spec/exports/` si no existe
-2. Escribe archivo con nombre: `export-{proposal|all}-{YYYYMMDD}.{ext}`
-3. Reporta ruta y tamano del archivo generado
+### Step 4 - Write Output File
+1. Create `.quinoto-spec/exports/` if it does not exist
+2. Write file with name: `export-{proposal|all}-{YYYYMMDD}.{ext}`
+3. Report path and size of the generated file
 
-### Paso 5 - Resumen de Exportacion
+### Step 5 - Export Summary
 ```
-Export completado:
-  Formato: JSON
-  Archivos: 1 propuesta, 4 stories, 12 tareas
-  Salida: .quinoto-spec/exports/export-all-20260415.json
-  Tamano: 15KB
+Export completed:
+  Format: JSON
+  Files: 1 proposal, 4 stories, 12 tasks
+  Output: .quinoto-spec/exports/export-all-20260415.json
+  Size: 15KB
 ```
 
-## Output Esperado
+## Expected Output
 
-- Archivo de exportacion en `.quinoto-spec/exports/`
-- Resumen con conteo de elementos exportados
-- Entrada en changelog
+- Export file in `.quinoto-spec/exports/`
+- Summary with count of exported items
+- Changelog entry
 
-## Parametros
+## Parameters
 
-| Parametro | Descripcion | Requerido | Default |
-|-----------|-------------|-----------|---------|
-| `--proposal` | Slug de propuesta especifica | No | todas |
-| `--format` | Formato (json, csv, markdown, jira-csv) | No | json |
-| `--output` | Ruta de salida | No | .quinoto-spec/exports/ |
-| `--include` | Que exportar (all, proposals, tasks, stories) | No | all |
-| `--compress` | Comprimir output con gzip | No | false |
+| Parameter | Description | Required | Default |
+|-----------|-------------|----------|---------|
+| `--proposal` | Slug of a specific proposal | No | all |
+| `--format` | Format (json, csv, markdown, jira-csv) | No | json |
+| `--output` | Output path | No | .quinoto-spec/exports/ |
+| `--include` | What to export (all, proposals, tasks, stories) | No | all |
+| `--compress` | Compress output with gzip | No | false |
 
-## Ejemplos
+## Examples
 
-### Exportar Todo a JSON
+### Export Everything to JSON
 ```
 @quinotospec.export
 ```
 
-### Exportar una Propuesta a CSV
+### Export a Proposal to CSV
 ```
 @quinotospec.export --proposal auth-jwt --format csv
 ```
 
-### Exportar para Import en Jira
+### Export for Jira Import
 ```
 @quinotospec.export --format jira-csv --output ./jira-import.csv
 ```
 
-### Exportar Solo Tareas
+### Export Only Tasks
 ```
 @quinotospec.export --include tasks --format csv
 ```
 
-### Exportar como Markdown Legible
+### Export as Readable Markdown
 ```
 @quinotospec.export --format markdown --proposal auth-jwt
 ```
 
-## Errores Comunes
+## Common Errors
 
-| Error | Causa | Solucion |
+| Error | Cause | Solution |
 |-------|-------|----------|
-| No hay propuestas | .quinoto-spec/proposals/ vacio | Crea propuestas primero con @quinotospec.create-proposal |
-| Permission denied | Sin permisos de escritura | Verifica permisos del directorio de salida |
-| Formato no soportado | Typo en --format | Usa: json, csv, markdown, jira-csv |
+| No proposals | .quinoto-spec/proposals/ is empty | Create proposals first with @quinotospec.create-proposal |
+| Permission denied | No write permissions | Check output directory permissions |
+| Unsupported format | Typo in --format | Use: json, csv, markdown, jira-csv |
 
-**Instruccion Final OBLIGATORIA (Changelog):**
-Una vez completada la exportacion, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Titulo de la Accion**: Export: {format} ({count} items)
-- **Resumen**: Se exportaron {N} elementos a formato {format}. Archivo: {ruta}.
+**MANDATORY Final Instruction (Changelog):**
+Once the export is completed, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: Export: {format} ({count} items)
+- **Summary**: Exported {N} items to {format} format. File: {path}.

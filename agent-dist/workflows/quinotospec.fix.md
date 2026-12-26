@@ -1,5 +1,5 @@
 ---
-description: Resolver bugs y fixes menores sin necesidad de propuesta formal — rápido, documentado, con tests.
+description: Resolve minor bugs and fixes without a formal proposal — fast, documented, with tests.
 ---
 
 # Command: fix

@@ -1,68 +1,68 @@
 ---
 name: quinotospec-onboard-developer
-description: Especificaciones para generar el documento de onboarding orientado a desarrolladores (frontend, backend o fullstack). Foco en setup técnico, arquitectura, código y flujo de trabajo.
+description: Specifications for generating the developer-oriented onboarding document (frontend, backend, or fullstack). Focus on technical setup, architecture, code, and workflow.
 ---
 
-# Skill: Onboard Desarrollador
+# Skill: Onboard Developer
 
-Aplica estas especificaciones al generar el documento de onboarding cuando el ROL seleccionado es **Desarrollador**.
+Apply these specifications when generating the onboarding document and the selected ROLE is **Developer**.
 
-## Audiencia
+## Audience
 
-Desarrolladores que van a escribir código en el proyecto. Puede ser frontend, backend o fullstack. Tienen experiencia técnica; no necesitan explicaciones de conceptos básicos de desarrollo, pero sí del contexto específico de este proyecto.
+Developers who will write code in the project. They may be frontend, backend, or fullstack. They have technical experience; they do not need explanations of basic development concepts, but they do need the specific context of this project.
 
-## Tono y Estilo
+## Tone and Style
 
-- Directo y técnico. Sin rodeos.
-- Usar bloques de código para todo comando, snippet o ejemplo.
-- Nombrar archivos con rutas relativas exactas.
-- Preferir ejemplos reales del codebase sobre descripciones abstractas.
+- Direct and technical. No detours.
+- Use code blocks for every command, snippet, or example.
+- Name files with exact relative paths.
+- Prefer real codebase examples over abstract descriptions.
 
-## Secciones a Incluir y Nivel de Detalle
+## Sections to Include and Detail Level
 
-| Sección | Nivel | Instrucción |
-|---|---|---|
-| ¿Qué es este proyecto? | Bajo | 2-3 oraciones. Solo el contexto mínimo necesario para entender la arquitectura. |
-| Cómo levantar el proyecto | Máximo | Todos los comandos, variables de entorno con ejemplo de valores (no secretos reales), flags relevantes, cómo correr en modo debug, cómo correr un test específico. |
-| Arquitectura del Sistema | Máximo | Descripción de cada capa con responsabilidades. Patrones de diseño usados. Tabla de componentes con rutas de archivos clave. Diagrama Mermaid obligatorio. Mencionar dónde está el entry point. |
-| Endpoints Principales | Alto | Tabla con método, ruta, descripción, auth y ejemplo de request/response para los más importantes. |
-| Modelos de Datos Clave | Alto | Hasta 5 modelos con todos sus campos, tipos y relaciones. Mencionar el ORM o cliente de BD usado. |
-| Estado Actual del Proyecto | Medio | Tabla de propuestas activas + lista de tareas `[ ]` pendientes de mayor prioridad. |
-| Acuerdos del Equipo (DoR/DoD) | Alto | Especialmente el DoD — es bloqueante para mergear. |
-| Actividad Reciente | Bajo | Últimos 5 registros del changelog. |
-| Primeros Pasos Sugeridos | Máximo | 7 pasos orientados a escribir código sin romper nada. |
-| Recursos y Documentación | Alto | Tabla completa + agregar rutas de archivos de configuración clave (linter, tsconfig, etc. según stack). |
+| Section | Level | Instruction |
+|---------|-------|-------------|
+| What is this project? | Low | 2-3 sentences. Only the minimum context needed to understand the architecture. |
+| How to run the project | Maximum | All commands, environment variables with example values (not real secrets), relevant flags, how to run in debug mode, how to run a specific test. |
+| System Architecture | Maximum | Description of each layer with responsibilities. Design patterns used. Table of components with key file paths. Mermaid diagram required. Mention where the entry point is. |
+| Main Endpoints | High | Table with method, path, description, auth, and request/response example for the most important ones. |
+| Key Data Models | High | Up to 5 models with all their fields, types, and relationships. Mention the ORM or DB client used. |
+| Current Project State | Medium | Table of active proposals + list of highest-priority pending `[ ]` tasks. |
+| Team Agreements (DoR/DoD) | High | Especially the DoD — it is blocking for merging. |
+| Recent Activity | Low | Last 5 changelog entries. |
+| Suggested First Steps | Maximum | 7 steps oriented toward writing code without breaking anything. |
+| Resources and Documentation | High | Complete table + add paths of key configuration files (linter, tsconfig, etc. based on stack). |
 
-## Primeros Pasos — Plantilla para Desarrollador
+## First Steps — Template for Developer
 
-Adaptar al contexto real, pero respetar este orden:
+Adapt to the real context, but respect this order:
 
-1. [ ] Clonar el repo y levantar el proyecto localmente (`[comando dev]`).
-2. [ ] Correr la suite de tests completa y verificar que pasen (`[comando test]`).
-3. [ ] Leer `03-architecture.md` para entender el mapa del código.
-4. [ ] Leer los DoD en `08-product-and-agreements.md` — aplican a cada tarea que cierres.
-5. [ ] Revisar la convención de branches: `feature/{{TASK_ID}}-descripcion-kebab-case`.
-6. [ ] Leer la propuesta activa de mayor prioridad — te da el "por qué" detrás del código que vas a tocar.
-7. [ ] Elegir una tarea `[ ]` pendiente de baja complejidad como primera contribución y ejecutar `@quinotospec.apply`.
+1. [ ] Clone the repo and run the project locally (`[dev command]`).
+2. [ ] Run the full test suite and verify it passes (`[test command]`).
+3. [ ] Read `03-architecture.md` to understand the code map.
+4. [ ] Read the DoD in `08-product-and-agreements.md` — they apply to every task you close.
+5. [ ] Review the branch convention: `feature/{{TASK_ID}}-description-kebab-case`.
+6. [ ] Read the highest-priority active proposal — it gives you the "why" behind the code you will touch.
+7. [ ] Choose a low-complexity pending `[ ]` task as your first contribution and run `@quinotospec.apply`.
 
-## Sección Extra: Flujo de Trabajo del Equipo
+## Extra Section: Team Workflow
 
-Incluir siempre esta sección para desarrolladores:
+Always include this section for developers:
 
 ```markdown
-## ⚙️ Flujo de Trabajo
+## ⚙️ Workflow
 
-1. Elegir tarea → `@quinotospec.apply TASK_ID`
-2. El agente crea el branch automáticamente: `feature/{{TASK_ID}}-descripcion`
-3. Escribir código + tests
-4. Verificar DoD antes de PR
-5. Ejecutar `@quinotospec.pre-commit` (si está disponible) como check rápido
-6. Crear PR y ejecutar `@quinotospec.review` para revisión asistida
-7. Merge → `@quinotospec-mark-done` cierra la tarea automáticamente
+1. Choose task → `@quinotospec.apply TASK_ID`
+2. The agent creates the branch automatically: `feature/{{TASK_ID}}-description`
+3. Write code + tests
+4. Verify DoD before PR
+5. Run `@quinotospec.pre-commit` (if available) as a quick check
+6. Create PR and run `@quinotospec.review` for assisted review
+7. Merge → `@quinotospec-mark-done` closes the task automatically
 ```
 
-## Lo que NO incluir
+## What NOT to include
 
-- Visión de producto o roadmap de negocio (no es relevante para el día 1).
-- Detalle de CI/CD más allá de cómo correr tests localmente.
-- Información de soporte o tickets.
+- Product vision or business roadmap (not relevant for day 1).
+- CI/CD details beyond how to run tests locally.
+- Support or ticket information.

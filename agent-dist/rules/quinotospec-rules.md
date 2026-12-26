@@ -2,115 +2,115 @@
 trigger: always_on
 ---
 
-# Gestión del Changelog
-- **SIEMPRE** usa la skill `quinotospec-update-changelog` para registrar cambios después de completar un workflow o tarea importante.
-- El formato canónico es v2 append-only en `.quinoto-spec/changelog/`; v1 se acepta como adaptador legacy.
-- Una reversión agrega una entrada `revert`; nunca elimina una entrada existente.
+# Changelog Management
+- **ALWAYS** use the `quinotospec-update-changelog` skill to register changes after completing a workflow or important task.
+- The canonical format is append-only v2 in `.quinoto-spec/changelog/`; v1 is accepted as a legacy adapter.
+- A reversion adds a `revert` entry; it never deletes an existing entry.
 
-# Gestión de Prefijos e IDs
-- Al crear propuestas, tareas o user stories, adhiérete **ESTRICTAMENTE** a los prefijos únicos definidos en `.quinoto-spec/prefix-registry.md` (formato `MNEMONICO-UUID`, ej. `AUTH-a1b2`).
-- Nunca inventes un prefijo sin registrarlo primero en esa tabla ni uses formatos que no garanticen la idempotencia.
+# Prefix and ID Management
+- When creating proposals, tasks or user stories, adhere **STRICTLY** to the unique prefixes defined in `.quinoto-spec/prefix-registry.md` (format `MNEMONIC-UUID`, e.g. `AUTH-a1b2`).
+- Never invent a prefix without registering it first in that table, nor use formats that do not guarantee idempotency.
 
-# Product Agreement Check (BLOQUEANTE)
-- **ANTES** de ejecutar cualquier workflow de creación de propuestas (ej. `quinotospec.create-proposal`):
-    - Verifica el archivo `.quinoto-spec/discovery/08-product-and-agreements.md`.
-    - SI el archivo contiene solo los títulos/placeholders originales o está vacío → **DETÉN LA EJECUCIÓN**.
-    - **Notifica al usuario**: "No puedo crear la propuesta porque no se han definido los Acuerdos de Producto (DoR/DoD) en `.quinoto-spec/discovery/08-product-and-agreements.md`. Por favor complétalo primero."
-- No ignores esta regla aunque el usuario insista, a menos que se use un override explícito.
+# Product Agreement Check (BLOCKING)
+- **BEFORE** running any proposal creation workflow (e.g. `quinotospec.create-proposal`):
+    - Verify the file `.quinoto-spec/discovery/08-product-and-agreements.md`.
+    - IF the file contains only original titles/placeholders or is empty → **STOP EXECUTION**.
+    - **Notify the user**: "I cannot create the proposal because the Product Agreements (DoR/DoD) have not been defined in `.quinoto-spec/discovery/08-product-and-agreements.md`. Please complete it first."
+- Do not ignore this rule even if the user insists, unless an explicit override is used.
 
-# No Sobreescribir Archivos de Especificación
-- Si un archivo de stories (`user-stories.md`) o tareas (`*_tasks.md`) ya existe, **NUNCA sobreescribas**. Realiza siempre un merge inteligente: agrega las entradas nuevas y actualiza las que hayan cambiado.
+# Do Not Overwrite Specification Files
+- If a stories file (`user-stories.md`) or tasks file (`*_tasks.md`) already exists, **NEVER overwrite**. Always perform an intelligent merge: add new entries and update those that have changed.
 
-# Validación de Estado Antes de Archivar
-- Antes de archivar cualquier propuesta, user story o tarea, verifica que el `**Estado:**` en `proposal.md` sea `✅ Completada`. Si quedan elementos sin completar, advertir al usuario antes de proceder.
+# State Validation Before Archiving
+- Before archiving any proposal, user story or task, verify that `**Status:**` in `proposal.md` is `✅ Completed`. If there are incomplete elements, warn the user before proceeding.
 
-# Convención de Archivado
-- Usa **siempre** la carpeta `_archived/` para mover elementos archivados (nunca el prefijo `__`).
-- Estructura: `.quinoto-spec/proposals/{{SLUG}}/_archived/` para archivos individuales, `.quinoto-spec/proposals/_archived/{{SLUG}}/` para propuestas completas.
+# Archive Convention
+- **ALWAYS** use the `_archived/` folder for moving archived elements (never the `__` prefix).
+- Structure: `.quinoto-spec/proposals/{{SLUG}}/_archived/` for individual files, `.quinoto-spec/proposals/_archived/{{SLUG}}/` for complete proposals.
 
-# Convención de Nombrado de Branches
-- Los branches siempre deben seguir el formato: `feature/{{TASK_ID}}-descripcion-en-kebab-case`.
-- Nunca crear un branch sin el `TASK_ID` o `US_ID` al inicio del nombre.
+# Branch Naming Convention
+- Branches must always follow the format: `feature/{{TASK_ID}}-description-in-kebab-case`.
+- Never create a branch without the `TASK_ID` or `US_ID` at the beginning of the name.
 
-# Aprobación de Configuración Crítica
-- **NUNCA** modifiques los siguientes archivos de configuración sin explicitar los cambios al usuario y obtener su aceptación:
+# Critical Configuration Approval
+- **NEVER** modify the following configuration files without explicitly stating the changes to the user and obtaining their acceptance:
     - `.quinoto-spec/sprints/base-config.yml`
     - `.quinoto-spec/sprints/sprint-{{ID}}/sprint-config.yml`
     - `.quinoto-spec/*/mjolnir-refactor.yml`
-- Esta regla aplica tanto para la creación inicial (si requiere datos del usuario) como para modificaciones posteriores.
+- This rule applies both for initial creation (if it requires user data) and for subsequent modifications.
 
-# Validación Pre-Workflow Crítico (BLOQUEANTE)
-- **ANTES** de ejecutar workflows de creación o modificación (`create-proposal`, `apply`, `create-tasks`, `create-user-stories`):
-    - Ejecuta `quinotospec-validate --full` como precondición.
-    - Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` para verificar el contrato de artefactos.
-    - Si hay errores con severidad BLOCKING → **DETÉN LA EJECUCIÓN** y reporta al usuario.
-    - Si hay warnings → Notifica al usuario pero permite continuar con confirmación.
-- El contrato requiere IDs canónicos `US-MNEM-suffix-NNN` y `TSK-MNEM-suffix-NNN`, relación explícita task→story y estados normalizados.
-- Ejemplo de error BLOCKING: `08-product-and-agreements.md` vacío, prefijo no registrado, task sin story.
-- Ejemplo de WARNING: Discovery con más de 30 días, branch naming incorrecto, formato legacy.
+# Pre-Critical Workflow Validation (BLOCKING)
+- **BEFORE** running creation or modification workflows (`create-proposal`, `apply`, `create-tasks`, `create-user-stories`):
+    - Run `quinotospec-validate --full` as a precondition.
+    - Run `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` to verify the artifact contract.
+    - If there are errors with BLOCKING severity → **STOP EXECUTION** and report to the user.
+    - If there are warnings → Notify the user but allow continuing with confirmation.
+- The contract requires canonical IDs `US-MNEM-suffix-NNN` and `TSK-MNEM-suffix-NNN`, explicit task→story relationship, and normalized states.
+- Example of BLOCKING error: `08-product-and-agreements.md` empty, unregistered prefix, task without story.
+- Example of WARNING: Discovery older than 30 days, incorrect branch naming, legacy format.
 
-# Backup Pre-Refactor (BLOQUEANTE)
-- **ANTES** de ejecutar `quinotospec.mjolnir-refactor`:
-    - Ejecuta `python3 -B agent-dist/skills/quinotospec-backup/backup.py create --root . --type full --json`.
-    - Verifica el resultado con `backup.py verify --backup BACKUP_ID --json`.
-    - El store por defecto es `.quinoto-spec-backups/`, fuera de `.quinoto-spec/`; nunca copies o borres el source manualmente.
-    - Confirma con el usuario antes de proceder: "Backup verificado {BACKUP_ID}. ¿Continuar con el refactor?"
-- Si la creación o verificación falla → **DETÉN LA EJECUCIÓN**. No hacer refactor sin red de seguridad.
-- Después de un refactor exitoso, conserva el backup según la política de cleanup; la eliminación requiere confirmación explícita.
+# Pre-Refactor Backup (BLOCKING)
+- **BEFORE** running `quinotospec.mjolnir-refactor`:
+    - Run `python3 -B agent-dist/skills/quinotospec-backup/backup.py create --root . --type full --json`.
+    - Verify the result with `backup.py verify --backup BACKUP_ID --json`.
+    - The default store is `.quinoto-spec-backups/`, outside `.quinoto-spec/`; never manually copy or delete the source.
+    - Confirm with the user before proceeding: "Backup verified {BACKUP_ID}. Continue with the refactor?"
+- If creation or verification fails → **STOP EXECUTION**. Do not refactor without a safety net.
+- After a successful refactor, keep the backup according to the cleanup policy; deletion requires explicit confirmation.
 
-# Validación de Sintaxis Pre-Apply
-- **ANTES** de ejecutar `quinotospec.apply`:
-    - Ejecuta `quinotospec-syntax-validate --type proposal --slug {SLUG}` para validar la propuesta.
-    - Si la validación de sintaxis falla → **ADVIERTA al usuario** con los errores encontrados.
-    - Permite continuar solo si el usuario confirma explícitamente ("¿Continuar a pesar de los errores de sintaxis? [y/N]").
-- Esto previene aplicar tareas basadas en propuestas mal formadas que pueden llevar a implementaciones incorrectas.
+# Pre-Apply Syntax Validation
+- **BEFORE** running `quinotospec.apply`:
+    - Run `quinotospec-syntax-validate --type proposal --slug {SLUG}` to validate the proposal.
+    - If syntax validation fails → **WARN the user** with the errors found.
+    - Only allow continuing if the user explicitly confirms ("Continue despite syntax errors? [y/N]").
+- This prevents applying tasks based on malformed proposals that could lead to incorrect implementations.
 
-# Protección de Archivos Archivados (BLOQUEANTE)
-- **NUNCA** modifiques, elimines o muevas archivos dentro de carpetas `_archived/` sin:
-  1. Confirmación **explícita** del usuario (no implícita).
-  2. Justificación documentada en el changelog con `quinotospec-update-changelog`.
-- Los archivos archivados son registro histórico inmutable. Alterarlos rompe la trazabilidad.
-- Si necesitas recuperar un archivo archivado, **copialo** fuera de `_archived/` en lugar de moverlo.
-- Excepción: El workflow `quinotospec.archive` puede mover archivos HACIA `_archived/`, pero nunca modificar los que ya están dentro.
+# Archived File Protection (BLOCKING)
+- **NEVER** modify, delete or move files inside `_archived/` folders without:
+  1. **Explicit** user confirmation (not implicit).
+  2. Documented justification in the changelog with `quinotospec-update-changelog`.
+- Archived files are immutable historical records. Altering them breaks traceability.
+- If you need to recover an archived file, **copy it** out of `_archived/` instead of moving it.
+- Exception: The `quinotospec.archive` workflow can move files TOWARDS `_archived/`, but never modify those already inside.
 
 # Blood-Bond Monitor (Global)
-- Después de completar CUALQUIER workflow que modifique código o documentación (apply, fix, tiwaz-rune, heimdallr), ejecutar skill `quinotospec-blood-bond-monitor --check-only`:
-  - Si `should_remind: true` (inactivo >=14 días), mostrar recordatorio pasivo con suggestions.
-  - Si `should_remind: false`, no mostrar nada.
-- Esta regla aplica globalmente. Los workflows individuales NO necesitan repetir este bloque.
+- After completing ANY workflow that modifies code or documentation (apply, fix, tiwaz-rune, heimdallr), run skill `quinotospec-blood-bond-monitor --check-only`:
+  - If `should_remind: true` (inactive >=14 days), show a passive reminder with suggestions.
+  - If `should_remind: false`, do not show anything.
+- This rule applies globally. Individual workflows do NOT need to repeat this block.
 
 # TDD Enforcement (STANDARD)
-- Esta regla es prompt-level; el enforcement global queda como trabajo de infraestructura posterior.
-- **ANTES** de escribir código de producción, ejecuta `quinotospec-tdd` y observa un test RED que falle por la razón esperada.
-- El ciclo obligatorio es RED → GREEN → REFACTOR; guarda comando, salida y resultado de cada fase.
-- Los cambios de documentación, configuración o migración pueden usar una verificación determinista apropiada, pero deben justificar la excepción.
-- Si el test falla por scaffolding o entorno, corrige el scaffolding y repite el RED antes de implementar.
+- This rule is prompt-level; global enforcement is left for future infrastructure work.
+- **BEFORE** writing production code, run `quinotospec-tdd` and observe a RED test that fails for the expected reason.
+- The mandatory cycle is RED → GREEN → REFACTOR; save the command, output and result of each phase.
+- Documentation, configuration or migration changes may use an appropriate deterministic verification, but must justify the exception.
+- If the test fails due to scaffolding or environment, fix the scaffolding and repeat RED before implementing.
 
-# Debugging Sistematico (STANDARD)
-- Esta regla es prompt-level; no sustituye un dispatcher ejecutable.
-- Cuando una prueba, ejecución o regresión falle, usa `quinotospec-debug` antes de aplicar un hotfix.
-- Reproduce, localiza el primer valor incorrecto, formula una hipótesis falsable y registra el experimento.
-- Tras tres hipótesis fallidas, detén los parches locales y revisa la arquitectura o el contrato.
+# Systematic Debugging (STANDARD)
+- This rule is prompt-level; it does not replace an executable dispatcher.
+- When a test, execution or regression fails, use `quinotospec-debug` before applying a hotfix.
+- Reproduce, locate the first incorrect value, formulate a falsifiable hypothesis and register the experiment.
+- After three failed hypotheses, stop local patches and review the architecture or contract.
 
-# Verificacion Antes de Completar (BLOQUEANTE)
-- Esta regla es prompt-level; el workflow debe detener el claim cuando la evidencia falte.
-- **ANTES** de cambiar el estado de una tarea o moverla a `_archived/`, ejecuta `quinotospec-verify-before-done`.
-- Exige evidencia fresca de tests, lint, typecheck y criterios de aceptación aplicables.
-- Antes de completar, exige una pasada **Goldfish** con contexto limpio: un agente sin hilo previo debe explicar el alcance leyendo solo la propuesta y las tareas. Registra el resultado en `.quinoto-spec/evidence/{{TASK_ID}}/goldfish.json` y valídalo con `python3 -B agent-dist/skills/quinotospec-rules-enforce/evidence_validate.py validate --root . --kind goldfish --task-id {{TASK_ID}} --require --json`.
-- Si el Goldfish no puede explicar el alcance, el hueco es del documento: complétalo y repetí la pasada. Nunca respondas por el revisor ni simules la revisión con el mismo contexto.
-- `--force` solo puede forzar el archivado; no elimina la evidencia ni permite declarar `completed` sin verificación.
-- Si falta una comprobación, deja la tarea en `in_progress` o `blocked` y reporta el bloqueo.
+# Verification Before Completion (BLOCKING)
+- This rule is prompt-level; the workflow must stop the claim when evidence is missing.
+- **BEFORE** changing a task's state or moving it to `_archived/`, run `quinotospec-verify-before-done`.
+- Require fresh evidence of tests, lint, typecheck and applicable acceptance criteria.
+- Before completing, require a **Goldfish** pass with clean context: an agent without previous thread must explain the scope by reading only the proposal and tasks. Register the result in `.quinoto-spec/evidence/{{TASK_ID}}/goldfish.json` and validate it with `python3 -B agent-dist/skills/quinotospec-rules-enforce/evidence_validate.py validate --root . --kind goldfish --task-id {{TASK_ID}} --require --json`.
+- If the Goldfish cannot explain the scope, the gap is in the document: complete it and repeat the pass. Never answer for the reviewer or simulate the review with the same context.
+- `--force` can only force archiving; it does not eliminate evidence or allow declaring `completed` without verification.
+- If a check is missing, leave the task in `in_progress` or `blocked` and report the block.
 
-# Constitutional Compliance (BLOQUEANTE)
-- Si `.quinoto-spec/constitution.md` existe con estado `active`, Apply, Review y Archive deben verificar cada principio aplicable antes de continuar.
-- La constitución solo puede añadir restricciones más estrictas; nunca deroga reglas globales, legales, de seguridad, TDD o verify-before-done.
-- Si la constitución está ausente, registra una advertencia de compatibilidad; si está en `draft`, no la trates como gate activo.
-- Una violación constitucional bloquea el workflow hasta obtener una enmienda aprobada o una decisión explícita del usuario.
+# Constitutional Compliance (BLOCKING)
+- If `.quinoto-spec/constitution.md` exists with `active` state, Apply, Review and Archive must verify each applicable principle before continuing.
+- The constitution can only add stricter restrictions; it never overrides global, legal, security, TDD or verify-before-done rules.
+- If the constitution is absent, register a compatibility warning; if it is in `draft`, do not treat it as an active gate.
+- A constitutional violation blocks the workflow until an approved amendment or explicit user decision is obtained.
 
-# Aprobación Humana Estructurada (BLOQUEANTE)
-- Cuando una regla, configuración crítica, cambio de constitución o movimiento protegido requiera decisión humana, registra un JSON en `.quinoto-spec/approvals/<APPROVAL_ID>.json` antes de habilitar el gate.
-- El registro debe incluir `schema_version`, `approval_id`, `decision`, `subject`, `action`, `requested_by`, `decided_by`, `decided_at`, `rationale` y `scope`.
-- `decision` solo puede ser `approved`, `rejected` o `deferred`; únicamente `approved` habilita el gate y el dispatcher debe verificar que `subject` y `action` coincidan exactamente con la operación.
-- Una aprobación explícita en el chat, una bandera CLI o un texto genérico no sustituyen el registro estructurado cuando se exige este gate.
-- El validador es read-only: no demuestra identidad ni ejecuta comandos; una aprobación vencida, ausente, fuera de alcance o no aprobada bloquea la operación.
-- Usa `approval_validate.py` y registra el ID, actor, fecha, alcance y justificación; nunca edites una aprobación existente para reutilizarla en otra operación.
+# Structured Human Approval (BLOCKING)
+- When a rule, critical configuration, constitution change or protected move requires a human decision, register a JSON in `.quinoto-spec/approvals/<APPROVAL_ID>.json` before enabling the gate.
+- The registration must include `schema_version`, `approval_id`, `decision`, `subject`, `action`, `requested_by`, `decided_by`, `decided_at`, `rationale` and `scope`.
+- `decision` can only be `approved`, `rejected` or `deferred`; only `approved` enables the gate and the dispatcher must verify that `subject` and `action` exactly match the operation.
+- An explicit approval in chat, a CLI flag or generic text does not substitute the structured registration when this gate is required.
+- The validator is read-only: it does not prove identity or execute commands; an expired, missing, out-of-scope or unapproved approval blocks the operation.
+- Use `approval_validate.py` and register the ID, actor, date, scope and justification; never edit an existing approval to reuse it for another operation.

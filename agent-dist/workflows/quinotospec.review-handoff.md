@@ -1,5 +1,5 @@
 ---
-description: Genera una guia de code review para el revisor humano cuando una propuesta esta completada, consolidando propuesta, historias, tareas, evidencia, changelog y cambios en git en un solo archivo
+description: Generates a code review guide for the human reviewer when a proposal is completed, consolidating proposal, stories, tasks, evidence, changelog and git changes into a single file
 ---
 
 # Command: review-handoff

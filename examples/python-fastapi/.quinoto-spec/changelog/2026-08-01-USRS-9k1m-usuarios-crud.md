@@ -5,12 +5,12 @@ slug: usuarios-crud
 type: feature
 ---
 
-## [2026-08-01] - API de usuarios CRUD (USRS-9k1m)
+## [2026-08-01] - CRUD Users API (USRS-9k1m)
 
-### Resumen
-- Modelos pydantic User/UserCreate en `app/models.py`
-- Router `/users` con listar/crear/obtener en `app/routes/users.py`
-- Router registrado en `app/main.py`
-- Tests de integracion: 5 passed con pytest
+### Summary
+- Pydantic models User/UserCreate in `app/models.py`
+- `/users` router with list/create/get in `app/routes/users.py`
+- Router registered in `app/main.py`
+- Integration tests: 5 passed with pytest
 
-**Tiempo Ahorrado**: ~2h (IA: 8min vs Humano: ~2h)
+**Time Saved**: ~2h (AI: 8min vs Human: ~2h)

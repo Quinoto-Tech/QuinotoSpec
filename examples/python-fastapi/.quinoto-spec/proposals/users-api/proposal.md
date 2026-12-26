@@ -1,24 +1,24 @@
-# Propuesta: API de usuarios CRUD
+# Proposal: CRUD Users API
 
-**Prefijo**: USRS-9k1m
-**Fecha**: 2026-08-01
-**Estado**: Completada (archivada — ejemplo didactico)
+**Prefix**: USRS-9k1m
+**Date**: 2026-08-01
+**Status**: Completed (archived — didactic example)
 
-## Resumen Ejecutivo
+## Executive Summary
 
-Exponer un CRUD minimo de usuarios (`/users`) con validacion via pydantic y respuestas JSON. Persistencia en memoria para la demo; la version productiva migraria a SQLite + SQLAlchemy.
+Expose a minimal users CRUD (`/users`) with validation via pydantic and JSON responses. In-memory persistence for the demo; the production version would migrate to SQLite + SQLAlchemy.
 
-## Alternativas Consideradas
+## Alternatives Considered
 
-1. **SQLite directo** — mas realista, pero agrega dependencias a la demo. Descartado para mantener el ejemplo minimo.
-2. **PostgreSQL + Docker** — sobredimensionado para un ejemplo de onboarding.
+1. **Direct SQLite** — more realistic, but adds dependencies to the demo. Discarded to keep the example minimal.
+2. **PostgreSQL + Docker** — overkill for an onboarding example.
 
-## Riesgos
+## Risks
 
-- Datos se pierden al reiniciar (aceptado: demo)
-- Sin autenticacion (fuera de alcance)
+- Data is lost on restart (accepted: demo)
+- No authentication (out of scope)
 
-## Plan de Verificacion
+## Verification Plan
 
-- `pytest -v` verde
-- Endpoints manuales con TestClient
+- `pytest -v` green
+- Manual endpoints with TestClient

@@ -1,405 +1,328 @@
 # DevOps, CI y Seguridad: QuinotoSpec
 
-Entornos, pipelines, automatización, auditoría de dependencias, postura de seguridad y estrategia de backup.
+Entorno de desarrollo, pipelines, automatización, auditoría de dependencias, backups y postura de seguridad.
 
 Guardar en: `.quinoto-spec/discovery/06-devops-ci-security.md`
 
-**Discovery Date:** 2026-11-13
-**Versión:** 3.4.0 — *Hird Edition*
+**Discovery Date:** 2026-12-05
+**Versión:** 3.4.0
 
 ## Resumen
 
-QuinotoSpec se distribuye como **tarball versionado** y se instala con un **script Bash transaccional**. La integración continua corre en **GitHub Actions** con matriz de sistema operativo (Ubuntu/macOS) y de Python (3.8/3.11/3.13). No hay contenedores, Kubernetes, base de datos ni secretos de aplicación.
+El proyecto no despliega una aplicación: distribuye un paquete y valida su integridad. Su DevOps se concentra en **CI multi-OS y multi-versión de Python**, **release por tag con smoke test del tarball**, **watch diario de entropía** y **validación local mediante Git hooks**.
 
-| Área | Estado |
-|---|---|
-| Contenedores | No hay `Dockerfile` ni `docker-compose.yml` |
-| CI | 3 workflows: `ci.yml`, `release.yml`, `huginn-muninn.yml` |
-| Release | Tag `v*` → validación → tarball + SHA-256 → GitHub Release |
-| Cron | Diario 06:00 UTC para entropía |
-| Secretos requeridos | Ninguno |
-| Variables obligatorias | Ninguna |
-| Auditoría de dependencias | Manual; no está en CI |
+Fortalezas observadas: instalador sin `curl | bash`, staging transaccional, manifest de ownership, validadores fail-closed y suite amplia de regresión. Brechas principales: dependencias de ejemplo con vulnerabilidad conocida, acciones de GitHub sin pin por SHA, UI local sin autenticación y skills mayormente prompt-only.
 
 ## Configuración de entorno de desarrollo
 
 ### Requisitos
 
-```bash
-bash --version    # >= 4.0
-git --version     # >= 2.0
-python3 --version # >= 3.8
-node --version    # opcional, solo para validar plugins
-shellcheck --version
-```
+| Herramienta | Versión | Obligatorio |
+|---|---|---|
+| Bash | `>= 4.0` | Sí |
+| Git | `>= 2.0` | Sí |
+| Python | `>= 3.8` | Sí |
+| Node.js | 18+ | No (plugin, ejemplo Express, Playwright) |
+| ShellCheck | 0.11.0 | Solo para lint |
+| cargo | — | No (ejemplo Axum) |
 
 ### Variables de entorno
 
-| Variable | Obligatoria | Uso |
+| Variable | Uso | Default |
 |---|---|---|
-| `QUINOTOSPEC_ALLOW_NO_NODE` | No | Con `true`, la ausencia de Node no es fatal en `--strict` |
-| `QUINOTOSPEC_HOOK_PLATFORM` | No | `claude`, `cursor` o `generic` para `session-start.sh` |
-| `PLUGIN_ROOT` | No | Raíz del payload para el hook |
-| `QUINOTOSPEC_OPENCODE_MAJOR` | No | Fuerza `1` o `2` para pruebas/instalación |
-| `BASH_PATH` | No | Bash alternativo en CI de macOS |
-| `CI`, `GITHUB_*` | No | Provistas por GitHub Actions |
+| `QUINOTOSPEC_ALLOW_NO_NODE` | No tratar Node ausente como warning en `--strict` | `false` |
+| `QUINOTOSPEC_HOOK_PLATFORM` | Plataforma del hook (`cursor`, `claude`, `generic`) | `generic` |
+| `QUINOTOSPEC_INSTALL_TEST_MODE` | Modo test del instalador | — |
+| `QUINOTOSPEC_INSTALL_FAIL_STAGE` | Simular fallo en una etapa del instalador (tests E2E) | — |
+| `QUINOTOSPEC_OPENCODE_MAJOR` | Forzar major de OpenCode | autodetectado |
+| `BASH_PATH` | Bash alternativo en CI (macOS) | `bash` |
+| `PLUGIN_ROOT` | Raíz del plugin en hooks | derivada del script |
 
-**No hay `.env`, tokens, claves de API ni credenciales en el repositorio.** El paquete no hace llamadas de red en su operación normal.
+No se requieren secretos para el desarrollo local. El release usa `GITHUB_TOKEN` provisto por Actions.
 
 ### Setup local
 
 ```bash
 git clone https://github.com/Quinoto-Tech/QuinotoSpec.git
-cd QuinotoSpec
-chmod +x install.sh
-
-# Instalar hooks de desarrollo (opcional)
-bash scripts/install-hooks.sh
+cd quinotospec-package
 
 # Verificar entorno
-./install.sh --version
-bash tests/run-all-tests.sh
+bash --version && python3 --version && git --version
+
+# Instalar hooks de desarrollo (opcional)
+./scripts/install-hooks.sh
+
+# Validación completa
+bash scripts/validate-all.sh --strict
+```
+
+### Stack de ejemplo
+
+```bash
+# FastAPI
+cd examples/python-fastapi
+python3 -m venv .venv && . .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 -m pytest -q
+
+# Express
+cd examples/node-express && npm install && npm test
+
+# Axum
+cd examples/rust-axum && cargo test
 ```
 
 ## Pipelines de CI/CD
 
 ### CI — `.github/workflows/ci.yml`
 
-Disparadores: `push` a `master`, `main` y `release-*`; `pull_request` a `master`/`main`.
+| Job | Runner | Qué hace |
+|---|---|---|
+| `test` | `ubuntu-latest`, `macos-latest` | Ejecuta `scripts/validate-all.sh --strict` |
+| `compatibility` | `ubuntu-latest` | Python 3.8, 3.11 y 3.13 con `--strict` |
+| `package-smoke` | `ubuntu-latest` (Python 3.13) | Empaqueta el tarball y ejecuta smoke test |
+| `example-playground` | `ubuntu-latest` (Python 3.13) | Instala FastAPI y corre `pytest` |
+| `lint-shell` | `ubuntu-latest` | Instala ShellCheck 0.11.0 y ejecuta `scripts/lint-shell.sh` |
 
-| Job | Runner | Qué hace | Bloquea merge |
-|---|---|---|---|
-| `test` | Ubuntu + macOS | `scripts/validate-all.sh --strict` (suite completa + gates) | Sí |
-| `compatibility` | Ubuntu, Python 3.8 / 3.11 / 3.13 | Mismo gate en versiones soportadas | Sí |
-| `package-smoke` | Ubuntu, Python 3.13 | Construye tarball y corre smoke de install/verify/uninstall | Sí |
-| `example-playground` | Ubuntu, Python 3.13 | `pip install -r examples/python-fastapi/requirements.txt` + `pytest` | Sí |
-| `lint-shell` | Ubuntu | Instala `shellcheck` fijado y corre `scripts/lint-shell.sh` | Sí |
-| `lint-runtime` | Ubuntu | Valida JSON de hooks/plugin y sintaxis JS con `node --check` | Sí |
-| `lint-docs` | Ubuntu | Links internos, naming de workflows/skills/agents, templates | Sí |
-| `structure` | Ubuntu | Directorios y archivos críticos presentes | Sí |
-
-### Pipeline de CI
+Disparadores: push a `master`, `main` y `release-*`; pull requests a `master` y `main`.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Dev as "Desarrollador"
-    participant Git as "GitHub"
-    participant CI as "ci.yml"
-    participant Tests as "validate-all.sh"
-    participant Pkg as "package-release.sh"
-    participant Smoke as "smoke-release.sh"
+    actor Dev as Desarrollador
+    participant GH as GitHub
+    participant CI as ci.yml
+    participant V as validate-all.sh
+    participant T as run-all-tests.sh
+    participant P as package-release.sh
+    participant S as smoke-release.sh
 
-    Dev->>Git: push / pull_request
-    Git->>CI: Dispara workflow
-    par Matriz de tests
-        CI->>Tests: Ubuntu + macOS
-        Tests-->>CI: 28 suites + gates
-    and Compatibilidad Python
-        CI->>Tests: Python 3.8 / 3.11 / 3.13
-        Tests-->>CI: Resultado
-    and Lint y estructura
-        CI->>CI: shellcheck + node --check + JSON + links
+    Dev->>GH: push / pull request
+    GH->>CI: Disparar jobs
+    CI->>V: --strict (ubuntu + macos)
+    V->>T: 32 suites
+    V->>V: rules_enforce + links + versión
+    CI->>P: Empaquetar (job package-smoke)
+    P->>S: Smoke del tarball
+    alt Fallo
+        CI-->>GH: Check rojo
+        GH-->>Dev: Notificación
+    else Éxito
+        CI-->>GH: Checks verdes
     end
-    CI->>Pkg: package-smoke
-    Pkg-->>CI: Tarball + SHA-256
-    CI->>Smoke: Extrae e instala en sandbox
-    Smoke-->>CI: install / verify / uninstall OK
-    CI-->>Git: Checks verdes o rojos
 ```
 
 ### Release — `.github/workflows/release.yml`
 
 Disparador: push de tag `v*`.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Maintainer
-    participant Git as "GitHub"
-    participant Rel as "release.yml"
-    participant Gate as "validate-all.sh"
-    participant Pkg as "package-release.sh"
-    participant Smoke as "smoke-release.sh"
-    participant GH as "GitHub Release"
-
-    Maintainer->>Git: git tag v3.4.0 && git push --tags
-    Git->>Rel: Dispara release
-    Rel->>Rel: Verifica tag == .version == manifest == install.sh == plugin
-    Rel->>Rel: Verifica CHANGELOG.md
-    Rel->>Gate: Corre gates estrictos
-    alt Gate falla
-        Gate-->>Rel: Error
-        Rel-->>Maintainer: Release abortada
-    else Gate OK
-        Rel->>Pkg: Construye tarball + .sha256
-        Rel->>Smoke: Instala y desinstala el tarball
-        Smoke-->>Rel: OK
-        Rel->>GH: Publica release (prerelease si beta-rc)
-    end
-```
-
-**Pasos del release:**
-
-1. Verificar que el tag coincide con `.version`, `manifest.json`, `INSTALLER_VERSION` y `.cursor-plugin/plugin.json`.
-2. Verificar que `CHANGELOG.md` tiene la sección de la versión.
-3. Determinar `prerelease` a partir de `manifest.json` (`beta-rc` ⇒ prerelease).
-4. Ejecutar `validate-all.sh --strict`.
-5. Generar notas desde `CHANGELOG.md`.
-6. Construir `quinotospec-<version>.tar.gz` y su `.sha256`.
-7. Smoke test del tarball.
-8. Publicar en GitHub Releases con ambos artefactos.
+1. Valida versión y ejecuta `validate-all.sh --strict`.
+2. Construye el paquete con `scripts/package-release.sh`.
+3. Ejecuta `scripts/smoke-release.sh`.
+4. Genera notas desde el changelog.
+5. Publica con `softprops/action-gh-release@v3`.
+6. Marca prerelease según el estado del manifest.
 
 ### Entropía — `.github/workflows/huginn-muninn.yml`
 
 | Aspecto | Valor |
 |---|---|
-| Disparadores | `pull_request`, `push` a `master`/`main`, `schedule`, `workflow_dispatch` |
-| Cron | `0 6 * * *` (06:00 UTC diario) |
-| Comando | `agent-dist/skills/quinotospec-huginn-muninn/check.sh --json` |
-| Gate | Falla si `S_final >= 0.76` |
+| Disparadores | `pull_request`, push a `master`/`main`, cron `0 6 * * *`, manual |
+| Métrica | `S_final` (Shannon + proxies de testing) |
+| Umbral | Falla si `S_final >= 0.76` |
+| Salida | `/tmp/entropy.json`, comentario en PR, historial opcional |
 | Permisos | `contents: read`, `pull-requests: write` |
-| Salida | JSON + historial en `.quinoto-spec/metrics/entropy-history.jsonl` |
-
-> El gate es una señal heurística de entropía, no una medida completa de calidad. Un `S_final` bajo no garantiza ausencia de bugs.
 
 ## Scripts de automatización
 
-| Script | Propósito | Cuándo se ejecuta |
+| Script | Propósito | Uso |
 |---|---|---|
-| `scripts/validate-all.sh` | Gate completo del paquete | CI, release, pre-push manual |
-| `scripts/package-release.sh` | Construye tarball + checksum, excluye caches | Release y smoke |
-| `scripts/smoke-release.sh` | Instala/verifica/desinstala el tarball | CI y release |
-| `scripts/update-version.sh` | Sincroniza versión en todos los archivos | Bump de versión |
-| `scripts/lint-shell.sh` | Shellcheck con versión fijada | CI, pre-commit |
-| `scripts/check-links.sh` | Links internos y externos | CI, validación |
-| `scripts/check-readme-parity.py` | Paridad estructural ES/EN | CI, validación |
-| `scripts/check-readme-commands.py` | Comandos citados existen | CI, validación |
-| `scripts/check-skill-workflow-drift.py` | Drift skill ↔ workflow | CI, validación |
-| `scripts/install-hooks.sh` | Instala `.githooks` en `.git/hooks` | Setup local |
-| `scripts/cleanup-temp.sh` | Limpia scripts/artefactos temporales | Mantenimiento |
+| `validate-all.sh` | Gate integral | `--strict` |
+| `lint-shell.sh` | ShellCheck | — |
+| `check-links.sh` | Links internos (y externos opcional) | `--internal-only` |
+| `check-readme-parity.py` | Paridad ES/EN | — |
+| `check-readme-commands.py` | Comandos documentados existen | — |
+| `check-skill-workflow-drift.py` | Comando ↔ skill consistente | — |
+| `generate-command-stubs.py` | Regenerar/verificar stubs | `--check`, `--write` |
+| `package-release.sh` | Tarball de release | `<versión> <destino>` |
+| `smoke-release.sh` | Smoke del tarball | `<tar.gz>` |
+| `update-version.sh` | Sincronizar versión en archivos | `<versión>` |
+| `install-hooks.sh` | Enlazar `.githooks/` a `.git/hooks/` | — |
+| `cleanup-temp.sh` | Limpiar temporales/cachés | `--days N --dry-run` |
 
 ### Git hooks
 
 | Hook | Qué valida |
 |---|---|
-| `.githooks/pre-commit` | Frontmatter/H1 en workflows y skills, `name` en skills, sintaxis de `install.sh`, shellcheck de scripts modificados |
-| `.githooks/pre-push` | Ejecuta `tests/run-all-tests.sh` completo |
+| `pre-commit` | Frontmatter de workflows modificados, sintaxis básica de archivos staged |
+| `pre-push` | Checks adicionales antes de publicar |
 
 ### Cron jobs
 
-| Job | Frecuencia | Propósito |
+| Dónde | Frecuencia | Acción |
 |---|---|---|
-| `huginn-muninn.yml` | Diario 06:00 UTC | Calcular entropía y bloquear si `S_final >= 0.76` |
-| Backups | **No automatizados** | El backup es explícito mediante `backup.py` |
+| GitHub Actions | Diario 06:00 UTC | Huginn & Muninn |
+| Local | No hay cron | — |
 
 ## Revisión rápida de seguridad
 
 ### Fortalezas observadas
 
-1. **Sin secretos en el repositorio**: no hay `.env`, tokens ni claves; CI no requiere secrets.
-2. **Instalador transaccional**: staging + verificación + `mv`; `EXIT trap` restaura ante fallo.
-3. **Ownership por hash**: `uninstall` no borra archivos modificados por el usuario.
-4. **Rechazo de symlinks** en rutas gestionadas, con allow-list explícita para configuración ajena.
-5. **Path traversal mitigado** en UI: `/static/`, `/discovery/` y `/specs/` resuelven y comparan contra el directorio base.
-6. **UI read-only**: no escribe en `.quinoto-spec/`; no hay endpoints de escritura.
-7. **Binding loopback por defecto**: `--host 127.0.0.1`.
-8. **Sin CORS abierto**: no se emiten cabeceras `Access-Control-Allow-*`.
-9. **Validación de JSON** de hooks y plugins en CI.
-10. **Shellcheck fijado** por versión para evitar falsos positivos entre releases.
+1. **Instalador sin descarga remota**: no hay `curl | bash` ni `wget` en `install.sh`.
+2. **Staging transaccional**: `mktemp -d` en el mismo padre, `os.replace` atómico, limpieza en fallo.
+3. **Ownership manifest**: `uninstall` solo elimina archivos listados; rechaza rutas absolutas, `..` y el propio manifest.
+4. **Validación de symlinks**: el instalador rechaza destinos peligrosos (por ejemplo, settings symlinkeados).
+5. **Path traversal mitigado** en `/static/` y en lectores de discovery/specs.
+6. **UI loopback**: `127.0.0.1` por defecto; sin métodos de escritura.
+7. **Sin secretos en el repo**: `.gitignore` excluye `.env`, backups, índices y artefactos de review.
+8. **Validadores fail-closed**: contrato, evidencia, aprobación y gobernanza devuelven exit code distinto de cero.
 
 ### Riesgos y brechas
 
-| Riesgo | Severidad | Evidencia | Mitigación recomendada |
+| # | Riesgo | Severidad | Evidencia |
 |---|---|---|---|
-| UI sin autenticación ni TLS | 🟠 Media | `server.py` no implementa auth; `--host` configurable | Documentar uso local; añadir advertencia si `--host != 127.0.0.1`; proxy con auth para remoto |
-| Sin cabeceras de seguridad HTTP | 🟠 Media | `_send()` solo define `Content-Type`, `Content-Length`, `Cache-Control` | Añadir CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` |
-| Estado compartido en UI | 🟡 Baja | `State` usa atributos de clase con `ThreadingHTTPServer` | Hacer el estado por request o añadir lock |
-| Acciones de GitHub por tag, no SHA | 🟠 Media | `actions/checkout@v7`, `setup-python@v7`, `action-gh-release@v3` | Pinning por SHA + Dependabot/Renovate |
-| Asset vendorizado sin integridad | 🟠 Media | `agent-dist/ui/static/mermaid.min.js` (3.2 MB) | Fijar versión, documentar licencia y verificar hash en CI |
-| Release sin firma | 🟡 Baja | Solo `.tar.gz.sha256` | Firmar con Sigstore/cosign o GPG; publicar procedencia |
-| Auditorías de dependencias manuales | 🟠 Media | No hay job de `pip-audit`/`npm audit`/`cargo audit` | Añadir jobs de auditoría |
-| Sin escaneo de secretos | 🟡 Baja | No hay gitleaks/trufflehog en CI | Añadir escaneo en pre-commit/CI |
-| `--host 0.0.0.0` expone datos | 🟠 Media | UI sirve todo `.quinoto-spec/` | Bloquear por defecto o exigir confirmación explícita |
-| Sin rate limiting | 🟡 Baja | `ThreadingHTTPServer` sin límites | Solo relevante si se expone en red |
+| S-1 | UI sin autenticación ni cabeceras de seguridad | Media | `server.py`; solo mitiga el bind a loopback |
+| S-2 | Acciones de GitHub fijadas por tag, no por SHA | Media | `uses: actions/checkout@v7`, `setup-python@v7`, `action-gh-release@v3` |
+| S-3 | Dependencia vulnerable en ejemplo FastAPI | Media | `pytest 8.4.2` → `PYSEC-2026-1845`, fix `9.0.3` |
+| S-4 | Ejemplo Node sin lockfile | Baja | No hay `package-lock.json`; resolución no reproducible |
+| S-5 | Mermaid vendorizado sin firma/verificación | Baja | `agent-dist/ui/static/mermaid.min.js` (≈3.2 MB) |
+| S-6 | Skills prompt-only sin control de ejecución | Media | Muchas reglas no son verificables por archivo |
+| S-7 | `--host 0.0.0.0` permitido | Baja | Expone la UI a la red si el usuario lo pide |
+| S-8 | Aprobación humana basada en archivo | Media | `approval_validate.py` no prueba identidad |
 
 ### Superficie de ataque
 
-| Superficie | Entrada | Validación |
-|---|---|---|
-| `install.sh` | Flags, rutas, entorno | Comprobación de dependencias, symlinks, locks, staging |
-| Hooks/plugins | Eventos del IDE | Lectura de bootstrap, marcador de idempotencia |
-| UI HTTP | Path/query | Path traversal mitigado; sin auth |
-| Scripts Python | Argumentos CLI y archivos | Parsers propios; validadores de evidencia/aprobación |
-| Git hooks | Archivos staged | Frontmatter, shellcheck, suite completa |
-| CI | Código del PR | Gates, shellcheck, node check, links, estructura |
+- **Local**: UI HTTP en loopback, lectura de `.quinoto-spec/`, ejecución de scripts por el agente.
+- **Cadena de suministro**: acciones de CI, PyPI/npm/crates.io para ejemplos, `mermaid.min.js` vendorizado.
+- **Instalación**: escritura en directorios del IDE; el manifest limita el borrado posterior.
+- **No hay**: puertos públicos, auth remota, base de datos, ejecución de código de terceros en runtime del paquete.
 
 ## Auditoría de dependencias
 
 ### Paquete QuinotoSpec
 
-**No tiene dependencias obligatorias de terceros.** No hay `package.json`, `requirements.txt`, `pyproject.toml` ni `Cargo.toml` en la raíz. Por lo tanto:
-
-- `pip-audit` sobre el paquete: **N/A**.
-- `npm audit` sobre el paquete: **N/A**.
-- `cargo audit` sobre el paquete: **N/A**.
-
-La única dependencia opcional es PyYAML (soft-import) y Node.js (solo para `node --check`).
+- **Python**: sin dependencias obligatorias. `PyYAML` es opcional.
+- **Node**: sin `package.json` raíz. Dependencias solo en `examples/node-express`.
+- **Sistema**: Bash, Git, Python. ShellCheck fijado en CI.
 
 ### Ejemplo Python (`examples/python-fastapi`)
 
+Comando ejecutado el 2026-12-05:
+
 ```bash
-pip-audit -r examples/python-fastapi/requirements.txt
+cd examples/python-fastapi
+pip-audit -r requirements.txt
 ```
 
-**Resultado observado:**
+Resultado:
 
-```text
-Found 2 known vulnerabilities in 1 package
-Name   Version ID              Fix Versions
-pytest 8.4.2   PYSEC-2026-1845  9.0.3
-pytest 8.4.2   PYSEC-2026-1845  9.0.3
-```
+| Paquete | Versión resuelta | ID | Fix | Severidad reportada |
+|---|---|---|---|---|
+| `pytest` | `8.4.2` | `PYSEC-2026-1845` | `9.0.3` | Según OSV/PyPI |
 
-| Paquete | Versión | Advisory | Severidad | Fix | Alcance |
-|---|---|---|---|---|---|
-| `pytest` | 8.4.2 | `PYSEC-2026-1845` | No reportada por `pip-audit` (sin CVSS) | `9.0.3` | **Solo ejemplo/desarrollo**, no runtime del paquete |
-
-> `pytest` está declarado como `>=8,<9` en el playground. El instalador del paquete no lo usa. Recomendación: actualizar el rango del ejemplo a `pytest>=9.0.3,<10` cuando sea compatible, o aceptar el riesgo documentado por ser dependencia de test.
+**Observación:** `requirements.txt` limita `pytest>=8,<9`, por lo que la resolución cae en una versión vulnerable. El ejemplo es un playground, pero CI lo instala y ejecuta. Recomendación: subir el rango a `pytest>=9,<10` o fijar `9.0.3`, y añadir `pip-audit` a CI.
 
 ### Ejemplo Node (`examples/node-express`)
 
-El ejemplo no versiona `package-lock.json`. Para auditar se generó un lock temporal en `/tmp/opencode/npm-audit`:
+No se pudo ejecutar una auditoría reproducible:
 
 ```bash
-mkdir -p /tmp/opencode/npm-audit
-cp examples/node-express/package.json /tmp/opencode/npm-audit/
-cd /tmp/opencode/npm-audit
-npm install --package-lock-only
+cd examples/node-express
 npm audit
 ```
 
-**Resultado observado:**
-
-```text
-6 low severity vulnerabilities
-```
-
-| Paquete | Severidad | Advisory | Alcance |
-|---|---|---|---|
-| `deepmerge` | Low | Prototype poisoning en `mergeObject()` | Transitiva de `jest-config` (dev) |
-| `jest`, `jest-cli`, `jest-config`, `@jest/core`, `create-jest` | Low | Dependen de `deepmerge` vulnerable | Dev/test |
-
-**No se encontraron vulnerabilidades `moderate`, `high` ni `critical`.**
+**Motivo:** no hay `package-lock.json` versionado; `npm audit` requiere un árbol resuelto. Recomendación: commitear el lockfile y ejecutar `npm ci && npm audit --audit-level=high` en CI.
 
 ### Ejemplo Rust (`examples/rust-axum`)
 
 ```bash
-# Requiere instalar la herramienta
-cargo install cargo-audit
 cd examples/rust-axum
 cargo audit
 ```
 
-**Estado:** no ejecutado en este discovery porque `cargo` no está instalado en el entorno. Se requiere toolchain Rust y acceso a la base de advisories.
+**No ejecutado:** `cargo` no está instalado en el entorno de discovery. Recomendación: añadir un job opcional con `cargo-audit`.
 
 ### Recomendación de automatización
 
 ```yaml
-# Ejemplo de jobs a añadir a ci.yml
-dependency-audit-python:
+# Ejemplo de job a añadir a ci.yml
+dependency-audit:
   runs-on: ubuntu-latest
   steps:
-    - uses: actions/checkout@<sha>
-    - run: pip install pip-audit
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+    - run: python -m pip install pip-audit
     - run: pip-audit -r examples/python-fastapi/requirements.txt
-
-dependency-audit-node:
-  runs-on: ubuntu-latest
-  steps:
-    - uses: actions/checkout@<sha>
-    - run: cd examples/node-express && npm install --package-lock-only && npm audit --audit-level=high
-
-dependency-audit-rust:
-  runs-on: ubuntu-latest
-  steps:
-    - uses: actions/checkout@<sha>
-    - run: cargo install cargo-audit && cd examples/rust-axum && cargo audit
 ```
 
 ## Backup, versionado y recuperación
 
 ### Versionado
 
-- **SemVer** con tags `v*`.
-- Versión replicada en 4 archivos y verificada en CI/release.
-- Changelog de release en `CHANGELOG.md`; changelog operativo en `.quinoto-spec/changelog/` (append-only).
-- `scripts/update-version.sh` sincroniza todos los archivos y valida drift con Norns.
+- `.version`, `manifest.json`, `install.sh` (`INSTALLER_VERSION`) y `.cursor-plugin/plugin.json` deben coincidir; `validate-all.sh` lo verifica.
+- Tags `vX.Y.Z` disparan release.
+- Changelog de release en `CHANGELOG.md` (Keep a Changelog) y changelog de trabajo en `.quinoto-spec/changelog/` (v2).
 
 ### Backup
 
 ```bash
 # Crear backup completo
-python3 -B agent-dist/skills/quinotospec-backup/backup.py create --root . --type full --json
+python3 agent-dist/skills/quinotospec-backup/backup.py create --root . --type full --json
 
-# Verificar integridad
-python3 -B agent-dist/skills/quinotospec-backup/backup.py verify --backup <BACKUP_ID> --json
+# Verificar integridad SHA-256
+python3 agent-dist/skills/quinotospec-backup/backup.py verify --root . --backup <id> --json
 
 # Listar
-python3 -B agent-dist/skills/quinotospec-backup/backup.py list --root . --json
+python3 agent-dist/skills/quinotospec-backup/backup.py list --root .
 
-# Restaurar (transaccional, requiere confirmación)
-python3 -B agent-dist/skills/quinotospec-backup/backup.py restore --backup <BACKUP_ID> --yes
+# Restaurar (transaccional)
+python3 agent-dist/skills/quinotospec-backup/backup.py restore --root . --backup <id> --yes
 
 # Limpiar (dry-run por defecto)
-python3 -B agent-dist/skills/quinotospec-backup/backup.py cleanup --keep 5 --dry-run
+python3 agent-dist/skills/quinotospec-backup/backup.py clean --root . --keep 5
 ```
-
-Características:
-
-- Store por defecto: `.quinoto-spec-backups/`.
-- SHA-256 por archivo y manifiesto.
-- Restore staged con swap.
-- Backups `full`, `incremental`, `proposals`, `discovery`.
-- Bifrost DR: `bifrost.py --backup` genera un `tar.gz` federado; el restore es manual.
 
 ### Recuperación ante desastres
 
-| Escenario | Procedimiento | Automatizado |
-|---|---|---|
-| Corrupción de `.quinoto-spec/` | `backup.py restore --backup <ID> --yes` | Parcial |
-| Instalación fallida | El `EXIT trap` restaura; reinstalar con `install.sh` | Sí |
-| Archivo gestionado modificado | `--verify` detecta hash distinto; reinstalar | Sí |
-| Pérdida de un repo federado | Restaurar desde backup Bifrost manualmente | No |
-| Pérdida del repositorio Git | Clonar desde GitHub y restaurar `.quinoto-spec/` desde backup | No |
-| Release incorrecta | Revertir tag y publicar nueva versión | Manual |
+| Escenario | Recuperación |
+|---|---|
+| Corrupción de `.quinoto-spec/` | `backup.py restore` |
+| Instalación fallida | Rollback automático del instalador |
+| Borrado accidental de archivos del IDE | Reinstalar; el manifest de ownership evita tocar archivos ajenos |
+| Multi-repo | `quinotospec-bifrost --backup` genera `tar.gz` federado; restore manual |
+| Pérdida total del repo | Clonar desde GitHub + regenerar discovery; los backups locales no están en git |
 
 ### Brechas de recuperación
 
-- No hay cron de backups.
-- No hay retención automática fuera de `cleanup`.
-- No hay restore automatizado multi-repo (Bifrost).
-- No hay prueba de restore completo en CI (solo create/verify/list/restore en tests unitarios con fixtures).
+1. Los backups locales no se replican fuera de la máquina.
+2. No hay retención automática ni verificación programada.
+3. Bifrost DR no restaura automáticamente.
+4. El paquete no ejecuta backup antes de `apply`; depende de la disciplina del agente.
 
 ## Checklist de DevOps
 
-- [ ] Mantener `validate-all.sh --strict` verde antes de cada push.
-- [ ] Ejecutar `bash tests/run-all-tests.sh` (el pre-push ya lo hace).
-- [ ] Fijar GitHub Actions por SHA y activar Dependabot/Renovate.
-- [ ] Añadir `pip-audit`, `npm audit` y `cargo audit` a CI.
-- [ ] Añadir escaneo de secretos (`gitleaks`) a CI/pre-commit.
-- [ ] Añadir cabeceras de seguridad a la UI y advertencia con `--host != 127.0.0.1`.
-- [ ] Documentar versión, licencia y hash de `mermaid.min.js`.
-- [ ] Firmar artefactos de release y publicar procedencia.
-- [ ] Programar backups y probar restore en un sandbox.
-- [ ] Documentar el runbook de recuperación multi-repo.
+- [x] CI en Linux y macOS
+- [x] Matriz de compatibilidad Python 3.8/3.11/3.13
+- [x] Smoke test del tarball en CI
+- [x] Release automatizado por tag
+- [x] Lint de shell con versión fijada
+- [x] Watch diario de entropía
+- [x] Suite de tests registrada y sin suites huérfanas
+- [x] Manifest de ownership y rollback
+- [x] Backups verificables con SHA-256
+- [ ] Auditoría de dependencias en CI
+- [ ] Pin de GitHub Actions por SHA
+- [ ] Cobertura medida y publicada
+- [ ] Replicación externa de backups
+- [ ] Cabeceras de seguridad en UI
 
 ## 🔗 Referencias
 
-- `.github/workflows/ci.yml` — CI
-- `.github/workflows/release.yml` — release
-- `.github/workflows/huginn-muninn.yml` — entropía
-- `scripts/validate-all.sh` — gate completo
-- `scripts/package-release.sh` / `smoke-release.sh` — artefactos
-- `agent-dist/skills/quinotospec-backup/` — backup y restore
-- `docs/TROUBLESHOOTING.md` — problemas operativos
+- `.github/workflows/ci.yml`, `release.yml`, `huginn-muninn.yml`
+- `scripts/validate-all.sh`, `package-release.sh`, `smoke-release.sh`
+- `.githooks/pre-commit`, `.githooks/pre-push`
+- `.shellcheck-version`
+- `agent-dist/skills/quinotospec-backup/backup.py`
+- `docs/TROUBLESHOOTING.md`, `docs/MIGRATION-GUIDE.md`

@@ -1,85 +1,85 @@
 ---
 name: quinotospec-onboard-simple
-description: Especificaciones para generar el documento de onboarding en lenguaje extremadamente simple, sin jerga técnica, con analogías cotidianas y paso a paso. Para personas que se incorporan a un equipo de tecnología sin background técnico previo.
+description: Specifications for generating the onboarding document in extremely simple language, without technical jargon, using everyday analogies and step-by-step instructions. For people joining a technology team without prior technical background.
 ---
 
 # Skill: Onboard Simple
 
-Aplica estas especificaciones al generar el documento de onboarding cuando el ROL seleccionado es **"Tengo un IQ muy bajo y necesito entender"**.
+Apply these specifications when generating the onboarding document for the selected role **"I have a very low IQ and need to understand"**.
 
-> **Nota interna**: Este modo no es despectivo — es el modo de máxima claridad. Está diseñado para personas completamente nuevas en el mundo del software que necesitan entender qué pasa en el proyecto sin sentirse perdidas. El objetivo es que cualquier persona, sin importar su background, pueda leer este documento y saber qué hace el sistema, por qué existe y cómo encaja en el equipo.
+> **Internal note**: This mode is not derogatory — it's the maximum clarity mode. It's designed for people completely new to the software world who need to understand what's happening in the project without feeling lost. The goal is for anyone, regardless of their background, to read this document and know what the system does, why it exists, and how it fits into the team.
 
-## Audiencia
+## Audience
 
-Alguien que se incorpora a un equipo de tecnología sin background técnico previo. Puede ser un nuevo integrante de un área de negocio, un pasante, una persona en transición de carrera, o simplemente alguien que aprende mejor con explicaciones directas y analogías simples.
+Someone joining a technology team without prior technical background. Could be a new member from a business area, an intern, someone transitioning careers, or simply someone who learns better with direct explanations and simple analogies.
 
-## Tono y Estilo
+## Tone and Style
 
-- **Frases cortas**. Máximo 15 palabras por oración.
-- **Sin siglas sin explicar**. Si aparece "API", explicar: "una API es como un menú de restaurante — le decís qué querés y te trae el resultado".
-- **Usar analogías del mundo real** para conceptos técnicos. Ver tabla de analogías más abajo.
-- **Sin asumir conocimiento previo**. Explicar todo desde cero.
-- **Usar emojis** para marcar secciones y puntos importantes — aportan contexto visual.
-- **Cada sección debe empezar con una frase de por qué importa** antes de explicar el qué.
-- **Evitar**: arquitectura, endpoint, deploy, stack, framework, pipeline, schema, payload, ORM, CRUD, git branch, merge, PR. Si son inevitable, explicarlos en el momento.
+- **Short sentences**. Maximum 15 words per sentence.
+- **No unexplained acronyms**. If "API" appears, explain: "an API is like a restaurant menu — you tell it what you want and it brings you the result".
+- **Use real-world analogies** for technical concepts. See analogy table below.
+- **Assume no prior knowledge**. Explain everything from scratch.
+- **Use emojis** to mark sections and important points — they provide visual context.
+- **Each section should start with a sentence about why it matters** before explaining what it is.
+- **Avoid**: architecture, endpoint, deploy, stack, framework, pipeline, schema, payload, ORM, CRUD, git branch, merge, PR. If unavoidable, explain them on the spot.
 
-## Tabla de Analogías Obligatorias
+## Required Analogies Table
 
-Usar estas analogías cuando aparezcan los conceptos correspondientes:
+Use these analogies when the corresponding concepts appear:
 
-| Concepto técnico | Analogía a usar |
+| Technical Concept | Analogy to Use |
 |---|---|
-| API / Endpoint | Menú de restaurante: pedís algo, te traen el resultado |
-| Base de datos | Planilla de Excel gigante donde se guarda todo |
-| Servidor | Una computadora que siempre está prendida y responde pedidos |
-| Deploy / Despliegue | Como publicar una actualización en el teléfono |
-| Branch (rama de git) | Un borrador del documento, separado de la versión oficial |
-| Test / Prueba | Un chequeo automático que verifica que nada esté roto |
-| Propuesta técnica | Un plan escrito de "qué vamos a construir y por qué" |
-| Tarea / Task | Un ítem de la lista de quehaceres del equipo |
-| Variable de entorno | Una contraseña o configuración secreta que el programa necesita para funcionar |
-| Arquitectura | La forma en que están organizadas las piezas del sistema |
+| API / Endpoint | Restaurant menu: you order something, they bring you the result |
+| Database | Giant Excel spreadsheet where everything is stored |
+| Server | A computer that's always on and responds to requests |
+| Deploy / Deployment | Like publishing an update on your phone |
+| Branch (git branch) | A draft of the document, separate from the official version |
+| Test / Check | An automatic check that verifies nothing is broken |
+| Technical proposal | A written plan of "what we're going to build and why" |
+| Task / Task | An item on the team's to-do list |
+| Environment variable | A secret password or configuration the program needs to work |
+| Architecture | How the system's pieces are organized |
 
-## Secciones a Incluir y Nivel de Detalle
+## Sections to Include and Detail Level
 
-| Sección | Nivel | Instrucción |
+| Section | Level | Instruction |
 |---|---|---|
-| ¿Qué es este proyecto? | Máximo | Explicar como si se lo contaras a alguien en un ascensor. Qué problema resuelve. Para quién. Con qué resultado. |
-| Cómo levantar el proyecto | Solo si aplica | Si la persona necesita ejecutar algo, incluir los comandos con explicación de cada uno en lenguaje simple. Si no aplica, omitir. |
-| Arquitectura del Sistema | Mínimo | Describir el sistema como partes de una máquina o edificio. "Hay tres partes principales: la que el usuario ve (como la fachada), la que procesa los pedidos (como la cocina), y la que guarda los datos (como el almacén)." |
-| Endpoints Principales | Muy bajo | Solo mencionar las "acciones" más importantes que el sistema puede hacer, en lenguaje de usuario: "El sistema puede registrar usuarios, procesar pagos, enviar notificaciones." |
-| Modelos de Datos Clave | Omitir | No incluir. Demasiado técnico para esta audiencia. |
-| Estado Actual del Proyecto | Alto | Explicar qué se está construyendo ahora y qué ya está listo. En lenguaje de progreso, no técnico. |
-| Acuerdos del Equipo (DoR/DoD) | Medio | Explicar en lenguaje simple: "El equipo tiene dos listas de chequeo. Una para saber cuándo algo está listo para empezar. Otra para saber cuándo algo está realmente terminado." |
-| Actividad Reciente | Medio | Últimos 5 cambios, con descripción en lenguaje simple de qué cambió. |
-| Primeros Pasos Sugeridos | Máximo | 5 pasos muy concretos, numerados, sin ambigüedad. Cada paso con una frase de "por qué esto importa". |
-| Recursos y Documentación | Mínimo | Solo 3 recursos máximo, con explicación de para qué sirve cada uno. |
+| What is this project? | Maximum | Explain as if telling someone in an elevator. What problem it solves. For whom. With what result. |
+| How to set up the project | Only if applicable | If the person needs to run something, include commands with each one explained in simple language. If not applicable, omit. |
+| System Architecture | Minimum | Describe the system as parts of a machine or building. "There are three main parts: what the user sees (like the facade), what processes requests (like the kitchen), and what stores data (like the warehouse)." |
+| Main Endpoints | Very low | Only mention the most important "actions" the system can do, in user language: "The system can register users, process payments, send notifications." |
+| Key Data Models | Omit | Do not include. Too technical for this audience. |
+| Current Project Status | High | Explain what's being built now and what's ready. Use progress language, not technical. |
+| Team Agreements (DoR/DoD) | Medium | Explain in simple language: "The team has two checklists. One to know when something is ready to start. Another to know when something is really finished." |
+| Recent Activity | Medium | Last 5 changes, with descriptions in simple language of what changed. |
+| Suggested First Steps | Maximum | 5 very concrete, numbered steps, without ambiguity. Each step with a sentence about "why this matters." |
+| Resources and Documentation | Minimum | Only 3 resources maximum, with explanation of what each one is for. |
 
-## Estructura del Documento
+## Document Structure
 
-El documento debe comenzar con esta introducción antes de cualquier sección:
+The document must start with this introduction before any section:
 
 ```markdown
-# 👋 Bienvenido/a al equipo
+# 👋 Welcome to the Team
 
-> Este documento existe para que entiendas rápido qué hace este proyecto y cómo funciona el equipo.
-> No necesitás saber programar para entenderlo. Está escrito en lenguaje simple, a propósito.
-> Si algo no se entiende, eso es un problema del documento — no tuyo. Pedile al equipo que lo mejore.
+> This document exists so you can quickly understand what this project does and how the team works.
+> You don't need to know how to program to understand it. It's written in simple language, on purpose.
+> If something doesn't make sense, that's a problem with the document — not with you. Ask the team to improve it.
 ```
 
-## Primeros Pasos — Plantilla Simple
+## First Steps — Simple Template
 
-1. [ ] **Primero** — Leer este documento completo de principio a fin (sí, todo). Llevate una hora si hace falta.
-2. [ ] **Segundo** — Pedile a alguien del equipo que te muestre el sistema funcionando en vivo. Ver es entender.
-3. [ ] **Tercero** — Leer qué está construyendo el equipo ahora mismo. Está en `.quinoto-spec/proposals/`.
-4. [ ] **Cuarto** — Preguntar sin miedo. En este equipo, las preguntas hacen el trabajo mejor.
-5. [ ] **Quinto** — Encontrar tu primera contribución: algo pequeño que puedas hacer para entender cómo funciona el proceso.
+1. [ ] **First** — Read this entire document from beginning to end (yes, all of it). Take an hour if needed.
+2. [ ] **Second** — Ask someone on the team to show you the system running live. Seeing is understanding.
+3. [ ] **Third** — Read what the team is building right now. It's in `.quinoto-spec/proposals/`.
+4. [ ] **Fourth** — Ask without fear. In this team, questions make the work better.
+5. [ ] **Fifth** — Find your first contribution: something small you can do to understand how the process works.
 
-## Lo que NUNCA incluir en este modo
+## What to NEVER Include in This Mode
 
-- Comandos de terminal sin explicación.
-- Diagramas técnicos complejos.
-- Tablas con más de 4 columnas.
-- Siglas sin definición.
-- Más de 3 niveles de anidamiento en listas.
-- Cualquier bloque de código que no sea absolutamente esencial.
+- Terminal commands without explanation.
+- Complex technical diagrams.
+- Tables with more than 4 columns.
+- Undefined acronyms.
+- More than 3 levels of nesting in lists.
+- Any code block that isn't absolutely essential.

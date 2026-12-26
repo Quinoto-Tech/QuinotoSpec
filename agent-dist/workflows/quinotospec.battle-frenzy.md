@@ -1,5 +1,5 @@
 ---
-description: Ejecución paralela de múltiples agentes para tareas masivas
+description: Parallel execution of multiple agents for massive tasks
 ---
 
 # Command: battle-frenzy

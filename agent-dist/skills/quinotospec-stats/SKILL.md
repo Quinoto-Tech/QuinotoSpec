@@ -1,103 +1,103 @@
 ---
 name: quinotospec-stats
-description: Genera estadisticas y metricas de productividad del proyecto QuinotoSpec, incluyendo tareas completadas, tiempo promedio y tendencias.
+description: Generates statistics and productivity metrics for the QuinotoSpec project, including completed tasks, average time and trends.
 ---
 
 # Skill: quinotospec-stats
 
-Genera reportes estadisticos sobre el uso de QuinotoSpec en el proyecto. Util para retrospectives, metricas de equipo y seguimiento de productividad.
+Generates statistical reports on QuinotoSpec usage in the project. Useful for retrospectives, team metrics and productivity tracking.
 
-## Instrucciones de Ejecucion
+## Execution Instructions
 
-### Paso 1 - Recopilar Datos
-Lee los siguientes archivos para extraer metricas:
-1. `.quinoto-spec/changelog/` (v2) o `.quinoto-spec/quinoto-spec-changelog.md` (v1 legacy) - Historial de acciones
-2. `.quinoto-spec/proposals/*/proposal.md` - Propuestas y sus estados
-3. `.quinoto-spec/proposals/*/*_tasks.md` - Tareas y su completion status
+### Step 1 - Gather Data
+Read the following files to extract metrics:
+1. `.quinoto-spec/changelog/` (v2) or `.quinoto-spec/quinoto-spec-changelog.md` (v1 legacy) - Action history
+2. `.quinoto-spec/proposals/*/proposal.md` - Proposals and their states
+3. `.quinoto-spec/proposals/*/*_tasks.md` - Tasks and their completion status
 4. `.quinoto-spec/proposals/*/user-stories.md` - User stories
-5. `.quinoto-spec/prefix-registry.md` - Prefijos registrados
-6. Usa `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json` como fuente normalizada.
+5. `.quinoto-spec/prefix-registry.md` - Registered prefixes
+6. Use `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json` as a normalized source.
 
-### Paso 2 - Calcular Metricas
-Calcula las siguientes metricas:
+### Step 2 - Calculate Metrics
+Calculate the following metrics:
 
-**Metricas de Propuestas:**
-- Total de propuestas (activas, completadas, archivadas)
-- Tiempo promedio de completion (desde creacion hasta completada)
-- Propuestas por mes (tendencia)
+**Proposal Metrics:**
+- Total proposals (active, completed, archived)
+- Average completion time (from creation to completed)
+- Proposals per month (trend)
 
-**Metricas de Tareas:**
-- Total de tareas (pendientes, en progreso, completadas)
-- Tasa de completion (% de tareas completadas vs total)
-- Tareas completadas por semana
-- Tiempo promedio por tarea
+**Task Metrics:**
+- Total tasks (pending, in progress, completed)
+- Completion rate (% of completed tasks vs total)
+- Tasks completed per week
+- Average time per task
 
-**Metricas de User Stories:**
-- Total de user stories
-- Stories completadas vs pendientes
-- Promedio de tareas por story
+**User Story Metrics:**
+- Total user stories
+- Completed vs pending stories
+- Average tasks per story
 
-**Metricas de Actividad:**
-- Acciones registradas en changelog (por tipo)
-- Dia/semana con mas actividad
-- Racha de actividad actual (dias consecutivos)
+**Activity Metrics:**
+- Actions recorded in changelog (by type)
+- Day/week with most activity
+- Current activity streak (consecutive days)
 
-### Paso 3 - Generar Reporte
-Formatea el reporte segun el modo solicitado:
-- **Modo summary**: Vista rapida con metricas clave
-- **Modo full**: Reporte completo con todas las metricas
-- **Modo json**: Output en JSON para integracion con herramientas externas
+### Step 3 - Generate Report
+Format the report according to the requested mode:
+- **Summary mode**: Quick view with key metrics
+- **Full mode**: Complete report with all metrics
+- **JSON mode**: JSON output for integration with external tools
 
-## Ejemplos
+## Examples
 
-### Resumen Rapido
+### Quick Summary
 ```
 /quinotospec-stats
 ```
 
-### Reporte Completo
+### Full Report
 ```
 /quinotospec-stats --mode full
 ```
 
-### Metricas de un Periodo
+### Metrics for a Period
 ```
 /quinotospec-stats --since 2026-01-01 --until 2026-03-31
 ```
 
-### Output JSON
+### JSON Output
 ```
 /quinotospec-stats --output json
 ```
 
-## Parametros
+## Parameters
 
-| Parametro | Descripcion | Requerido | Default |
-|-----------|-------------|-----------|---------|
-| `--mode` | Modo de reporte (summary, full) | No | summary |
-| `--since` | Fecha inicio (YYYY-MM-DD) | No | N/A |
-| `--until` | Fecha fin (YYYY-MM-DD) | No | N/A |
-| `--output` | Formato (text, json) | No | text |
-| `--proposal` | Filtrar por slug de propuesta | No | N/A |
+| Parameter | Description | Required | Default |
+|-----------|-------------|----------|---------|
+| `--mode` | Report mode (summary, full) | No | summary |
+| `--since` | Start date (YYYY-MM-DD) | No | N/A |
+| `--until` | End date (YYYY-MM-DD) | No | N/A |
+| `--output` | Format (text, json) | No | text |
+| `--proposal` | Filter by proposal slug | No | N/A |
 
-## Formato de Reporte (Summary)
+## Report Format (Summary)
 
 ```
 ╔══════════════════════════════════════════╗
 ║   QuinotoSpec Stats - Summary            ║
 ╠══════════════════════════════════════════╣
-║  Propuestas:  12 (8 completadas, 4 activas) ║
-║  Tareas:      87 (72 completadas, 83%)   ║
-║  Stories:     24 (20 completadas)         ║
-║  Actividad:   156 acciones en changelog   ║
-║  Racha:       5 dias consecutivos         ║
-║  Avg/task:    ~15 min                     ║
+║  Proposals:   12 (8 completed, 4 active)  ║
+║  Tasks:       87 (72 completed, 83%)    ║
+║  Stories:     24 (20 completed)          ║
+║  Activity:    156 changelog actions      ║
+║  Streak:      5 consecutive days         ║
+║  Avg/task:    ~15 min                    ║
 ╚══════════════════════════════════════════╝
 ```
 
-## Notas Importantes
+## Important Notes
 
-- Si no hay datos suficientes, reporta metricas como "N/A"
-- Las metricas de tiempo se calculan desde timestamps en el changelog
-- El modo json es compatible con herramientas de BI externas
-- Ejecuta `quinotospec-update-changelog` despues de generar el reporte
+- If there is not enough data, report metrics as "N/A"
+- Time metrics are calculated from timestamps in the changelog
+- JSON mode is compatible with external BI tools
+- Run `quinotospec-update-changelog` after generating the report

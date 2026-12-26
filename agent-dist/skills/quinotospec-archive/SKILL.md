@@ -1,85 +1,85 @@
 ---
 name: quinotospec-archive
-description: Archiva propuestas, user stories o planes de tareas
+description: Archives proposals, user stories or task plans
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.archive` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.archive` command delegates here by file.
 
 # Skill: Archive
 
-Este workflow permite archivar elementos de la especificación técnica que han sido completados para limpiar el espacio de trabajo.
+This workflow allows archiving technical specification elements that have been completed to clean up the workspace.
 
 ## Extension hooks
 
-Consulta `before_archive` y `after_archive` con `extension_manager.py hooks --point <point> --json`. No muevas artefactos si un hook automático falla; requiere `--run --yes` y evidencia del resultado.
+Check `before_archive` and `after_archive` with `extension_manager.py hooks --point <point> --json`. Do not move artifacts if an automatic hook fails; it requires `--run --yes` and evidence of the result.
 
-### Objetivos:
-- **Propuesta completa**: Archiva la carpeta entera de una propuesta.
-- **User Stories**: Archiva el archivo `user-stories.md` de una propuesta.
-- **Tareas**: Archiva un archivo de tareas específico (ej. `US-XXX-001_tasks.md`).
+### Objectives:
+- **Complete proposal**: Archive the entire folder of a proposal.
+- **User Stories**: Archive the `user-stories.md` file of a proposal.
+- **Tasks**: Archive a specific task file (e.g. `US-XXX-001_tasks.md`).
 
-**Elemento a archivar:** `{{TARGET}}` (puede ser un slug de propuesta, un archivo específico o un patrón)
+**Element to archive:** `{{TARGET}}` (can be a proposal slug, a specific file or a pattern)
 
-### Instrucciones de Ejecución:
+### Execution Instructions:
 
-1. **Validación previa (OBLIGATORIA)**:
-    - Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict`; si falla, detén el archivado.
-    - Lee `proposal.md` y verifica que el `**Estado:**` sea `✅ Completada` o equivalente a Done.
-    - Si quedan user stories o tareas sin completar (`[ ]` en los archivos de tareas), **advierte al usuario** y detén el proceso a menos que confirme explícitamente continuar.
-     - Genera un resumen rápido: cuántas historias y tareas contenía el elemento, cuántas fueron completadas vs pendientes. Documenta esto en el changelog.
-     - Si existe `.quinoto-spec/constitution.md` con estado `active`, verifica compliance constitucional antes de archivar; si no existe, registra una advertencia de compatibilidad.
+1. **Prior validation (MANDATORY)**:
+    - Run `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict`; if it fails, stop the archiving.
+    - Read `proposal.md` and verify that `**Status:**` is `✅ Completed` or equivalent to Done.
+    - If there are incomplete user stories or tasks (`[ ]` in task files), **warn the user** and stop the process unless they explicitly confirm to continue.
+      - Generate a quick summary: how many stories and tasks the element contained, how many completed vs pending. Document this in the changelog.
+      - If `.quinoto-spec/constitution.md` exists with `active` state, verify constitutional compliance before archiving; if it doesn't exist, register a compatibility warning.
 
-2. **Merge de Delta Specs** (solo si la propuesta tiene `delta-specs/`):
+2. **Delta Specs Merge** (only if the proposal has `delta-specs/`):
 
-   Si el target es una propuesta y existe el directorio `delta-specs/` dentro de ella:
+   If the target is a proposal and the `delta-specs/` directory exists within it:
 
-   1. **Por cada dominio en `delta-specs/`:**
-      - Determinar archivo target: `.quinoto-spec/specs/{{dominio}}/spec.md`
-      - Si NO existe el archivo target:
-        - Crear directorio `.quinoto-spec/specs/{{dominio}}/`
-        - Crear `spec.md` con header `# Spec: {{dominio}}` y seccion `## Current Requirements`
+   1. **For each domain in `delta-specs/`:**
+      - Determine target file: `.quinoto-spec/specs/{{domain}}/spec.md`
+      - If the target file does NOT exist:
+        - Create directory `.quinoto-spec/specs/{{domain}}/`
+        - Create `spec.md` with header `# Spec: {{domain}}` and section `## Current Requirements`
 
-   2. **Procesar ADDED Requirements:**
-      - Leer cada `### Requirement: {{name}}` de la seccion `ADDED Requirements` en `delta-specs/{{dominio}}/spec.md`
-      - Para cada uno, append al final de `.quinoto-spec/specs/{{dominio}}/spec.md` con separador `---` antes del bloque
+   2. **Process ADDED Requirements:**
+      - Read each `### Requirement: {{name}}` from the `ADDED Requirements` section in `delta-specs/{{domain}}/spec.md`
+      - For each one, append to the end of `.quinoto-spec/specs/{{domain}}/spec.md` with `---` separator before the block
 
-   3. **Procesar MODIFIED Requirements:**
-      - Leer cada `### Requirement: {{name}}` de la seccion `MODIFIED Requirements`
-      - Buscar el bloque `### Requirement: {{name}}` en el spec target (match por nombre exacto)
-      - Si se encuentra: reemplazar el bloque completo (desde `### Requirement:` hasta el siguiente `###` o `---` o EOF)
-      - Si NO se encuentra: advertir `⚠️ Requirement '{{name}}' no encontrado en specs/{{dominio}}/spec.md. ¿Agregar como ADDED?`
+   3. **Process MODIFIED Requirements:**
+      - Read each `### Requirement: {{name}}` from the `MODIFIED Requirements` section
+      - Search for the `### Requirement: {{name}}` block in the target spec (exact name match)
+      - If found: replace the complete block (from `### Requirement:` to the next `###` or `---` or EOF)
+      - If NOT found: warn `⚠️ Requirement '{{name}}' not found in specs/{{domain}}/spec.md. Add as ADDED?`
 
-   4. **Procesar REMOVED Requirements:**
-      - Buscar el bloque `### Requirement: {{name}}` en el spec target
-      - Si se encuentra: eliminar el bloque completo
-      - Si NO se encuentra: advertir `⚠️ Requirement '{{name}}' no encontrado — posiblemente ya fue eliminado`
+   4. **Process REMOVED Requirements:**
+      - Search for the `### Requirement: {{name}}` block in the target spec
+      - If found: delete the complete block
+      - If NOT found: warn `⚠️ Requirement '{{name}}' not found — possibly already removed`
 
-   5. **Procesar RENAMED Requirements:**
-      - Buscar `{{OLD_NAME}}` en el spec target
-      - Si se encuentra: renombrar a `{{NEW_NAME}}`
-      - Si NO se encuentra: advertir
+   5. **Process RENAMED Requirements:**
+      - Search for `{{OLD_NAME}}` in the target spec
+      - If found: rename to `{{NEW_NAME}}`
+      - If NOT found: warn
 
-   6. **Validacion post-merge:**
-      - Verificar que no haya requerimientos duplicados en el spec target
-      - Mostrar resumen: `Specs mergeados: {{N}} added, {{M}} modified, {{R}} removed, {{X}} renamed en {{D}} dominios`
-      - Si hay warnings, mostrarlos antes de continuar
+   6. **Post-merge validation:**
+      - Verify there are no duplicate requirements in the target spec
+      - Show summary: `Specs merged: {{N}} added, {{M}} modified, {{R}} removed, {{X}} renamed in {{D}} domains`
+      - If there are warnings, show them before continuing
 
-3. **Si el objetivo es una Propuesta (Carpeta):**
-    - Localiza `.quinoto-spec/proposals/{{TARGET}}/`.
-    - Actualiza el campo `**Estado:**` en `proposal.md` a `🔴 Archivada`.
-    - Mueve la carpeta completa a `.quinoto-spec/proposals/_archived/{{TARGET}}/`.
-    - En `.quinoto-spec/prefix-registry.md`, mueve la fila del prefijo correspondiente a una sección `## Archivados` al final de la tabla (créala si no existe).
+3. **If the target is a Proposal (Folder):**
+    - Locate `.quinoto-spec/proposals/{{TARGET}}/`.
+    - Update the `**Status:**` field in `proposal.md` to `🔴 Archived`.
+    - Move the complete folder to `.quinoto-spec/proposals/_archived/{{TARGET}}/`.
+    - In `.quinoto-spec/prefix-registry.md`, move the row of the corresponding prefix to an `## Archived` section at the end of the table (create it if it doesn't exist).
 
-4. **Si el objetivo es un Archivo (Stories o Tareas):**
-    - Localiza el archivo dentro de su propuesta (ej. `.quinoto-spec/proposals/{{SLUG}}/{{TARGET}}`)
-    - Mueve el archivo a `.quinoto-spec/proposals/{{SLUG}}/_archived/{{TARGET}}`
-    - Ejemplo: `user-stories.md` → `_archived/user-stories.md`.
+4. **If the target is a File (Stories or Tasks):**
+    - Locate the file within its proposal (e.g. `.quinoto-spec/proposals/{{SLUG}}/{{TARGET}}`)
+    - Move the file to `.quinoto-spec/proposals/{{SLUG}}/_archived/{{TARGET}}`
+    - Example: `user-stories.md` → `_archived/user-stories.md`.
 
-5. **Verificación de referencias internas**:
-    - Busca menciones al `{{TARGET}}` o al prefijo usado en otros archivos activos de `.quinoto-spec/`.
-    - Si encuentras referencias, añade una nota en esos archivos indicando: `> ⚠️ Este elemento fue archivado. Ver: .quinoto-spec/proposals/_archived/{{TARGET}}`.
+5. **Internal reference verification**:
+    - Search for mentions of `{{TARGET}}` or the prefix used in other active files of `.quinoto-spec/`.
+    - If you find references, add a note in those files indicating: `> ⚠️ This element was archived. See: .quinoto-spec/proposals/_archived/{{TARGET}}`.
 
-**Instrucción Final OBLIGATORIA (Changelog):**
-Una vez completada la acción, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Element Archived: {{TARGET}}
-- **Resumen**: Se archivó '{{TARGET}}' en `.quinoto-spec/proposals/_archived/`. Contenido archivado: [N historias, N tareas — X completadas, Y pendientes].
+**MANDATORY Final Instruction (Changelog):**
+Once the action is completed, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: Element Archived: {{TARGET}}
+- **Summary**: Archived '{{TARGET}}' in `.quinoto-spec/proposals/_archived/`. Archived content: [N stories, N tasks — X completed, Y pending].

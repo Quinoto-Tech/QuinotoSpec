@@ -1,5 +1,5 @@
 ---
-description: Limpia branches stale, scripts temporales y propuestas inactivas. Modo dry-run por defecto — nunca borra sin confirmación.
+description: Cleans stale branches, temporary scripts, and inactive proposals. Dry-run mode by default — never deletes without confirmation.
 ---
 
 # Command: cleanup

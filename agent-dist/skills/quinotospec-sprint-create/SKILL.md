@@ -1,54 +1,54 @@
 ---
 name: quinotospec-sprint-create
-description: Crea la estructura de un nuevo sprint con configuración vacía
+description: Creates the structure of a new sprint with empty configuration
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.sprint-create` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.sprint-create` command delegates here by file.
 
-Este workflow crea un nuevo sprint con su configuración inicial.
+This workflow creates a new sprint with its initial configuration.
 
-**Parámetros Requeridos:**
-- `SPRINT_ID`: Identificador del sprint (ej. `1`)
-- `NOMBRE_SPRINT`: Nombre del sprint (ej. `Integración Rapiboy`)
-
----
-
-## Paso 1 — Crear estructura de carpetas
-
-1. Verifica si existe `.quinoto-spec/sprints/`. Si no existe, ejecuta `@quinotospec.sprints.init` primero.
-2. Crea la carpeta `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/`.
-3. Crea la subcarpeta `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/proposals/`.
+**Required Parameters:**
+- `SPRINT_ID`: Sprint identifier (e.g. `1`)
+- `SPRINT_NAME`: Sprint name (e.g. `Rapiboy Integration`)
 
 ---
 
-## Paso 2 — Crear configuración del sprint
+## Step 1 — Create folder structure
 
-Verifica si existe `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-config.yml`:
+1. Check if `.quinoto-spec/sprints/` exists. If not, run `@quinotospec.sprints.init` first.
+2. Create the folder `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/`.
+3. Create the subfolder `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/proposals/`.
 
-### A. Si el archivo NO existe:
-- Créalo con el esquema de referencia.
+---
+
+## Step 2 — Create sprint configuration
+
+Check if `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-config.yml` exists:
+
+### A. If the file does NOT exist:
+- Create it with the reference schema.
 
 ```yaml
-# Detalles del Sprint específico
-id_sprint: {{SPRINT_ID}}
-nombre_sprint: "{{NOMBRE_SPRINT}}"
-duracion_semanas: 2
-fecha_inicio: YYYY-MM-DD
+# Specific Sprint Details
+sprint_id: {{SPRINT_ID}}
+sprint_name: "{{SPRINT_NAME}}"
+duration_weeks: 2
+start_date: YYYY-MM-DD
 
-# Prioridad de propuestas (slugs en orden de importancia)
-prioridad_propuestas:
+# Proposal priority (slugs in order of importance)
+proposal_priority:
   - ""
 ```
 
-- Notifica al usuario: "Se ha creado la estructura del Sprint {{SPRINT_ID}}: '{{NOMBRE_SPRINT}}'. Archivo de configuración: `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-config.yml`. Por favor, completa la información de fechas y prioridad de propuestas."
-- **Instrucción Final OBLIGATORIA (Changelog):** DEBES ejecutar la skill `quinotospec-update-changelog`.
-  - **Título de la Acción**: Sprint Creado: Sprint {{SPRINT_ID}} — {{NOMBRE_SPRINT}}
-  - **Resumen**: Se creó la estructura del Sprint {{SPRINT_ID}} ('{{NOMBRE_SPRINT}}') en `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/`.
+- Notify the user: "Sprint {{SPRINT_ID}} structure has been created: '{{SPRINT_NAME}}'. Configuration file: `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-config.yml`. Please complete the date information and proposal priority."
+- **MANDATORY Final Instruction (Changelog):** You MUST execute the `quinotospec-update-changelog` skill.
+  - **Action Title**: Sprint Created: Sprint {{SPRINT_ID}} — {{SPRINT_NAME}}
+  - **Summary**: Created Sprint {{SPRINT_ID}} structure ('{{SPRINT_NAME}}') in `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/`.
 
-### B. Si el archivo ya existe:
-- Notifica al usuario: "El Sprint {{SPRINT_ID}} ya existe. Archivo: `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-config.yml`"
-- No hubo cambios de estado — omite el registro en changelog.
+### B. If the file already exists:
+- Notify the user: "Sprint {{SPRINT_ID}} already exists. File: `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-config.yml`"
+- No state changes — skip changelog entry.
 
 ---
 
-**Próximo paso:** Usar `@quinotospec.sprint.plan` para planificar las tareas del sprint.
+**Next step:** Use `@quinotospec.sprint.plan` to plan the sprint tasks.

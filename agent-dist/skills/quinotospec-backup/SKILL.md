@@ -1,25 +1,25 @@
 ---
 name: quinotospec-backup
-description: Crear, verificar y restaurar backups verificables de .quinoto-spec con SHA-256, staging y rollback seguro.
+description: Create, verify and restore verifiable backups of .quinoto-spec with SHA-256, staging and safe rollback.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.backup` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.backup` command delegates here by file.
 
 # Skill: Backup
 
-Usa el motor ejecutable `backup.py` para proteger `.quinoto-spec/` antes de refactors, migraciones y operaciones destructivas.
+Use the executable engine `backup.py` to protect `.quinoto-spec/` before refactors, migrations and destructive operations.
 
-## Propiedades garantizadas
+## Guaranteed properties
 
-- El store por defecto es `.quinoto-spec-backups/`, fuera de `.quinoto-spec/`.
-- Cada backup usa `manifest.json` y `payload/` con SHA-256 por archivo.
-- Se excluyen `backups/`, `mimir/`, caches, `.git/`, secretos y symlinks.
-- La creación usa staging y rename atómico; no copia el store dentro del source.
-- `verify` comprueba tamaño, hash, rutas, conteos y archivos extra.
-- `restore` exige `--yes`, crea un backup de seguridad y cambia el destino mediante rename reversible.
-- `cleanup` es dry-run por defecto y exige `--yes` para borrar.
+- The default store is `.quinoto-spec-backups/`, outside `.quinoto-spec/`.
+- Each backup uses `manifest.json` and `payload/` with SHA-256 per file.
+- Excludes `backups/`, `mimir/`, caches, `.git/`, secrets and symlinks.
+- Creation uses staging and atomic rename; it does not copy the store inside the source.
+- `verify` checks size, hash, paths, counts and extra files.
+- `restore` requires `--yes`, creates a safety backup and changes the destination via reversible rename.
+- `cleanup` is dry-run by default and requires `--yes` to delete.
 
-## Comandos
+## Commands
 
 ```bash
 python3 -B agent-dist/skills/quinotospec-backup/backup.py create --root . --type full --json
@@ -30,22 +30,22 @@ python3 -B agent-dist/skills/quinotospec-backup/backup.py restore --root . --bac
 python3 -B agent-dist/skills/quinotospec-backup/backup.py cleanup --root . --keep 5 --dry-run --json
 ```
 
-Usa `--store RUTA` para un store externo explícito. El store nunca puede estar dentro de `.quinoto-spec/`.
+Use `--store PATH` for an explicit external store. The store must never be inside `.quinoto-spec/`.
 
-## Tipos
+## Types
 
-- `full`: snapshot completo de `.quinoto-spec/`.
-- `incremental`: archivos nuevos/modificados y lista de eliminados respecto al último backup.
-- `proposals`: solo `proposals/`.
-- `discovery`: solo `discovery/`.
+- `full`: complete snapshot of `.quinoto-spec/`.
+- `incremental`: new/modified files and list of deleted files compared to the last backup.
+- `proposals`: only `proposals/`.
+- `discovery`: only `discovery/`.
 
-Un restore parcial o incremental prepara una copia de trabajo externa y solo aplica el scope indicado.
+A partial or incremental restore prepares an external working copy and only applies the indicated scope.
 
-## Confirmación y errores
+## Confirmation and errors
 
-- Un restore sin `--yes` termina con error y no modifica el proyecto.
-- Un hash, tamaño, manifest o payload inválido termina con error de verificación.
-- Un symlink, secreto, path inseguro o store inválido termina con error operativo.
-- No uses `rm -rf` ni borres backups manualmente; usa `cleanup` con confirmación.
+- A restore without `--yes` ends with an error and does not modify the project.
+- An invalid hash, size, manifest or payload ends with a verification error.
+- A symlink, secret, unsafe path or invalid store ends with an operational error.
+- Do not use `rm -rf` or manually delete backups; use `cleanup` with confirmation.
 
-Después de una operación exitosa, ejecuta `quinotospec-update-changelog` con el tipo, ID, cantidad de archivos y tamaño verificado.
+After a successful operation, run `quinotospec-update-changelog` with the type, ID, file count and verified size.

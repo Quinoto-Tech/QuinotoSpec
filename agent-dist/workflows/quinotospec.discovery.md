@@ -1,5 +1,5 @@
 ---
-description: Generar documentación de descubrimiento del proyecto en .quinoto-spec/discovery
+description: Generate project discovery documentation in .quinoto-spec/discovery
 ---
 
 # Command: discovery

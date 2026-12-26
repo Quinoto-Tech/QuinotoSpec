@@ -1,444 +1,368 @@
 # Datos y Servicios: QuinotoSpec
 
-Modelo de datos en sistema de archivos, entidades, evidencia, backups, estado global y servicios externos.
+Modelo de datos persistido en `.quinoto-spec/`, contratos de artefactos, backups y servicios externos.
 
 Guardar en: `.quinoto-spec/discovery/05-data-and-services.md`
 
-**Discovery Date:** 2026-11-13
+**Discovery Date:** 2026-12-05
+**Versión:** 3.4.0
 
 ## Resumen
 
-QuinotoSpec **no usa base de datos, ORM, cache distribuida ni cola de mensajes**. Su almacenamiento es el **sistema de archivos**:
-
-- `.quinoto-spec/` guarda el estado del proyecto (propuestas, historias, tareas, specs, evidencia, aprobaciones, changelog, métricas e índice de búsqueda).
-- `.quinoto-spec-backups/` guarda backups verificables de `.quinoto-spec/`.
-- `<config-dir>/ownership.json` (dentro del target del IDE) registra los archivos instalados y sus hashes.
-- `agent-dist/` es el payload de solo lectura que se copia al IDE.
-
-No hay migraciones de esquema relacional ni seeds de base de datos. La "migración" es de formato de artefactos y de versión del paquete.
-
-## Estructura de datos
+QuinotoSpec **no tiene base de datos**. Su estado vive en archivos de texto versionables dentro de `.quinoto-spec/`, más dos manifiestos JSON generados por el instalador y el motor de backups. La fuente de verdad de IDs y estados es `agent-dist/skills/quinotospec-contract/contract.py`.
 
 ```text
 .quinoto-spec/
-├── discovery/                     # 8 archivos de contexto
-│   ├── 01-stack-profile.md
-│   ├── 02-overview.md
-│   ├── 03-architecture.md
-│   ├── 04-endpoints-and-openapi.md
-│   ├── 05-data-and-services.md
-│   ├── 06-devops-ci-security.md
-│   ├── 07-findings-and-recommendations.md
-│   └── 08-product-and-agreements.md
-├── proposals/
-│   ├── <DATE>-<slug>/
-│   │   ├── proposal.md
-│   │   ├── user-stories.md
-│   │   ├── <US_ID>_tasks.md
-│   │   ├── design.md              # opcional
-│   │   ├── delta-specs/           # opcional
-│   │   └── _archived/
-│   └── _archived/
-├── specs/
-│   └── <domain>/spec.md
-├── evidence/
-│   └── <TASK_ID>/
-│       ├── tdd.json
-│       ├── debug.json
-│       ├── verify-before-done.json
-│       └── goldfish.json
-├── approvals/
-│   └── <APPROVAL_ID>.json
-├── changelog/
-│   └── YYYY-MM-DD-PREFIX-SLUG.md
-├── reviews/
-├── metrics/
-│   └── entropy-history.jsonl
-├── mimir/
-│   ├── index.json
-│   └── mimir-sources.json
-├── fixes/
-├── scripts/
-├── constitution.md
-└── prefix-registry.md
+├── config.yaml                  # Configuración del proyecto (stack, workflows, reglas)
+├── constitution.md              # Principios y gates del proyecto
+├── prefix-registry.md           # Prefijos únicos por propuesta
+├── discovery/                   # 8 archivos de contexto
+├── proposals/{DATE}-{slug}/     # proposal.md, user-stories.md, tasks, delta-specs, _archived/
+├── specs/{dominio}/spec.md      # Specs vigentes por dominio
+├── evidence/{TASK_ID}/          # tdd.json, debug.json, verify-before-done.json, goldfish.json
+├── approvals/{APPROVAL_ID}.json # Decisiones humanas estructuradas
+├── changelog/                   # Entradas v2 append-only + INDEX.md (gitignored)
+├── backups/                     # Backups verificables (gitignored)
+├── mimir/                       # Índice BM25 regenerable (gitignored)
+├── reviews/                     # Artefactos de review (gitignored)
+├── metrics/                     # Métricas de proyecto
+├── scripts/                     # temp_*.py/sh/js
+└── ownership.json               # Manifest de archivos instalados (en el IDE)
 ```
+
+## Estructura de datos
+
+| Ruta | Formato | Escritor | Versionado en git |
+|---|---|---|---|
+| `config.yaml` | YAML | `install.sh` / `update-agents` | Sí |
+| `constitution.md` | Markdown con frontmatter | `quinotospec-constitution` | Sí |
+| `prefix-registry.md` | Markdown tabla | `create-proposal` | Sí |
+| `discovery/*.md` | Markdown | `discovery` / humanos | Sí |
+| `proposals/**/proposal.md` | Markdown con metadatos | `create-proposal` | Sí |
+| `proposals/**/user-stories.md` | Markdown | `create-user-stories` | Sí |
+| `proposals/**/*_tasks.md` | Markdown | `create-tasks` | Sí |
+| `proposals/**/delta-specs/**/spec.md` | Markdown | `create-proposal` | Sí |
+| `specs/**/spec.md` | Markdown | `apply` / `archive` | Sí |
+| `evidence/**/*.json` | JSON schema v1 | Agente + validador | Sí |
+| `approvals/*.json` | JSON schema v1 | Humano + validador | Sí |
+| `changelog/*.md` | Markdown append-only | `update-changelog` | Sí |
+| `changelog/INDEX.md` | Markdown | `update-changelog` | **No** (gitignored) |
+| `backups/**` | JSON + copias | `backup.py` | **No** |
+| `mimir/index.json` | JSON | `mimir/index.py` | **No** |
+| `reviews/.artifacts/` | JSON/PNG | Playwright Review | **No** |
+| `ownership.json` | JSON | `install.sh` | Vive en el IDE, no en el repo |
 
 ## Modelo de entidades
 
 ```mermaid
 erDiagram
-    PROPOSAL ||--o{ STORY : "contiene"
-    PROPOSAL ||--o{ DELTA_SPEC : "propone"
-    STORY ||--o{ TASK : "desglosa"
-    TASK ||--o{ EVIDENCE : "produce"
-    PROPOSAL ||--o{ APPROVAL : "requiere"
-    DOMAIN ||--o{ SPEC : "consolida"
-    DELTA_SPEC }o--|| DOMAIN : "modifica"
-    PROPOSAL ||--o{ CHANGELOG_ENTRY : "registra"
-    TASK ||--o{ CHANGELOG_ENTRY : "registra"
-
+    PROPOSAL ||--o{ USER_STORY : contiene
+    PROPOSAL ||--o{ TASK : contiene
+    PROPOSAL ||--o{ DELTA_SPEC : propone
+    USER_STORY ||--o{ TASK : desglosa
+    TASK ||--o{ EVIDENCE : requiere
+    TASK ||--o{ APPROVAL : puede_requerir
+    PROPOSAL ||--o{ CHANGELOG_ENTRY : registra
+    SPEC ||--o{ DELTA_SPEC : modifica
     PROPOSAL {
         string id
         string prefix
-        date created_at
         string status
         string priority
         string complexity
-        string services
     }
-    STORY {
+    USER_STORY {
         string id
-        string title
+        string status
         string acceptance_criteria
-        string priority
-        string estimate
-        string service
     }
     TASK {
         string id
-        string type
-        string title
-        string story_id
-        string service
-        string files
-        string estimate
-        string priority
-        string dependencies
         string status
+        string depends_on
     }
     EVIDENCE {
-        string task_id
         string kind
-        datetime created_at
-        string result
-        string command
-        string output_hash
+        string task_id
+        datetime recorded_at
+        bool valid
     }
     APPROVAL {
-        int schema_version
         string approval_id
-        string decision
         string subject
         string action
-        string requested_by
-        string decided_by
-        datetime decided_at
-        string rationale
-        string scope
+        string decision
     }
-    SPEC {
+    DELTA_SPEC {
         string domain
-        string requirement
-        string text
+        string change_type
     }
     CHANGELOG_ENTRY {
         date date
         string prefix
-        string slug
         string type
-        string title
-        string summary
+    }
+    SPEC {
+        string domain
+        string requirements
     }
 ```
 
-> El diagrama ER es inferido del contrato de artefactos y de los parsers. Las cardinalidades exactas de `APPROVAL` y `CHANGELOG_ENTRY` dependen del uso del proyecto; no hay claves foráneas ni integridad referencial en disco.
+> El diagrama ER es conceptual: no hay tablas ni foreign keys. Las relaciones se expresan por IDs y convenciones de carpeta.
 
 ## Entidades y campos
 
 ### Proposal
 
-Archivo: `.quinoto-spec/proposals/<DATE>-<slug>/proposal.md`
+`proposals/{YYYY-MM-DD}-{slug}/proposal.md`:
 
-| Campo | Obligatorio | Formato | Ejemplo |
-|---|---|---|---|
-| `ID` | Sí | `YYYY-MM-DD-slug` | `2026-10-28-review-handoff` |
-| `Prefijo` | Sí | `MNEMONIC-SUFFIX` | `QSPE-a7f3` |
-| `Fecha de Creación` | Sí | `YYYY-MM-DD` | `2026-11-13` |
-| `Estado` | Sí | Estado canónico | `🟡 Propuesta` |
-| `Prioridad` | Sí | `P0`–`P3` | `P1` |
-| `Complejidad` | Sí | `Baja` / `Media` / `Alta` | `Media` |
-| `Servicios Afectados` | Sí | CSV | `installer, ui` |
+| Campo | Formato | Obligatorio |
+|---|---|---|
+| Título | `# Propuesta Técnica: <nombre>` | Sí |
+| `**ID:**` | `{fecha}-{slug}` | Sí |
+| `**Prefijo:**` | `MNEM-xxxx` | Sí |
+| `**Fecha de Creación:**` | `YYYY-MM-DD` | Sí |
+| `**Estado:**` | `🟡 Propuesta`, `🟢 En Curso`, `✅ Completada`, etc. | Sí |
+| `**Prioridad:**` | `P1\|P2\|P3` | Sí |
+| `**Complejidad:**` | `Baja\|Media\|Alta` | Sí |
+| `**Servicios Afectados:**` | CSV | Sí |
+| `**Party Mode:**` | Texto | Sí |
 
 ### User Story
 
-Archivo: `user-stories.md` (tabla canónica de 6 columnas).
+Archivo `user-stories.md`:
 
-| Columna | Descripción |
+| Campo | Formato |
 |---|---|
-| `ID` | `US-<MNEMONIC>-<suffix>-<NNN>` |
-| `User Story` | “Como … quiero … para …” |
-| `Criterios de Aceptación` | Lista de criterios verificables |
-| `Prioridad` | `P0`–`P3` |
-| `Estimación` | `S` / `M` / `L` / `XL` |
-| `Servicio` | Componente afectado |
-
-El estado de la story se **deriva** de sus tareas: `completed` si todas están completadas, `in_progress` si hay mezcla, `pending` si todas siguen pendientes.
+| ID | `US-<MNEM>-<sufijo>-<NNN>` |
+| Título | `## US-... — <título>` |
+| Estado | `**Estado:** proposed\|in_progress\|completed\|...` |
+| Criterios de aceptación | Lista de escenarios verificables |
+| Tareas relacionadas | IDs `TSK-...` |
 
 ### Task
 
-Archivo: `<US_ID>_tasks.md` o tabla/heading equivalente.
+Archivo `<US_ID>_tasks.md` o `all_tasks.md`:
 
-| Campo | Descripción |
+| Campo | Formato |
 |---|---|
-| `ID` | `TSK-<MNEMONIC>-<suffix>-<NNN>` |
-| `Tipo` | Backend, Frontend, Docs, Test, Ops, etc. |
-| `Título` | Descripción corta |
-| `Historia Relacionada` | `US-…` obligatoria |
-| `Servicio` | Componente afectado |
-| `Archivos a Modificar` | Rutas relativas |
-| `Estimación` | `S` / `M` / `L` |
-| `Prioridad` | `P0`–`P3` |
-| `Dependencias` | IDs de tareas o `—` |
-| `Estado` | `[ ]`, `[x]`, `pending`, `completed`, `blocked`, `cancelled` |
+| ID | `TSK-<MNEM>-<sufijo>-<NNN>` |
+| Título | `## TSK-... — <título>` |
+| Estado | `**Estado:** ...` |
+| Dependencias | IDs de otras tareas |
+| Criterio de done | Verificable |
+| Evidencia requerida | `tdd`, `debug`, `verify-before-done`, `goldfish` |
 
 ### Evidence
 
-Archivo: `.quinoto-spec/evidence/<TASK_ID>/<kind>.json`
+Un archivo por kind en `.quinoto-spec/evidence/{TASK_ID}/{kind}.json`:
 
-| Kind | Propósito | Gate |
+| Kind | Qué demuestra | Campos clave |
 |---|---|---|
-| `tdd` | Test RED observado antes de producción | `tests/test-evidence.py`, Apply |
-| `debug` | Reproducción, hipótesis y causa raíz | Debug workflow |
-| `verify-before-done` | Evidencia fresca antes de cerrar | Mark Done / Apply |
-| `goldfish` | Un agente sin contexto explicó el alcance desde propuesta + tareas | Mark Done / Verify Before Done |
+| `tdd` | RED observado antes de producción y GREEN posterior | `expected_failure`, `observed_failure`, `red`, `green`, `suite` |
+| `debug` | Causa raíz antes del fix | `symptom`, `hypothesis`, `root_cause`, `fix`, `verification` |
+| `verify-before-done` | Evidencia fresca del DoD | `commands`, `results`, `timestamp` |
+| `goldfish` | Revisión con contexto limpio | `verdict`, `findings`, `context_isolation` |
 
-Campos observados: `task_id`, `kind`, `created_at`, `result`, `command`, `output` o `output_hash`, `notes`. El validador `evidence_validate.py` exige frescura y estructura.
+Validación:
+
+```bash
+python3 -B agent-dist/skills/quinotospec-rules-enforce/evidence_validate.py \
+  validate --kind tdd --task-id TSK-GRIL-c9f2-001 --require --json
+```
 
 ### Approval
 
-Archivo: `.quinoto-spec/approvals/<APPROVAL_ID>.json`
+`.quinoto-spec/approvals/{APPROVAL_ID}.json`, schema v1:
 
 ```json
 {
   "schema_version": 1,
-  "approval_id": "QSPE-REVIEW-HANDOFF",
-  "subject": "agent-dist/workflows/quinotospec.review-handoff.md",
-  "action": "create",
+  "approval_id": "GRIL-c9f2-APPLY",
+  "subject": "2026-12-02-grill-informed-proposal-workflow",
+  "action": "apply",
   "decision": "approved",
-  "requested_by": "agente",
-  "decided_by": "maintainer",
-  "rationale": "Aprobación explícita de la excepción",
-  "scope": "Workflow + skill + documentación",
-  "decided_at": "2026-10-28T16:26:44+00:00"
+  "requested_by": "agente QuinotoSpec (Apply GRIL-c9f2)",
+  "decided_by": "maintainer (confirmación explícita en la sesión)",
+  "rationale": "El usuario confirmó explícitamente el diseño...",
+  "scope": "Tareas TSK-GRIL-c9f2-001..004...",
+  "decided_at": "2026-12-02T21:57:41+00:00"
 }
 ```
 
-`decision` admite `approved`, `rejected` o `deferred`. Solo `approved` habilita el gate. El validador **no prueba identidad**.
+Validación:
+
+```bash
+python3 agent-dist/skills/quinotospec-rules-enforce/approval_validate.py \
+  --root . --require-approval \
+  --approval-id GRIL-c9f2-APPLY \
+  --approval-subject 2026-12-02-grill-informed-proposal-workflow \
+  --approval-action apply
+```
 
 ### Changelog v2
 
-Archivo: `.quinoto-spec/changelog/YYYY-MM-DD-PREFIX-SLUG.md`
+`.quinoto-spec/changelog/YYYY-MM-DD-{PREFIX}-{slug}.md`:
 
-```markdown
----
-date: 2026-11-13
-prefix: QSPE-a7f3
-slug: discovery-executed
-type: change
----
+- Encabezado `## [Fecha: YYYY-MM-DD] - Título`.
+- Sección `### Resumen` con bullets.
+- Línea opcional `**Time Saved**`.
+- **Append-only**: nunca se edita ni elimina una entrada; una reversión agrega `type: revert`.
+- `INDEX.md` se regenera y está en `.gitignore`.
 
-## [2026-11-13] - Discovery Executed
+### Delta Specs
 
-### Resumen
-- Detalle 1
-- Detalle 2
+`proposals/{...}/delta-specs/{dominio}/spec.md` con secciones:
 
-**Tiempo Ahorrado**: ~2h (IA: ~15m vs Humano: ~2h)
-```
+- `ADDED Requirements`
+- `MODIFIED Requirements` (incluye `Was:` y `Reason:`)
+- `REMOVED Requirements` (incluye `Reason:` y `Migration:`)
+- `RENAMED Requirements`
 
-Formato **append-only**. Una reversión agrega una entrada con `type: revert`; nunca elimina una entrada previa.
+### Specs vigentes
 
-### Spec consolidado
-
-Archivo: `.quinoto-spec/specs/<domain>/spec.md`
-
-```markdown
-# Spec: <domain>
-
-## ADDED Requirements
-
-### Requirement: <nombre>
-El sistema MUST ...
-```
-
-Los delta specs de una propuesta usan `ADDED`, `MODIFIED`, `REMOVED` y `RENAMED`. El merge se ejecuta en `quinotospec.archive`.
+`.quinoto-spec/specs/{dominio}/spec.md`. Actualmente existen dos dominios: `ui` y `workflow`. Los consumidores (`create-proposal`, `apply`) los leen para habilitar MODIFIED/REMOVED.
 
 ### Ownership manifest
 
-Archivo: `<config-dir>/ownership.json` (generado por el instalador).
+`.quinoto-spec/ownership.json` en el directorio del IDE:
 
-| Campo | Descripción |
+| Campo | Contenido |
 |---|---|
-| `schema_version` | Versión del manifiesto |
+| `schema_version` | Versión del manifest |
 | `installer_version` | Versión que instaló |
-| `ide` | `opencode`, `cursor`, `claude`, `cline`, `antigravity`, `generic` |
-| `opencode_major` | `1`, `2` o `null` |
-| `files[]` | `path` + `sha256` de cada archivo gestionado |
-| `external_config[]` | Configuración ajena que no debe borrarse |
-| `hook_commands[]` | Comandos de hook registrados |
-| `agents` | `AGENTS.md` gestionado y su hash |
+| `ide` | IDE destino |
+| `installed_at` | Timestamp |
+| `files[]` | Ruta relativa + SHA-256 |
+| `agents_managed` | Si `AGENTS.md` es gestionado |
 
-`uninstall` solo borra archivos cuyo hash coincide. Si el usuario modificó un archivo, se conserva.
+Reglas de seguridad: rutas relativas, sin `..`, sin absolutas, y nunca incluye el propio manifest. `uninstall` solo borra rutas listadas.
 
 ### Backup manifest
 
-Store por defecto: `.quinoto-spec-backups/backup-<tipo>-<timestamp>/manifest.json`
+`.quinoto-spec/backups/backup-{timestamp}/manifest.json`:
 
-| Campo | Descripción |
+| Campo | Contenido |
 |---|---|
-| `schema_version` | Versión del manifiesto |
-| `backup_id` | Identificador del backup |
-| `type` | `full`, `incremental`, `proposals`, `discovery` |
+| `schema_version` | Versión del manifest |
+| `backup_id` | Identificador único |
+| `created_at` / `created_epoch` | Timestamp |
+| `type` | `full` \| `incremental` |
 | `scope` | Alcance |
-| `created_at` / `created_epoch` | Fecha y epoch |
+| `source_root` | Raíz respaldada |
+| `base_backup` | Backup base (si incremental) |
 | `algorithm` | `sha256` |
-| `files[]` | Path relativo, tamaño y hash |
-| `deleted[]` | Archivos eliminados respecto del backup base |
-| `file_count` | Cantidad de archivos |
-| `base_backup` | Backup base para incrementales |
+| `files[]` | Ruta, tamaño, SHA-256 |
+| `deleted[]` | Archivos eliminados desde el backup base |
+| `file_count` / `total_size` | Totales |
 
 ### Mimir index
 
-Archivo: `.quinoto-spec/mimir/index.json` (aprox. 314 KB en este repo).
-
-| Campo | Descripción |
-|---|---|
-| `schema_version` | Versión del índice |
-| `chunks[]` | Fragmentos con archivo, línea, texto y metadatos |
-| `sources` | Archivos indexados y sus hashes/fechas |
-| `mimir-sources.json` | Estado para reindexado incremental |
+`.quinoto-spec/mimir/index.json`: índice BM25 regenerable sobre discovery, specs y propuestas. Se consume con `search.py --cite` para obtener `file:line`. No es fuente de verdad y está gitignored.
 
 ## Flujo de backup y restore
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Dev as "Operador"
-    participant Backup as "backup.py"
-    participant Source as ".quinoto-spec/"
-    participant Stage as "Staging"
-    participant Store as ".quinoto-spec-backups/"
+    actor U as Usuario
+    participant B as backup.py
+    participant S as Staging
+    participant FS as .quinoto-spec/backups/
 
-    Dev->>Backup: create --type full --json
-    Backup->>Source: Recorre archivos y calcula SHA-256
-    Source-->>Backup: Paths + hashes
-    Backup->>Stage: Copia payload + manifest.json
-    Backup->>Stage: Verifica hashes y conteo
-    alt Verificación falla
-        Stage-->>Dev: Error, no publica backup
-    else Verificación OK
-        Backup->>Store: mv staging → backup-<tipo>-<timestamp>/
-        Store-->>Dev: backup_id + ruta
-    end
+    U->>B: backup.py create --root . --type full
+    B->>B: Descubrir archivos dentro de .quinoto-spec
+    B->>S: Copiar payload a staging temporal
+    B->>S: Calcular SHA-256 por archivo
+    B->>S: Escribir manifest.json
+    B->>FS: os.replace(staging, destino) atómico
+    B-->>U: JSON {backup, path}
 
-    Dev->>Backup: verify --backup <ID> --json
-    Backup->>Store: Recalcula SHA-256 de cada archivo
-    Store-->>Backup: Hashes actuales
-    Backup-->>Dev: valid true/false
+    U->>B: backup.py verify --backup <id>
+    B->>FS: Leer manifest y recalcular hashes
+    B-->>U: Resultado de integridad
 
-    Dev->>Backup: restore --backup <ID> --yes
-    Backup->>Stage: Copia estado actual
-    Backup->>Source: Aplica payload del backup
-    Backup->>Source: Swap transaccional
-    Source-->>Dev: Estado restaurado
+    U->>B: backup.py restore --backup <id> --yes
+    B->>B: Verificar manifest + staging
+    B->>FS: Restaurar con rollback ante fallo
+    B-->>U: Resultado
+```
+
+Comandos:
+
+```bash
+python3 agent-dist/skills/quinotospec-backup/backup.py create --root . --json
+python3 agent-dist/skills/quinotospec-backup/backup.py verify --root . --backup <id> --json
+python3 agent-dist/skills/quinotospec-backup/backup.py restore --root . --backup <id> --yes
+python3 agent-dist/skills/quinotospec-backup/backup.py list --root .
+python3 agent-dist/skills/quinotospec-backup/backup.py clean --root . --keep 5
 ```
 
 ## Acceso a datos
 
-| Operación | Componente | Modo |
-|---|---|---|
-| Leer resumen del proyecto | `agent-dist/ui/readers.py` | Read-only |
-| Parsear propuestas/historias/tareas | `contract.py` | Read-only |
-| Inspeccionar changelog v1/v2 | `contract.py changelog` | Read-only |
-| Buscar en discovery/specs/propuestas | `mimir/search.py` | Read-only |
-| Indexar | `mimir/index.py` | **Escribe** `index.json` |
-| Validar reglas/evidencia/aprobaciones | `rules_enforce.py` y validadores | Read-only |
-| Actualizar estados de tareas | `quinotospec-mark-done` | **Escribe** Markdown |
-| Archivar y mergear delta specs | `quinotospec.archive` | **Escribe** Markdown |
-| Registrar changelog | `quinotospec-update-changelog` | **Escribe** archivo v2 |
-| Crear/restaurar backup | `backup.py` | **Escribe** en `.quinoto-spec-backups/` |
-| Generar `AGENTS.md` | `update_agents.py --write` | **Escribe** |
-| Resolver extensiones/presets | `extension_manager.py` | **Escribe** registro y staging |
+| Necesidad | Comando |
+|---|---|
+| Estado consolidado | `contract.py inspect --root . --json` |
+| Validar contrato | `contract.py validate --root . --strict` |
+| Leer changelog | `contract.py changelog --root . --json` |
+| Buscar decisiones | `mimir/search.py --root . "consulta" --cite` |
+| Ver evidencia | `evidence_validate.py validate --kind <kind> --task-id <id> --json` |
+| Ver aprobaciones | `approval_validate.py --root . --json` |
+| Dashboard | `python3 agent-dist/ui/server.py --root . --json` |
 
 ## Estado global
 
 ### Servidor UI
 
-`agent-dist/ui/server.py` usa una clase `State` con atributos de clase:
-
-```python
-class State:
-    roots = []
-    root = Path(".")
-    summaries = []
-    summary = None
-```
-
-- `State.refresh(project)` reconstruye `summaries`, selecciona el root y devuelve el resumen.
-- Es estado **en memoria**, no persistido.
-- `ThreadingHTTPServer` atiende requests concurrentes sobre el mismo estado de clase: posible condición de carrera si dos requests refrescan a la vez con `project` distinto.
+`State` mantiene un resumen en memoria y lo refresca por request (`State.refresh`). El servidor es `ThreadingHTTPServer`; el estado de selección de proyecto se pasa por query, no se persiste. No hay caché con invalidación explícita: cada request relee el disco.
 
 ### Cliente
 
-- Tema claro/oscuro persistido en `localStorage`.
-- Sin store global de aplicación, sin Redux/Zustand, sin sesión.
-- Las páginas son HTML server-side; Mermaid se carga de forma lazy con `IntersectionObserver`.
+No hay cliente persistente. El navegador solo consume HTML/JSON.
 
 ## Migraciones, seeds y mantenimiento
 
-No hay migraciones de base de datos ni seeds.
-
-| Necesidad | Comando | Efecto |
-|---|---|---|
-| Migrar estructura/versión de QuinotoSpec | `@quinotospec.migrate` | Detecta breaking changes y crea backup |
-| Sincronizar versión del paquete | `bash scripts/update-version.sh 3.4.0` | Actualiza `.version`, manifest, installer, README, changelog, roadmap |
-| Regenerar `AGENTS.md` | `python3 -B agent-dist/skills/quinotospec-update-agents/update_agents.py --root . --write` | Reescribe el `AGENTS.md` gestionado |
-| Reindexar búsqueda | `python3 -B agent-dist/skills/quinotospec-mimir/index.py --root .` | Genera `mimir/index.json` y `mimir-sources.json` |
-| Reindexado completo | `python3 -B agent-dist/skills/quinotospec-mimir/index.py --root . --full` | Recalcula todos los chunks |
-| Backup completo | `python3 -B agent-dist/skills/quinotospec-backup/backup.py create --root . --type full --json` | Crea backup SHA-256 |
-| Verificar backup | `python3 -B .../backup.py verify --backup <ID> --json` | Verifica hashes |
-| Restaurar backup | `python3 -B .../backup.py restore --backup <ID> --yes` | Restore transaccional |
-| Limpiar backups | `python3 -B .../backup.py cleanup --keep 5 --dry-run` | Solo simula; requiere confirmación para borrar |
-
-### Política de backup observada
-
-- Store por defecto **fuera** de `.quinoto-spec/`: `.quinoto-spec-backups/`.
-- Backup full e incremental; tipos acotados `proposals` y `discovery`.
-- Verificación por SHA-256 de cada archivo y del manifiesto.
-- Restore staged: copia el estado actual a staging, aplica el backup y hace swap.
-- **No hay cron de backup** en el repo; el backup es explícito.
-- Bifrost puede crear un `tar.gz` federado multi-repo (`--backup`), pero el restore es manual.
+- **No hay migraciones de base de datos.** Los cambios de esquema se manejan con `schema_version` en evidencia, aprobaciones y backups; un schema desconocido se rechaza.
+- **Seeds**: no aplican. `install.sh` genera `config.yaml` y `AGENTS.md`; el discovery se genera con la skill.
+- **Changelog**: migración v1 → v2 soportada por `update-changelog` (lee v1, escribe v2).
+- **Limpieza**: `scripts/cleanup-temp.sh` y `backup.py clean` con dry-run por defecto.
+- **Regenerables**: `mimir/index.json`, `changelog/INDEX.md`, `reviews/.artifacts/`.
 
 ## Servicios externos
 
-| Servicio | Propósito | Integración | Runtime |
+| Servicio | Uso | Obligatorio | Notas |
 |---|---|---|---|
-| OpenCode v1 | Host de agente | Plugin CJS | Sí, en el IDE |
-| OpenCode v2 | Host de agente | Plugin ESM | Sí, en el IDE |
-| Cursor | Host de agente | Hook `sessionStart` + plugin | Sí, en el IDE |
-| Claude Code | Host de agente | Hook `SessionStart` | Sí, en el IDE |
-| Cline | Host de agente | Archivos de configuración | Sí, en el IDE |
-| Antigravity | Host de agente | Archivos de configuración | Sí, en el IDE |
-| GitHub | Repositorio y releases | Git + Actions | Sí, en CI/release |
-| npm / PyPI / crates.io | Dependencias de ejemplos | Solo playgrounds | No en el paquete |
+| GitHub | Hosting, Releases, Actions | Solo para CI/release | `release.yml`, `ci.yml`, `huginn-muninn.yml` |
+| PyPI | Resolución de dependencias del ejemplo FastAPI | Solo ejemplo | `pip-audit` consulta OSV/PyPI |
+| npm registry | Ejemplo Express | Solo ejemplo | Sin lockfile versionado |
+| crates.io | Ejemplo Axum | Solo ejemplo | `cargo` no está instalado en este entorno |
+| Playwright / Chromium | Review visual experimental | No | Requiere consentimiento explícito |
+| MCP del IDE | Backend alternativo de Playwright Review | No | Puede requerir reinicio del IDE |
 
-**No hay APIs de terceros, SDKs propietarios, bases de datos gestionadas ni servicios de mensajería.**
+**No hay telemetría, autenticación remota, base de datos gestionada ni colas.**
 
 ## Datos que requieren ejecución o permisos
 
-| Dato | Cómo obtenerlo | Permiso |
-|---|---|---|
-| Contenido real de `ownership.json` | Instalar en un sandbox y leer el archivo | Escritura en target |
-| Hashes de backup de este repo | `backup.py create --root . --type full --json` | Escritura en `.quinoto-spec-backups/` |
-| Estado de extensiones/presets | `extension_manager.py list --root . --json` | Lectura |
-| Índice Mimir actualizado | `mimir/index.py --root .` | Escritura en `.quinoto-spec/mimir/` |
-| Evidencia de tareas | Ejecutar Apply real con TDD | Ejecución de tests |
+| Dato | Cómo obtenerlo |
+|---|---|
+| Esquema exacto de `/api/summary` | Levantar UI y ejecutar `curl /api/summary` |
+| Conteo de entradas de evidencia | `find .quinoto-spec/evidence -name '*.json' | wc -l` |
+| Estado de backups | `backup.py list --root . --json` |
+| Cobertura de tests | No implementada; requeriría `pytest-cov` para Python y `jest --coverage` para el ejemplo Node |
+
+## Brechas de datos
+
+1. El esquema JSON de `/api/summary` no está versionado ni testeado por contrato.
+2. `config.yaml` no tiene un validador de esquema dedicado más allá del dispatcher.
+3. Los backups no se ejecutan automáticamente antes de `apply`; dependen de la disciplina del agente.
+4. No hay retención automática de evidencia antigua.
 
 ## 🔗 Referencias
 
-- `docs/ARTIFACT-CONTRACT.md` — contrato y estados
-- `agent-dist/skills/quinotospec-contract/contract.py` — parser
-- `agent-dist/skills/quinotospec-backup/backup.py` — motor de backup
-- `agent-dist/ui/readers.py` — lectura de artefactos
-- `.quinoto-spec/approvals/QSPE-REVIEW-HANDOFF.json` — ejemplo de aprobación
-- `.quinoto-spec/specs/ui/spec.md` — ejemplo de spec consolidado
+- `agent-dist/skills/quinotospec-contract/contract.py`
+- `agent-dist/skills/quinotospec-rules-enforce/evidence_validate.py`
+- `agent-dist/skills/quinotospec-rules-enforce/approval_validate.py`
+- `agent-dist/skills/quinotospec-backup/backup.py`
+- `agent-dist/skills/quinotospec-mimir/`
+- `docs/ARTIFACT-CONTRACT.md`
+- `.quinoto-spec/` — estado real del proyecto

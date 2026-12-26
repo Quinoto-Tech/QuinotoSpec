@@ -1,5 +1,5 @@
 ---
-description: Lanza el dashboard web local read-only de QuinotoSpec (discovery, propuestas, tareas, changelog y constitución) sin modificar archivos. [En desarrollo]
+description: Launches the local read-only QuinotoSpec web dashboard (discovery, proposals, tasks, changelog and constitution) without modifying files. [In development]
 ---
 
 # Command: ui

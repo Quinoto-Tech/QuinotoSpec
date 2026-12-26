@@ -1,5 +1,5 @@
 ---
-description: The Tiwaz Rune — Análisis formal de entropía de un microservicio (Shannon v2 + proxies v1)
+description: The Tiwaz Rune — Formal entropy analysis of a microservice (Shannon v2 + v1 proxies)
 ---
 
 # Command: tiwaz-rune

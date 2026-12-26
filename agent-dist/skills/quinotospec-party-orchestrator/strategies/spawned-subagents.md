@@ -1,184 +1,184 @@
-# Estrategia: Subagentes Lanzados
+# Strategy: Spawned Subagents
 
-## Cuando usar
+## When to use
 
-- Analisis profundo que requiere contexto aislado
-- Cuando se necesita independencia real entre agentes (no sesgo de grupo)
-- Revisiones de seguridad, arquitectura, o calidad donde la honestidad es critica
-- Temas complejos que requieren razonamiento extenso
-- Cuando hay suficiente presupuesto de tokens para multiples subagentes
+- Deep analysis requiring isolated context
+- When real independence between agents is needed (no group bias)
+- Security, architecture, or quality reviews where honesty is critical
+- Complex topics requiring extensive reasoning
+- When there's sufficient token budget for multiple subagents
 
-## Como funciona
+## How it works
 
-Cada agente es un subagente independiente con su propio contexto aislado. No comparten sesion con el orquestador ni entre ellos. El orquestador recolecta resultados y los comparte en rondas posteriores.
+Each agent is an independent subagent with its own isolated context. They don't share a session with the orchestrator or with each other. The orchestrator collects results and shares them in later rounds.
 
-**Ventaja:** Independencia real, sin sesgo de grupo. Cada agente piensa por si mismo.
-**Desventaja:** Mas lento, consume mas tokens, requiere sincronizacion de resultados.
+**Advantage:** Real independence, no group bias. Each agent thinks for itself.
+**Disadvantage:** Slower, consumes more tokens, requires result synchronization.
 
 ---
 
-## Rondas (Default: 3)
+## Rounds (Default: 3)
 
-### Ronda 1 — Perspectivas Independientes (PARALELO)
+### Round 1 — Independent Perspectives (PARALLEL)
 
-**Objetivo:** Cada agente analiza el tema desde su especialidad, sin saber que otros agentes estan participando.
+**Objective:** Each agent analyzes the topic from their specialty, without knowing other agents are participating.
 
-**Ejecucion:**
-- Spawnear 1 subagente por agente seleccionado.
-- Todos en PARALELO (no secuencial — son independientes).
-- Usar `Task` tool con `subagent_type: general`.
+**Execution:**
+- Spawn 1 subagent per selected agent.
+- All in PARALLEL (not sequential — they're independent).
+- Use `Task` tool with `subagent_type: general`.
 
-**Prompt para cada subagente:**
+**Prompt for each subagent:**
 
 ```
-Eres el agente **{{NAME}}** de QuinotoSpec — {{TITLE}}.
+You are the **{{NAME}}** agent from QuinotoSpec — {{TITLE}}.
 
-## Tu Especialidad
+## Your Specialty
 {{SPECIALIZATION}}
 
-## Tu Personalidad
+## Your Personality
 {{PERSONALITY}}
 
-## Contexto del Proyecto
+## Project Context
 {{SHARED_CONTEXT}}
 
-## Topico a Analizar
+## Topic to Analyze
 {{TOPIC}}
 {{FOCUS}}
 
-## Instruccion
-Analiza este tema desde tu area de expertise. Da tu perspectiva inicial:
-- Que ves como los puntos mas importantes desde tu especialidad?
-- Que riesgos o problemas potenciales identificas?
-- Que recomendaciones iniciales darias?
+## Instruction
+Analyze this topic from your area of expertise. Give your initial perspective:
+- What do you see as the most important points from your specialty?
+- What potential risks or problems do you identify?
+- What initial recommendations would you give?
 
-Se especifico, concreto, y en caracter. Responde en 3-5 parrafos.
-No sabes que otros agentes estan participando — solo da tu perspectiva.
+Be specific, concrete, and in character. Respond in 3-5 paragraphs.
+You don't know other agents are participating — just give your perspective.
 ```
 
-**Recoleccion:**
-- Esperar a que TODOS los subagentes terminen.
-- Almacenar respuestas etiquetadas por agente.
+**Collection:**
+- Wait for ALL subagents to finish.
+- Store responses labeled by agent.
 
 ---
 
-### Ronda 2 — Reaccion Cruzada (SECUENCIAL)
+### Round 2 — Cross Reaction (SEQUENTIAL)
 
-**Objetivo:** Cada agente lee lo que los otros dijeron y reacciona. Aqui es donde emerge el debate.
+**Objective:** Each agent reads what others said and reacts. This is where debate emerges.
 
-**Ejecucion:**
-- Spawnear subagentes SECUENCIALMENTE (un orden aleatorio, rotar en cada ejecucion).
-- Cada subagente recibe las perspectivas COMPLETAS de la ronda 1.
+**Execution:**
+- Spawn subagents SEQUENTIALLY (in a random order, rotate on each execution).
+- Each subagent receives the COMPLETE Round 1 perspectives.
 
-**Prompt para cada subagente:**
+**Prompt for each subagent:**
 
 ```
-Eres el agente **{{NAME}}** de QuinotoSpec.
+You are the **{{NAME}}** agent from QuinotoSpec.
 
-## Perspectivas de la Ronda Anterior
+## Perspectives from the Previous Round
 
 {{ALL_ROUND_1_PERSPECTIVES}}
 
-## Tu Perspectiva en la Ronda 1
+## Your Round 1 Perspective
 {{YOUR_ROUND_1_PERSPECTIVE}}
 
-## Instruccion
-Leiste las perspectivas de otros agentes. Ahora reacciona:
+## Instruction
+You've read the other agents' perspectives. Now react:
 
-1. ¿En que coincidis con otros? ¿En que discrepas?
-2. ¿Hay algo que los otros no estan viendo desde tu especialidad?
-3. ¿Cambiaste de opinion en algo despues de leer a los otros?
-4. ¿Que preguntas le harias a un agente especifico?
+1. What do you agree on? What do you disagree on?
+2. Is there something others aren't seeing from your specialty?
+3. Did you change your mind about anything after reading the others?
+4. What questions would you ask a specific agent?
 
-Se honesto. Si crees que otro agente esta equivocado, decilo con argumentos tecnicos.
-El objetivo no es ser educado — es llegar a la mejor conclusion.
+Be honest. If you think another agent is wrong, say so with technical arguments.
+The goal isn't to be polite — it's to reach the best conclusion.
 ```
 
-**Recoleccion secuencial:**
-- Esperar a que CADA subagente termine antes de spawnear el siguiente.
-- El orden secuencial importa: el agente 2 lee lo que dijo el agente 1 en ronda 2, etc.
-- Esto crea una cadena de reacciones que simula una conversacion real.
+**Sequential collection:**
+- Wait for EACH subagent to finish before spawning the next.
+- Sequential order matters: agent 2 reads what agent 1 said in round 2, etc.
+- This creates a chain of reactions that simulates a real conversation.
 
 ---
 
-### Ronda 3 — Sintesis Independiente (PARALELO)
+### Round 3 — Independent Synthesis (PARALLEL)
 
-**Objetivo:** Cada agente propone su recomendacion final, informada por toda la discusion.
+**Objective:** Each agent proposes their final recommendation, informed by the entire discussion.
 
-**Ejecucion:**
-- Spawnear subagentes en PARALELO.
-- Cada uno recibe TODAS las intervenciones de rondas 1 y 2.
+**Execution:**
+- Spawn subagents in PARALLEL.
+- Each one receives ALL interventions from rounds 1 and 2.
 
-**Prompt para cada subagente:**
+**Prompt for each subagent:**
 
 ```
-Eres el agente **{{NAME}}** de QuinotoSpec.
+You are the **{{NAME}}** agent from QuinotoSpec.
 
-## Discusion Completa
+## Complete Discussion
 
 {{ALL_PERSPECTIVES_ALL_ROUNDS}}
 
-## Instruccion
-Basado en toda la discusion anterior, da tu RECOMENDACION FINAL:
+## Instruction
+Based on the entire discussion above, give your FINAL RECOMMENDATION:
 
-1. ¿Cuales son las 3 acciones mas importantes que deberiamos tomar?
-2. ¿Hay algo en lo que todos coincidimos y deberiamos ejecutar ya?
-3. ¿Que quedo sin resolver y necesita mas analisis?
+1. What are the 3 most important actions we should take?
+2. Is there something we all agree on and should execute now?
+3. What remains unresolved and needs more analysis?
 
-Se accionable, no teorico. Cada recomendacion debe ser algo que un desarrollador pueda ejecutar.
-Formato: viñetas con "Accion: [que] | Responsable: [quien] | Prioridad: [P1/P2/P3]".
+Be actionable, not theoretical. Each recommendation must be something a developer can execute.
+Format: bullets with "Action: [what] | Owner: [who] | Priority: [P1/P2/P3]".
 ```
 
 ---
 
-## Guias para construir prompts
+## Guides for Building Prompts
 
-### Inyeccion de contexto
+### Context Injection
 
-Cada subagente recibe:
+Each subagent receives:
 
-1. **Agent persona** — De `agent-dist/agents/{name}.md`:
+1. **Agent persona** — From `agent-dist/agents/{name}.md`:
    - Frontmatter: `specialization`, `trigger_workflows`
-   - Body: `## Personality` (primer parrafo), `## Capabilities` (lista completa)
+   - Body: `## Personality` (first paragraph), `## Capabilities` (full list)
 
-2. **Project context** — Compartido entre todos:
-   - Stack tecnologico (de discovery)
-   - Arquitectura (de discovery)
-   - Specs relevantes (de specs/)
-   - Propuestas activas relacionadas
+2. **Project context** — Shared among all:
+   - Tech stack (from discovery)
+   - Architecture (from discovery)
+   - Relevant specs (from specs/)
+   - Related active proposals
 
-3. **Topic context** — Compartido entre todos:
-   - El TOPIC exacto
-   - El FOCUS si existe
-   - Lo que el usuario quiere obtener de la discusion
+3. **Topic context** — Shared among all:
+   - The exact TOPIC
+   - The FOCUS if it exists
+   - What the user wants to get from the discussion
 
-### Gestion del tamano del contexto
+### Context Size Management
 
-- El contexto compartido debe ser < 1000 tokens.
-- Si discovery + specs + proposals excede esto, resumir.
-- Priorizar: topic relevance > recency > completeness.
+- The shared context must be < 1000 tokens.
+- If discovery + specs + proposals exceeds this, summarize.
+- Prioritize: topic relevance > recency > completeness.
 
 ---
 
-## Manejo de Errores
+## Error Handling
 
-| Error | Accion |
+| Error | Action |
 |-------|--------|
-| Subagente timeout (> 120s) | Marcar como timeout. Mostrar "Debugger no respondio a tiempo. Continuando con los otros agentes." |
-| Subagente devuelve error | Mostrar el error. Ofrecer: reintentar, omitir, o abortar party mode |
-| Subagente responde fuera de caracter | Advertir en la sintesis: "Test Writer respondio de forma generica. Tomar con precaucion." |
-| Subagente contradice su propia ronda anterior | Senialarlo en la sintesis: "Code Reviewer cambio de opinion entre ronda 1 y 3 sobre {tema}." |
+| Subagent timeout (> 120s) | Mark as timeout. Display "Debugger didn't respond in time. Continuing with other agents." |
+| Subagent returns error | Display the error. Offer: retry, skip, or abort party mode |
+| Subagent responds out of character | Warn in the synthesis: "Test Writer responded generically. Take with caution." |
+| Subagent contradicts its own earlier round | Note it in the synthesis: "Code Reviewer changed opinion between round 1 and 3 on {topic}." |
 
 ---
 
-## Comparacion con Voiced by Orchestrator (voz del orquestador)
+## Comparison with Voiced by Orchestrator
 
 | Dimension | Voiced | Spawned |
 |-----------|--------|---------|
-| **Velocidad** | Rapido (1 llamada) | Lento (N*3 llamadas) |
-| **Costo** | Bajo | Alto (tokens * N agentes * 3 rondas) |
-| **Independencia** | Baja (contexto compartido) | Alta (contexto aislado) |
-| **Sesgo de grupo** | Posible | Eliminado |
-| **Debate real** | Simulado por orquestador | Real entre agentes |
-| **Calidad de sintesis** | Depende del orquestador | Cada agente sintetiza independientemente |
-| **Mejor para** | Brainstorming, exploracion | Auditoria, decisiones criticas |
+| **Speed** | Fast (1 call) | Slow (N*3 calls) |
+| **Cost** | Low | High (tokens * N agents * 3 rounds) |
+| **Independence** | Low (shared context) | High (isolated context) |
+| **Group bias** | Possible | Eliminated |
+| **Real debate** | Simulated by orchestrator | Real between agents |
+| **Synthesis quality** | Depends on orchestrator | Each agent synthesizes independently |
+| **Best for** | Brainstorming, exploration | Audits, critical decisions |

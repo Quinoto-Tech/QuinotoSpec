@@ -1,5 +1,5 @@
 ---
-description: Importar tareas y user stories desde fuentes externas (GitHub Issues, Jira CSV, CSV, JSON)
+description: Import tasks and user stories from external sources (GitHub Issues, Jira CSV, CSV, JSON)
 ---
 
 # Command: import

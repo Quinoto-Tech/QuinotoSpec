@@ -1,54 +1,54 @@
 ---
 name: quinotospec-pre-commit
-description: Check rápido pre-commit que ejecuta tests del stack + validación de sintaxis + enforcement de reglas
+description: Quick pre-commit check that runs stack tests + syntax validation + rules enforcement
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.pre-commit` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.pre-commit` command delegates here by file.
 
 # Skill: Pre Commit
 
-Objetivo: ejecutar una verificación pre-commit rápida antes de hacer push o crear un PR. No reemplaza CI completo, pero detecta problemas comunes antes de que lleguen al repo.
+Objective: run a quick pre-commit verification before pushing or creating a PR. It doesn't replace full CI, but catches common problems before they reach the repo.
 
-## Instrucciones
+## Instructions
 
-### Paso 1 - Ejecutar tests del stack
+### Step 1 - Run stack tests
 
-1. Leer `.quinoto-spec/discovery/01-stack-profile.md` para identificar el comando de test del proyecto.
-2. Ejecutar el comando de test. Si falla, reportar los tests rotos y detener el workflow.
-3. Si no hay discovery o el comando de test no está definido, mostrar advertencia y continuar.
+1. Read `.quinoto-spec/discovery/01-stack-profile.md` to identify the project's test command.
+2. Execute the test command. If it fails, report the broken tests and stop the workflow.
+3. If there's no discovery or the test command isn't defined, show a warning and continue.
 
-### Paso 2 - Validar sintaxis QuinotoSpec
+### Step 2 - Validate QuinotoSpec syntax
 
-1. Ejecutar `quinotospec-syntax-validate --type all`.
-2. Si hay errores de sintaxis, listarlos. No bloquear el commit, pero advertir.
+1. Run `quinotospec-syntax-validate --type all`.
+2. If there are syntax errors, list them. Don't block the commit, but warn.
 
-### Paso 3 - Enforce rules
+### Step 3 - Enforce rules
 
-1. Ejecutar `quinotospec-rules-enforce` en modo `warning` (no `strict`).
-2. Si se detectan violaciones de reglas, listarlas como advertencias.
+1. Run `quinotospec-rules-enforce` in `warning` mode (not `strict`).
+2. If rule violations are detected, list them as warnings.
 
-### Paso 4 - Resumen
+### Step 4 - Summary
 
-Mostrar un resumen con el formato:
+Display a summary with the format:
 
 ```
 Pre-commit Check ─────────────────────────────
-Tests:            ✅ pasaron / ❌ fallaron / ⚠️ no configurados
-Sintaxis:         ✅ OK / ⚠️ {N} advertencias
-Reglas:           ✅ OK / ⚠️ {N} violaciones
+Tests:            ✅ passed / ❌ failed / ⚠️ not configured
+Syntax:           ✅ OK / ⚠️ {N} warnings
+Rules:            ✅ OK / ⚠️ {N} violations
 ──────────────────────────────────────────────
 ```
 
-Si los tests fallaron, recomendar no hacer commit hasta que pasen.
-Si solo hay advertencias de sintaxis o reglas, el commit puede proceder.
+If tests failed, recommend not committing until they pass.
+If there are only syntax or rule warnings, the commit can proceed.
 
-## Modos
+## Modes
 
-- **Default**: Ejecuta los 3 pasos completos.
-- **`--quick`**: Solo ejecuta tests (saltea validación de sintaxis y reglas). Útil cuando los archivos QuinotoSpec no cambiaron.
-- **`--skip-tests`**: Saltea tests del stack. Útil cuando solo se modificaron archivos de documentación o configuración.
+- **Default**: Runs all 3 steps fully.
+- **`--quick`**: Only runs tests (skips syntax validation and rules). Useful when QuinotoSpec files didn't change.
+- **`--skip-tests`**: Skips stack tests. Useful when only documentation or configuration files were modified.
 
-## Precondiciones
+## Preconditions
 
-- `.quinoto-spec/discovery/` debe existir (ejecutar `@quinotospec.discovery` primero).
-- Si no existe discovery, el workflow muestra advertencia y solo ejecuta validación de sintaxis + reglas.
+- `.quinoto-spec/discovery/` must exist (run `@quinotospec.discovery` first).
+- If discovery doesn't exist, the workflow shows a warning and only runs syntax validation + rules.

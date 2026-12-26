@@ -1,190 +1,190 @@
 ---
 name: quinotospec-apply
-description: aplicar la tarea correspondiente
+description: apply the corresponding task
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.apply` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.apply` command delegates here by file.
 
 # Skill: Apply
 
-[INSTRUCCIÓN MAESTRA]
-Debes ejecutar la tarea técnica especificada por el usuario y documentar EXACTAMENTE los cambios realizados en el archivo de registro.
+[MASTER INSTRUCTION]
+You must execute the technical task specified by the user and document EXACTLY the changes made in the log file.
 
 ## Extension hooks
 
-Consulta `before_apply` y `after_apply` con `extension_manager.py hooks --point <point> --json`. Ejecuta únicamente hooks automáticos con `--run --yes`; un fallo bloquea el cierre y se registra en evidencia.
+Check `before_apply` and `after_apply` with `extension_manager.py hooks --point <point> --json`. Run only automatic hooks with `--run --yes`; a failure blocks closure and is recorded in evidence.
 
-**Tarea a realizar:**
+**Task to perform:**
 `{{TASK_ID}}` — {{TASK_DESCRIPTION}}
 
-**Opciones opcionales de aislamiento:**
-- `USE_WORKTREE`: por defecto `false`; el usuario puede activarlo con `--worktree`.
-- `WORKTREE_PATH`: ruta opcional, activada con `--worktree-path`.
-- `BASE_REF`: referencia base explícita para crear el worktree; no la adivines.
-- Si `USE_WORKTREE=true`, invoca `quinotospec-worktree` y realiza todos los cambios, tests, changelog y mark-done dentro del worktree resultante.
+**Optional isolation options:**
+- `USE_WORKTREE`: defaults to `false`; the user can enable it with `--worktree`.
+- `WORKTREE_PATH`: optional path, enabled with `--worktree-path`.
+- `BASE_REF`: explicit base reference for creating the worktree; do not guess it.
+- If `USE_WORKTREE=true`, invoke `quinotospec-worktree` and make all changes, tests, changelog and mark-done inside the resulting worktree.
 
-**Contexto Global OBLIGATORIO:**
-Antes de realizar cualquier cambio:
-1. Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` y detén el workflow ante errores.
-2. Consulta `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json`; localiza el `canonical_id` de `{{TASK_ID}}` y usa `story_id` como contexto, sin derivar la story por número.
-3. Lee el archivo `*_tasks.md` que contiene la tarea, la story asociada y la proposal.md de la propuesta.
-4. Lee `.quinoto-spec/discovery/` para comprender el estado actual del proyecto (especialmente `01-stack-profile.md` para conocer el stack, comandos de test y convenciones).
-4b. **Specs vigentes**: si existe `.quinoto-spec/specs/`, lee los `spec.md` de los dominios afectados por la tarea (según `Servicios Afectados` de la propuesta o el dominio de la story) y verifica que la implementación se alinee con los requirements consolidados; si hay contradicción, detén el Apply y solicita actualizar el spec (vía delta-specs en la propuesta) o una enmienda explícita.
-4c. **Implementation Readiness (Elephant-Goldfish)**: verifica que la tarea/propuesta declaren archivos objetivo, comando de test y criterios de aceptación verificables. Si falta alguno y el track no es `quick_fix`, detén el Apply y pide completar el DoR (o registra la excepción en `.quinoto-spec/reviews/{{TASK_ID}}-readiness.md`).
-5. **Routing de complejidad**: ejecuta `python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files {N} --services {N} --json`. Si el track resultante es `quick_fix`, sugiere `/quinotospec.fix`; si es `simple`, sugiere `/quinotospec.quick-dev` en lugar de este workflow.
-6. Asegúrate de que esta tarea contribuya coherentemente a la arquitectura global.
-7. Si existe `.quinoto-spec/constitution.md` con estado `active`, lee sus principios y verifica que la tarea pueda cumplirlos; si no puede, detén el Apply y solicita una enmienda o decisión explícita.
+**MANDATORY Global Context:**
+Before making any changes:
+1. Run `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` and stop the workflow on errors.
+2. Consult `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json`; locate the `canonical_id` of `{{TASK_ID}}` and use `story_id` as context, without deriving the story by number.
+3. Read the `*_tasks.md` file containing the task, the associated story and the proposal's proposal.md.
+4. Read `.quinoto-spec/discovery/` to understand the current state of the project (especially `01-stack-profile.md` to learn the stack, test commands and conventions).
+4b. **Active specs**: if `.quinoto-spec/specs/` exists, read the `spec.md` files for the domains affected by the task (according to `Affected Services` in the proposal or the story's domain) and verify that the implementation aligns with the consolidated requirements; if there is a contradiction, stop the Apply and request updating the spec (via delta-specs in the proposal) or an explicit amendment.
+4c. **Implementation Readiness (Elephant-Goldfish)**: verify that the task/proposal declare target files, test command and verifiable acceptance criteria. If any are missing and the track is not `quick_fix`, stop the Apply and request completing the DoR (or register the exception in `.quinoto-spec/reviews/{{TASK_ID}}-readiness.md`).
+5. **Complexity routing**: run `python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files {N} --services {N} --json`. If the resulting track is `quick_fix`, suggest `/quinotospec.fix`; if it is `simple`, suggest `/quinotospec.quick-dev` instead of this workflow.
+6. Ensure this task coherently contributes to the overall architecture.
+7. If `.quinoto-spec/constitution.md` exists with `active` state, read its principles and verify the task can comply with them; if it cannot, stop the Apply and request an amendment or explicit decision.
 
-**Instrucciones de Ejecución:**
-1. **Confirmación requerida**: pregunta separadamente si se debe crear un branch nuevo y si se desea usar un worktree. Resuelve `BRANCH_NAME` y `BASE_REF`; no los inventes.
-2. **Constitution Gate**: si existe `.quinoto-spec/constitution.md` activo, verifica cada principio aplicable antes de modificar producción; si hay violación, detén el Apply.
-2b. **Human Approval Gate**: para configuración crítica, recuperación de archivo archivado u otra decisión humana, registra `.quinoto-spec/approvals/{{APPROVAL_ID}}.json` después de la confirmación explícita y valida `human-approval` con `rules_enforce.py --require-approval --approval-id {{APPROVAL_ID}} --approval-subject {{SUBJECT}} --approval-action apply`; una confirmación conversacional no basta.
-2c. **Specs Gate**: si existe `.quinoto-spec/specs/` para los dominios afectados, verifica que la tarea no contradiga los requirements consolidados; si la tarea implica un cambio de comportamiento respecto al spec vigente, asegúrate de que la propuesta incluya el `delta-specs/` correspondiente (ADDED/MODIFIED/REMOVED) o solicita actualizar el spec antes de continuar.
-2d. **Readiness Gate**: confirma que la tarea declara archivos objetivo, comando de test y criterios verificables; si no, detén el Apply (salvo `quick_fix`) y registra el faltante.
-3. **Worktree Gate (opcional)**: si `USE_WORKTREE=true` y el usuario confirma, invoca `quinotospec-worktree` con `TASK_ID`, `BRANCH_NAME`, `BASE_REF` y `WORKTREE_PATH` opcional. La skill reutiliza un aislamiento existente o crea uno seguro. Si el usuario lo rechaza, continúa en el checkout actual.
-4. Si `USE_WORKTREE=false` y el usuario confirmó crear un branch, usa `quinotospec-generate-github-branch`. Si `USE_WORKTREE=true`, no dupliques la creación del branch con `git checkout -b`.
-5. **Baseline y contexto**: después de crear o reutilizar un worktree, verifica su raíz, branch y disponibilidad de los artefactos; ejecuta la baseline de tests definida por `01-stack-profile.md`. Una baseline fallida bloquea TDD y activa `quinotospec-debug`.
-6. Si el cambio proviene de feedback de review, ejecuta primero `quinotospec-receive-review` y aplica solo los puntos verificados.
-7. **RED obligatorio**: para código de producción, ejecuta `quinotospec-tdd`, escribe el test mínimo y registra el fallo esperado antes de modificar producción. Guarda `.quinoto-spec/evidence/{{TASK_ID}}/tdd.json` y valida con `evidence_validate.py --kind tdd --require --json`.
-8. **GREEN mínimo**: implementa solo el comportamiento requerido, ejecuta el test focalizado y confirma que pasa.
-9. **REFACTOR**: mejora la estructura sin cambiar el comportamiento y vuelve a ejecutar los tests afectados.
-10. Si aparece un fallo después de implementar, cambia a `quinotospec-debug`; registra `.quinoto-spec/evidence/{{TASK_ID}}/debug.json` y valida con `evidence_validate.py --kind debug --require --json` antes del hotfix.
-11. **Verificación de Criterios de Aceptación (DoD)**: revisa uno a uno los criterios definidos en la tarea/historia y asocia a cada uno un comando o evidencia.
-12. **Calidad del stack**: ejecuta tests, lint y typecheck disponibles usando `01-stack-profile.md`; corrige regresiones antes de continuar.
-13. Ejecuta `quinotospec-verify-before-done`, guarda `.quinoto-spec/evidence/{{TASK_ID}}/verify-before-done.json` y valida con `evidence_validate.py --kind verify-before-done --require --json`; no continúes al changelog si la evidencia no está fresca.
-14. **Revisión recomendada (opcional)**: si se creó un branch, sugiere `@quinotospec.review` con `TASK_ID={{TASK_ID}}` y `BRANCH_NAME={{BRANCH_NAME}}` antes de mergear.
+**Execution Instructions:**
+1. **Confirmation required**: ask separately whether to create a new branch and whether to use a worktree. Resolve `BRANCH_NAME` and `BASE_REF`; do not invent them.
+2. **Constitution Gate**: if `.quinoto-spec/constitution.md` is active, verify each applicable principle before modifying production; if there is a violation, stop the Apply.
+2b. **Human Approval Gate**: for critical configuration, archived file recovery or other human decisions, register `.quinoto-spec/approvals/{{APPROVAL_ID}}.json` after explicit confirmation and validate `human-approval` with `rules_enforce.py --require-approval --approval-id {{APPROVAL_ID}} --approval-subject {{SUBJECT}} --approval-action apply`; a conversational confirmation is not enough.
+2c. **Specs Gate**: if `.quinoto-spec/specs/` exists for affected domains, verify the task does not contradict consolidated requirements; if the task implies a behavioral change from the active spec, ensure the proposal includes the corresponding `delta-specs/` (ADDED/MODIFIED/REMOVED) or request updating the spec before continuing.
+2d. **Readiness Gate**: confirm the task declares target files, test command and verifiable criteria; if not, stop the Apply (except for `quick_fix`) and register the missing element.
+3. **Worktree Gate (optional)**: if `USE_WORKTREE=true` and the user confirms, invoke `quinotospec-worktree` with `TASK_ID`, `BRANCH_NAME`, `BASE_REF` and optional `WORKTREE_PATH`. The skill reuses existing isolation or creates a secure one. If the user rejects it, continue in the current checkout.
+4. If `USE_WORKTREE=false` and the user confirmed creating a branch, use `quinotospec-generate-github-branch`. If `USE_WORKTREE=true`, do not duplicate branch creation with `git checkout -b`.
+5. **Baseline and context**: after creating or reusing a worktree, verify its root, branch and artifact availability; run the test baseline defined by `01-stack-profile.md`. A failed baseline blocks TDD and triggers `quinotospec-debug`.
+6. If the change comes from review feedback, first run `quinotospec-receive-review` and apply only verified points.
+7. **MANDATORY RED**: for production code, run `quinotospec-tdd`, write the minimal test and record the expected failure before modifying production. Save `.quinoto-spec/evidence/{{TASK_ID}}/tdd.json` and validate with `evidence_validate.py --kind tdd --require --json`.
+8. **Minimal GREEN**: implement only the required behavior, run the focused test and confirm it passes.
+9. **REFACTOR**: improve the structure without changing behavior and re-run affected tests.
+10. If a failure appears after implementing, switch to `quinotospec-debug`; register `.quinoto-spec/evidence/{{TASK_ID}}/debug.json` and validate with `evidence_validate.py --kind debug --require --json` before hotfixing.
+11. **Acceptance Criteria Verification (DoD)**: review each criterion defined in the task/story and associate a command or evidence to each one.
+12. **Stack quality**: run available tests, lint and typecheck using `01-stack-profile.md`; fix regressions before continuing.
+13. Run `quinotospec-verify-before-done`, save `.quinoto-spec/evidence/{{TASK_ID}}/verify-before-done.json` and validate with `evidence_validate.py --kind verify-before-done --require --json`; do not continue to changelog if evidence is not fresh.
+14. **Recommended review (optional)**: if a branch was created, suggest `@quinotospec.review` with `TASK_ID={{TASK_ID}}` and `BRANCH_NAME={{BRANCH_NAME}}` before merging.
 
-Para documentación, configuración o migración sin comportamiento ejecutable, reemplaza el gate RED por una validación determinista equivalente y documenta la excepción. No implementes en el checkout original después de activar un worktree.
+For documentation, configuration or migration without executable behavior, replace the RED gate with an equivalent deterministic validation and document the exception. Do not implement in the original checkout after activating a worktree.
 
-**Instrucciones de Documentación (Changelog):**
-Una vez aplicados los cambios, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Tarea: {{TASK_ID}} — {{TASK_DESCRIPTION}}
-- **Resumen**:
-  - Lista de archivos modificados con el siguiente formato por cada uno:
-    - `ruta/relativa/al/archivo` — [creado | modificado | eliminado] — motivo del cambio
-  - Resumen técnico de la solución implementada.
-  - Estado de los criterios de aceptación (DoD): ✅ cumplidos / ⚠️ excepciones documentadas.
+**Documentation Instructions (Changelog):**
+Once changes are applied, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: Task: {{TASK_ID}} — {{TASK_DESCRIPTION}}
+- **Summary**:
+  - List of modified files with the following format for each:
+    - `relative/path/to/file` — [created | modified | deleted] — reason for the change
+  - Technical summary of the implemented solution.
+  - Acceptance criteria status (DoD): ✅ met / ⚠️ documented exceptions.
 
-**Instrucción Final OBLIGATORIA (Mark Done):**
-Una vez completado y documentado el changelog, DEBES ejecutar la skill `quinotospec-mark-done` pasando:
-- `TASK_ID`: el ID de la tarea completada.
-Esto actualizará el estado de la tarea, la historia y la propuesta correspondiente.
+**MANDATORY Final Instruction (Mark Done):**
+Once completed and the changelog is documented, you MUST run the `quinotospec-mark-done` skill passing:
+- `TASK_ID`: the ID of the completed task.
+This will update the state of the task, story and corresponding proposal.
 
-IMPORTANTE: Los pasos de documentación y mark-done son OBLIGATORIOS. No termines la ejecución sin completarlos.
-
----
-
-## Resolucion de Conflictos
-
-Si durante la implementacion detectas conflictos con codigo existente:
-
-### Conflicto de Merge
-1. **NO fuerces** la implementacion sobre codigo existente
-2. Identifica el conflicto: "El archivo X tiene implementacion incompatible con la tarea"
-3. Opciones a presentar al usuario:
-   - **Preservar existente**: No aplicar cambios que sobreescriben codigo existente
-   - **Merge manual**: Mostrar las diferencias y pedir decision linea por linea
-   - **Crear nueva tarea**: Si el conflicto requiere refactor previo, sugiere crear una tarea de desbloqueo
-4. Documenta el conflicto en el changelog
-
-### Conflicto de Arquitectura
-Si la tarea contradice la arquitectura documentada en `03-architecture.md`:
-1. **DETEN** la implementacion
-2. Reporta: "La tarea requiere cambiar {componente} que segun la arquitectura actual es {patron}. ¿Actualizar la arquitectura o adaptar la tarea?"
-3. Espera decision del usuario antes de continuar
+IMPORTANT: The documentation and mark-done steps are MANDATORY. Do not finish execution without completing them.
 
 ---
 
-## Rollback Automatico
+## Conflict Resolution
 
-Si los tests fallan despues de implementar cambios:
+If during implementation you detect conflicts with existing code:
 
-1. **Intentar corrección automática** (máximo 2 intentos):
-   - Si el failure es claro (typo, import faltante), intenta corregir directamente.
-2. **Si persiste el fallo**, ejecutar skill `quinotospec-rollback`:
-   - La skill revierte los cambios, documenta el error, y reporta al usuario.
-   - NO marcar la tarea como completada.
-   - Sugerir crear una tarea de debugging.
+### Merge Conflict
+1. **Do NOT force** implementation over existing code
+2. Identify the conflict: "File X has implementation incompatible with the task"
+3. Options to present to the user:
+   - **Preserve existing**: Do not apply changes that overwrite existing code
+   - **Manual merge**: Show the differences and ask for line-by-line decision
+   - **Create new task**: If the conflict requires prior refactoring, suggest creating an unblocking task
+4. Document the conflict in the changelog
+
+### Architecture Conflict
+If the task contradicts the architecture documented in `03-architecture.md`:
+1. **STOP** the implementation
+2. Report: "The task requires changing {component} which according to the current architecture is {pattern}. Update the architecture or adapt the task?"
+3. Wait for user decision before continuing
 
 ---
 
-## Sugerencia de Siguiente Tarea
+## Automatic Rollback
 
-Después de completar una tarea y ejecutar `quinotospec-mark-done`, DEBES buscar y sugerir la siguiente tarea a ejecutar:
+If tests fail after implementing changes:
 
-1. **Lee el contrato normalizado**: usa `contract.py inspect --root . --json` y localiza la relación `story_id` de `{{TASK_ID}}`.
-2. **Encuentra la siguiente tarea**:
-   - Recorre las tareas del archivo `*_tasks.md` en orden por `canonical_id`.
-   - Una tarea está lista si su estado normalizado es `pending` y todas sus dependencias están `completed`.
-   - La primera tarea que cumpla estas condiciones es la siguiente.
+1. **Try automatic correction** (maximum 2 attempts):
+   - If the failure is clear (typo, missing import), try to fix it directly.
+2. **If the failure persists**, run skill `quinotospec-rollback`:
+   - The skill reverts changes, documents the error, and reports to the user.
+   - Do NOT mark the task as completed.
+   - Suggest creating a debugging task.
 
-3. **Formula la sugerencia**:
-   - Si hay una siguiente tarea: *"¿Deseas continuar con la tarea `{{NEXT_TASK_ID}}` — {{NEXT_TASK_TITLE}}?"*
-   - Si no hay más tareas en esa story: *"No hay más tareas pendientes en esta story. ¿Deseas continuar con otra user story de la propuesta?"*
-   - Si todas las tareas de la propuesta están completas: *"¡Felicidades! Todas las tareas de la propuesta '{{PROPOSAL_SLUG}}' han sido completadas."*
+---
 
-**Nota**: Si el archivo de tareas no existe o no se puede determinar la siguiente tarea, omite esta sugerencia silenciosamente.
+## Next Task Suggestion
+
+After completing a task and running `quinotospec-mark-done`, you MUST search for and suggest the next task to execute:
+
+1. **Read the normalized contract**: use `contract.py inspect --root . --json` and locate the `story_id` relationship of `{{TASK_ID}}`.
+2. **Find the next task**:
+   - Go through the tasks in the `*_tasks.md` file in `canonical_id` order.
+   - A task is ready if its normalized state is `pending` and all its dependencies are `completed`.
+   - The first task meeting these conditions is the next one.
+
+3. **Formulate the suggestion**:
+   - If there is a next task: *"Would you like to continue with task `{{NEXT_TASK_ID}}` — {{NEXT_TASK_TITLE}}?"*
+   - If there are no more tasks in that story: *"There are no more pending tasks in this story. Would you like to continue with another user story from the proposal?"*
+   - If all tasks in the proposal are complete: *"Congratulations! All tasks in proposal '{{PROPOSAL_SLUG}}' have been completed."*
+
+**Note**: If the task file does not exist or the next task cannot be determined, skip this suggestion silently.
 
 
-## Routing de complejidad
+## Complexity routing
 
-Antes de implementar, ejecuta `python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files {N} --services {N} --json`. Si el track resultante es `quick_fix`, sugiere `/quinotospec.fix`; si es `simple`, sugiere `/quinotospec.quick-dev` en lugar de este workflow.
+Before implementing, run `python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files {N} --services {N} --json`. If the resulting track is `quick_fix`, suggest `/quinotospec.fix`; if it is `simple`, suggest `/quinotospec.quick-dev` instead of this workflow.
 
-**Tarea a realizar:**
+**Task to perform:**
 `{{TASK_ID}}` — {{TASK_DESCRIPTION}}
 
-**Opciones opcionales de aislamiento:**
-- `USE_WORKTREE`: por defecto `false`; el usuario puede activarlo con `--worktree`.
-- `WORKTREE_PATH`: ruta opcional, activada con `--worktree-path`.
-- `BASE_REF`: referencia base explícita para crear el worktree; no la adivines.
-- Si `USE_WORKTREE=true`, invoca `quinotospec-worktree` y realiza todos los cambios, tests, changelog y mark-done dentro del worktree resultante.
+**Optional isolation options:**
+- `USE_WORKTREE`: defaults to `false`; the user can enable it with `--worktree`.
+- `WORKTREE_PATH`: optional path, enabled with `--worktree-path`.
+- `BASE_REF`: explicit base reference for creating the worktree; do not guess it.
+- If `USE_WORKTREE=true`, invoke `quinotospec-worktree` and make all changes, tests, changelog and mark-done inside the resulting worktree.
 
-**Contexto Global OBLIGATORIO:**
-Antes de realizar cualquier cambio:
-1. Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` y detén el workflow ante errores.
-2. Consulta `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json`; localiza el `canonical_id` de `{{TASK_ID}}` y usa `story_id` como contexto, sin derivar la story por número.
-3. Lee el archivo `*_tasks.md` que contiene la tarea, la story asociada y la proposal.md de la propuesta.
-4. Lee `.quinoto-spec/discovery/` para comprender el estado actual del proyecto (especialmente `01-stack-profile.md` para conocer el stack, comandos de test y convenciones).
-4b. **Specs vigentes**: si existe `.quinoto-spec/specs/`, lee los `spec.md` de los dominios afectados y verifica que la implementación se alinee con los requirements consolidados; si hay contradicción, detén el Apply y solicita actualizar el spec (vía delta-specs) o una enmienda explícita.
-4c. **Implementation Readiness (Elephant-Goldfish)**: verifica que la tarea/propuesta declaren archivos objetivo, comando de test y criterios de aceptación verificables. Si falta alguno y el track no es `quick_fix`, detén el Apply y pide completar el DoR (o registra la excepción en `.quinoto-spec/reviews/{{TASK_ID}}-readiness.md`).
-5. Asegúrate de que esta tarea contribuya coherentemente a la arquitectura global.
-6. Si existe `.quinoto-spec/constitution.md` con estado `active`, lee sus principios y verifica que la tarea pueda cumplirlos; si no puede, detén el Apply y solicita una enmienda o decisión explícita.
+**MANDATORY Global Context:**
+Before making any changes:
+1. Run `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` and stop the workflow on errors.
+2. Consult `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json`; locate the `canonical_id` of `{{TASK_ID}}` and use `story_id` as context, without deriving the story by number.
+3. Read the `*_tasks.md` file containing the task, the associated story and the proposal's proposal.md.
+4. Read `.quinoto-spec/discovery/` to understand the current state of the project (especially `01-stack-profile.md` to learn the stack, test commands and conventions).
+4b. **Active specs**: if `.quinoto-spec/specs/` exists, read the `spec.md` files for affected domains and verify that the implementation aligns with the consolidated requirements; if there is a contradiction, stop the Apply and request updating the spec (via delta-specs) or an explicit amendment.
+4c. **Implementation Readiness (Elephant-Goldfish)**: verify that the task/proposal declare target files, test command and verifiable acceptance criteria. If any are missing and the track is not `quick_fix`, stop the Apply and request completing the DoR (or register the exception in `.quinoto-spec/reviews/{{TASK_ID}}-readiness.md`).
+5. Ensure this task coherently contributes to the overall architecture.
+6. If `.quinoto-spec/constitution.md` exists with `active` state, read its principles and verify the task can comply with them; if it cannot, stop the Apply and request an amendment or explicit decision.
 
-**Instrucciones de Ejecución:**
-1. **Confirmación requerida**: pregunta separadamente si se debe crear un branch nuevo y si se desea usar un worktree. Resuelve `BRANCH_NAME` y `BASE_REF`; no los inventes.
-2. **Constitution Gate**: si existe `.quinoto-spec/constitution.md` activo, verifica cada principio aplicable antes de modificar producción; si hay violación, detén el Apply.
-2c. **Specs Gate**: si existe `.quinoto-spec/specs/` para los dominios afectados, verifica que la tarea no contradiga los requirements consolidados; si la tarea implica un cambio de comportamiento respecto al spec vigente, asegúrate de que la propuesta incluya el `delta-specs/` correspondiente (ADDED/MODIFIED/REMOVED) o solicita actualizar el spec antes de continuar.
-2d. **Readiness Gate**: confirma que la tarea declara archivos objetivo, comando de test y criterios verificables; si no, detén el Apply (salvo `quick_fix`) y registra el faltante.
-2b. **Human Approval Gate**: para configuración crítica, recuperación de archivo archivado u otra decisión humana, registra `.quinoto-spec/approvals/{{APPROVAL_ID}}.json` después de la confirmación explícita y valida `human-approval` con `rules_enforce.py --require-approval --approval-id {{APPROVAL_ID}} --approval-subject {{SUBJECT}} --approval-action apply`; una confirmación conversacional no basta.
-3. **Worktree Gate (opcional)**: si `USE_WORKTREE=true` y el usuario confirma, invoca `quinotospec-worktree` con `TASK_ID`, `BRANCH_NAME`, `BASE_REF` y `WORKTREE_PATH` opcional. La skill reutiliza un aislamiento existente o crea uno seguro. Si el usuario lo rechaza, continúa en el checkout actual.
-4. Si `USE_WORKTREE=false` y el usuario confirmó crear un branch, usa `quinotospec-generate-github-branch`. Si `USE_WORKTREE=true`, no dupliques la creación del branch con `git checkout -b`.
-5. **Baseline y contexto**: después de crear o reutilizar un worktree, verifica su raíz, branch y disponibilidad de los artefactos; ejecuta la baseline de tests definida por `01-stack-profile.md`. Una baseline fallida bloquea TDD y activa `quinotospec-debug`.
-6. Si el cambio proviene de feedback de review, ejecuta primero `quinotospec-receive-review` y aplica solo los puntos verificados.
-7. **RED obligatorio**: para código de producción, ejecuta `quinotospec-tdd`, escribe el test mínimo y registra el fallo esperado antes de modificar producción. Guarda `.quinoto-spec/evidence/{{TASK_ID}}/tdd.json` y valida con `evidence_validate.py --kind tdd --require --json`.
-8. **GREEN mínimo**: implementa solo el comportamiento requerido, ejecuta el test focalizado y confirma que pasa.
-9. **REFACTOR**: mejora la estructura sin cambiar el comportamiento y vuelve a ejecutar los tests afectados.
-10. Si aparece un fallo después de implementar, cambia a `quinotospec-debug`; registra `.quinoto-spec/evidence/{{TASK_ID}}/debug.json` y valida con `evidence_validate.py --kind debug --require --json` antes del hotfix.
-11. **Verificación de Criterios de Aceptación (DoD)**: revisa uno a uno los criterios definidos en la tarea/historia y asocia a cada uno un comando o evidencia.
-12. **Calidad del stack**: ejecuta tests, lint y typecheck disponibles usando `01-stack-profile.md`; corrige regresiones antes de continuar.
-13. Ejecuta `quinotospec-verify-before-done`, guarda `.quinoto-spec/evidence/{{TASK_ID}}/verify-before-done.json` y valida con `evidence_validate.py --kind verify-before-done --require --json`; no continúes al changelog si la evidencia no está fresca.
-14. **Revisión recomendada (opcional)**: si se creó un branch, sugiere `@quinotospec.review` con `TASK_ID={{TASK_ID}}` y `BRANCH_NAME={{BRANCH_NAME}}` antes de mergear.
+**Execution Instructions:**
+1. **Confirmation required**: ask separately whether to create a new branch and whether to use a worktree. Resolve `BRANCH_NAME` and `BASE_REF`; do not invent them.
+2. **Constitution Gate**: if `.quinoto-spec/constitution.md` is active, verify each applicable principle before modifying production; if there is a violation, stop the Apply.
+2c. **Specs Gate**: if `.quinoto-spec/specs/` exists for affected domains, verify the task does not contradict consolidated requirements; if the task implies a behavioral change from the active spec, ensure the proposal includes the corresponding `delta-specs/` (ADDED/MODIFIED/REMOVED) or request updating the spec before continuing.
+2d. **Readiness Gate**: confirm the task declares target files, test command and verifiable criteria; if not, stop the Apply (except for `quick_fix`) and register the missing element.
+2b. **Human Approval Gate**: for critical configuration, archived file recovery or other human decisions, register `.quinoto-spec/approvals/{{APPROVAL_ID}}.json` after explicit confirmation and validate `human-approval` with `rules_enforce.py --require-approval --approval-id {{APPROVAL_ID}} --approval-subject {{SUBJECT}} --approval-action apply`; a conversational confirmation is not enough.
+3. **Worktree Gate (optional)**: if `USE_WORKTREE=true` and the user confirms, invoke `quinotospec-worktree` with `TASK_ID`, `BRANCH_NAME`, `BASE_REF` and optional `WORKTREE_PATH`. The skill reuses existing isolation or creates a secure one. If the user rejects it, continue in the current checkout.
+4. If `USE_WORKTREE=false` and the user confirmed creating a branch, use `quinotospec-generate-github-branch`. If `USE_WORKTREE=true`, do not duplicate branch creation with `git checkout -b`.
+5. **Baseline and context**: after creating or reusing a worktree, verify its root, branch and artifact availability; run the test baseline defined by `01-stack-profile.md`. A failed baseline blocks TDD and triggers `quinotospec-debug`.
+6. If the change comes from review feedback, first run `quinotospec-receive-review` and apply only verified points.
+7. **MANDATORY RED**: for production code, run `quinotospec-tdd`, write the minimal test and record the expected failure before modifying production. Save `.quinoto-spec/evidence/{{TASK_ID}}/tdd.json` and validate with `evidence_validate.py --kind tdd --require --json`.
+8. **Minimal GREEN**: implement only the required behavior, run the focused test and confirm it passes.
+9. **REFACTOR**: improve the structure without changing behavior and re-run affected tests.
+10. If a failure appears after implementing, switch to `quinotospec-debug`; register `.quinoto-spec/evidence/{{TASK_ID}}/debug.json` and validate with `evidence_validate.py --kind debug --require --json` before hotfixing.
+11. **Acceptance Criteria Verification (DoD)**: review each criterion defined in the task/story and associate a command or evidence to each one.
+12. **Stack quality**: run available tests, lint and typecheck using `01-stack-profile.md`; fix regressions before continuing.
+13. Run `quinotospec-verify-before-done`, save `.quinoto-spec/evidence/{{TASK_ID}}/verify-before-done.json` and validate with `evidence_validate.py --kind verify-before-done --require --json`; do not continue to changelog if evidence is not fresh.
+14. **Recommended review (optional)**: if a branch was created, suggest `@quinotospec.review` with `TASK_ID={{TASK_ID}}` and `BRANCH_NAME={{BRANCH_NAME}}` before merging.
 
-Para documentación, configuración o migración sin comportamiento ejecutable, reemplaza el gate RED por una validación determinista equivalente y documenta la excepción. No implementes en el checkout original después de activar un worktree.
+For documentation, configuration or migration without executable behavior, replace the RED gate with an equivalent deterministic validation and document the exception. Do not implement in the original checkout after activating a worktree.
 
-**Instrucciones de Documentación (Changelog):**
-Una vez aplicados los cambios, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Tarea: {{TASK_ID}} — {{TASK_DESCRIPTION}}
-- **Resumen**:
-  - Lista de archivos modificados con el siguiente formato por cada uno:
-    - `ruta/relativa/al/archivo` — [creado | modificado | eliminado] — motivo del cambio
-  - Resumen técnico de la solución implementada.
-  - Estado de los criterios de aceptación (DoD): ✅ cumplidos / ⚠️ excepciones documentadas.
+**Documentation Instructions (Changelog):**
+Once changes are applied, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: Task: {{TASK_ID}} — {{TASK_DESCRIPTION}}
+- **Summary**:
+  - List of modified files with the following format for each:
+    - `relative/path/to/file` — [created | modified | deleted] — reason for the change
+  - Technical summary of the implemented solution.
+  - Acceptance criteria status (DoD): ✅ met / ⚠️ documented exceptions.
 
-**Instrucción Final OBLIGATORIA (Mark Done):**
-Una vez completado y documentado el changelog, DEBES ejecutar la skill `quinotospec-mark-done` pasando:
-- `TASK_ID`: el ID de la tarea completada.
-Esto actualizará el estado de la tarea, la historia y la propuesta correspondiente.
+**MANDATORY Final Instruction (Mark Done):**
+Once completed and the changelog is documented, you MUST run the `quinotospec-mark-done` skill passing:
+- `TASK_ID`: the ID of the completed task.
+This will update the state of the task, story and corresponding proposal.
 
-IMPORTANTE: Los pasos de documentación y mark-done son OBLIGATORIOS. No termines la ejecución sin completarlos.
+IMPORTANT: The documentation and mark-done steps are MANDATORY. Do not finish execution without completing them.
 
 ---

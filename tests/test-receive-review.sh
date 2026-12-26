@@ -25,19 +25,19 @@ else
     fail "review workflow missing"
 fi
 
-if grep -qi "no.*acuerdo performativo\|acuerdo performativo" "$SKILL" && grep -qi "no aceptes comentarios sin verificarlos" "$SKILL"; then
+if grep -qi "performative agreement" "$SKILL" && grep -qi "Don't accept comments without verifying" "$SKILL"; then
     pass "forbidden performative responses"
 else
     fail "forbidden performative responses missing"
 fi
 
-if grep -q "Source-Specific Handling" "$SKILL" && grep -q "Human partner" "$SKILL" && grep -q "Reviewer externo" "$SKILL"; then
+if grep -q "Source-Specific Handling" "$SKILL" && grep -q "Human partner" "$SKILL" && grep -q "External reviewer" "$SKILL"; then
     pass "source-specific feedback handling"
 else
     fail "source-specific feedback handling missing"
 fi
 
-if grep -Fq 'If reviewer suggests “implementing properly”, grep codebase for actual usage first.' "$SKILL" && grep -q "YAGNI Check" "$SKILL"; then
+if grep -q 'If reviewer suggests.*implementing properly.*grep codebase' "$SKILL" && grep -q "YAGNI Check" "$SKILL"; then
     pass "YAGNI check"
 else
     fail "YAGNI check missing"
@@ -54,7 +54,7 @@ for step in READ UNDERSTAND VERIFY EVALUATE RESPOND IMPLEMENT; do
     fi
 done
 
-if grep -q "Fixed\\. \[Brief description\]" "$SKILL" && grep -q "No agregues agradecimientos" "$SKILL"; then
+if grep -q "Fixed\\. \[Brief description\]" "$SKILL" && grep -q "Don't add thanks" "$SKILL"; then
     pass "correct feedback acknowledgment"
 else
     fail "correct feedback acknowledgment missing"

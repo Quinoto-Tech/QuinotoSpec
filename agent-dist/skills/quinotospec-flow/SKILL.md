@@ -1,176 +1,176 @@
 ---
 name: quinotospec-flow
-description: Orquestador Enterprise — encadena el SDLC completo con constitution gates, compliance y aprobación humana estructurada.
+description: Enterprise orchestrator — chains the full SDLC with constitution gates, compliance, and structured human approval.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.flow` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.flow` command delegates here by file.
 
 # Skill: Flow
 
-[INSTRUCCIÓN MAESTRA]
-Debes orquestar el ciclo completo de desarrollo para un cambio de complejidad **Enterprise**. Este workflow NO duplica lógica de los workflows que encadena: su única función es decidir qué comando va a cada paso, verificar los gates bloqueantes entre fases y registrar `ultimo_paso_completado` en el archivo de la propuesta para permitir reanudación.
+[MASTER INSTRUCTION]
+You must orchestrate the complete development cycle for an **Enterprise** complexity change. This workflow does NOT duplicate logic from the workflows it chains: its sole function is to decide which command goes at each step, verify blocking gates between phases, and record `last_step_completed` in the proposal file to allow resumption.
 
-**Cuándo usar este workflow:**
+**When to use this workflow:**
 
-- El `quinotospec-complexity-router` clasificó el cambio como `enterprise` (más de 10 archivos, más de 2 servicios, contexto regulado/compliance)
-- El usuario fuerza `--override enterprise` aceptando el ceremonial completo
-- Multi-team, migraciones mayores o dominios regulados (PCI, HIPAA, GDPR)
+- The `quinotospec-complexity-router` classified the change as `enterprise` (more than 10 files, more than 2 services, regulated/compliance context)
+- The user forces `--override enterprise` accepting the full ceremonial
+- Multi-team, major migrations, or regulated domains (PCI, HIPAA, GDPR)
 
-**Cuándo NO usar este workflow:**
+**When NOT to use this workflow:**
 
-- El router devuelve `complex` -> usar `/quinotospec.create-proposal` directamente
-- Cambios de 2-3 archivos -> `/quinotospec.quick-dev`
-- Cambios de 1 archivo -> `/quinotospec.fix`
+- The router returns `complex` -> use `/quinotospec.create-proposal` directly
+- 2-3 file changes -> `/quinotospec.quick-dev`
+- 1 file changes -> `/quinotospec.fix`
 
-**Parámetros:**
+**Parameters:**
 
-| Parámetro | Requerido | Descripción |
-|-----------|-----------|-------------|
-| Descripción del cambio | Sí | Qué hay que hacer y por qué |
-| `--files` `N` | No | Archivos estimados (para re-ejecutar el router) |
-| `--services` `N` | No | Servicios afectados |
-| `--override enterprise` | No | Fuerza el track Enterprise |
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| Change description | Yes | What needs to be done and why |
+| `--files` `N` | No | Estimated files (to re-run the router) |
+| `--services` `N` | No | Affected services |
+| `--override enterprise` | No | Forces the Enterprise track |
 
-**Invocación:**
+**Invocation:**
 
 ```bash
-@quinotospec.flow "Migración multi-servicio del módulo de pagos a un contexto PCI"
-@quinotospec.flow --files 30 --services 3 --regulated "Refactor del stack de datos"
+@quinotospec.flow "Multi-service migration of the payments module to a PCI context"
+@quinotospec.flow --files 30 --services 3 --regulated "Data stack refactor"
 ```
 
 ---
 
-## Paso 0 — Preflight y routing
+## Step 0 — Preflight and routing
 
-1. Ejecutar el router con los datos del cambio:
+1. Run the router with the change data:
 
    ```bash
    python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files {N} --services {N} --regulated --json
    ```
 
-   Si el track no es `enterprise`, detener y derivar al workflow recomendado.
-2. Ejecutar `/quinotospec.validate --strict` para pre-pillar estado inválido del proyecto.
-3. Ejecutar `quinotospec-conflict-detector` contra las propuestas activas: si hay solapamiento de archivos, servicios o dominios, detener y resolver el conflicto antes de avanzar.
+   If the track is not `enterprise`, stop and redirect to the recommended workflow.
+2. Run `/quinotospec.validate --strict` to pre-catch invalid project state.
+3. Run `quinotospec-conflict-detector` against active proposals: if there is overlap in files, services, or domains, stop and resolve the conflict before proceeding.
 
-## Paso 1 — Constitution gate (BLOQUEANTE)
+## Step 1 — Constitution gate (BLOCKING)
 
-1. Verificar `.quinoto-spec/constitution.md`: si no existe, ejecutar `/quinotospec.constitution` o registrar advertencia y decidir con el usuario.
-2. Si está en `active`, cada fase subsiguiente debe verificar sus principios aplicables antes de continuar.
-3. Si una decisión requiere cambio de constitución, detener y tramitar la enmienda con aprobación humana explícita.
+1. Check `.quinoto-spec/constitution.md`: if it does not exist, run `/quinotospec.constitution` or log a warning and decide with the user.
+2. If it is `active`, each subsequent phase must verify its applicable principles before continuing.
+3. If a decision requires a constitution change, stop and process the amendment with explicit human approval.
 
-## Paso 2 — Contexto (Discovery)
+## Step 2 — Context (Discovery)
 
-1. Verificar frescura de `.quinoto-spec/discovery/`: si los archivos tienen más de 30 días, ejecutar `/quinotospec.refresh-discovery`.
-2. Si no existe discovery, ejecutar `/quinotospec.discovery` completo.
-3. Verificar `08-product-and-agreements.md`: si solo tiene placeholders o está vacío, detener y pedir al usuario DoR/DoD (regla BLOQUEANTE de Product Agreement Check).
+1. Check freshness of `.quinoto-spec/discovery/`: if the files are older than 30 days, run `/quinotospec.refresh-discovery`.
+2. If no discovery exists, run the full `/quinotospec.discovery`.
+3. Check `08-product-and-agreements.md`: if it only has placeholders or is empty, stop and ask the user for DoR/DoD (BLOCKING Product Agreement Check rule).
 
-## Paso 3 — Propuesta
+## Step 3 — Proposal
 
-1. Ejecutar `/quinotospec.create-proposal`.
-2. Si el alcance es security-sensitive o regulado, ejecutar `/quinotospec.heimdallr` (STRIDE/DREAD) y adjuntar el resultado a la propuesta.
-3. Validar la propuesta con `/quinotospec-syntax-validate --type proposal --slug {SLUG} --strict`.
-4. Registrar `ultimo_paso_completado: propuesta` en el YAML de la propuesta.
+1. Run `/quinotospec.create-proposal`.
+2. If the scope is security-sensitive or regulated, run `/quinotospec.heimdallr` (STRIDE/DREAD) and attach the result to the proposal.
+3. Validate the proposal with `/quinotospec-syntax-validate --type proposal --slug {SLUG} --strict`.
+4. Record `last_step_completed: proposal` in the proposal YAML.
 
-## Paso 4 — Desglose
+## Step 4 — Breakdown
 
-1. Ejecutar `/quinotospec.create-user-stories`.
-2. Ejecutar `/quinotospec.create-tasks`.
-3. Verificar que cada ID (`US-MNEM-suffix-NNN`, `TSK-MNEM-suffix-NNN`) esté en el registro de prefijos y que la validación del contrato pase:
+1. Run `/quinotospec.create-user-stories`.
+2. Run `/quinotospec.create-tasks`.
+3. Verify that each ID (`US-MNEM-suffix-NNN`, `TSK-MNEM-suffix-NNN`) is in the prefix registry and that contract validation passes:
 
    ```bash
    python3 -B agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict
    ```
 
-4. Registrar `ultimo_paso_completado: tareas`.
+4. Record `last_step_completed: tasks`.
 
-## Paso 5 — Aprobación humana (BLOQUEANTE)
+## Step 5 — Human approval (BLOCKING)
 
-1. Antes de aplicar cualquier tarea, registrar `.quinoto-spec/approvals/{APPROVAL_ID}.json` con la decisión humana sobre la propuesta.
-2. El registro debe incluir `schema_version`, `approval_id`, `decision`, `subject`, `action`, `requested_by`, `decided_by`, `decided_at`, `rationale` y `scope`.
-3. Validar el registro con `rules_enforce.py --require-approval --approval-id {APPROVAL_ID}` y el validador read-only `agent-dist/skills/quinotospec-rules-enforce/approval_validate.py`. Una conversación o bandera CLI no sustituye el registro estructurado.
+1. Before applying any task, register `.quinoto-spec/approvals/{APPROVAL_ID}.json` with the human decision on the proposal.
+2. The record must include `schema_version`, `approval_id`, `decision`, `subject`, `action`, `requested_by`, `decided_by`, `decided_at`, `rationale`, and `scope`.
+3. Validate the record with `rules_enforce.py --require-approval --approval-id {APPROVAL_ID}` and the read-only validator `agent-dist/skills/quinotospec-rules-enforce/approval_validate.py`. A conversation or CLI flag does not substitute the structured record.
 
-## Paso 6 — Ejecución (loop por tarea)
+## Step 6 — Execution (loop per task)
 
-Para cada tarea en orden de dependencias:
+For each task in dependency order:
 
-1. Ejecutar `/quinotospec.apply` con la tarea.
-2. Aplicar `quinotospec-tdd`: RED obligatorio antes de código de producción.
-3. Si `USE_WORKTREE=true`, usar `quinotospec-worktree` con baseline limpia verificada.
-4. Si una prueba falla, cambiar a `quinotospec-debug`; si es un refactor Mjolnir, ejecutar backup verificable (Regla #10) antes de tocar código.
-5. Completar con `quinotospec-verify-before-done` y validar la evidencia:
+1. Run `/quinotospec.apply` with the task.
+2. Apply `quinotospec-tdd`: RED is mandatory before production code.
+3. If `USE_WORKTREE=true`, use `quinotospec-worktree` with a verified clean baseline.
+4. If a test fails, switch to `quinotospec-debug`; if it is a Mjolnir refactor, run a verifiable backup (Rule #10) before touching code.
+5. Complete with `quinotospec-verify-before-done` and validate the evidence:
 
    ```bash
    python3 -B agent-dist/skills/quinotospec-rules-enforce/evidence_validate.py validate --kind {KIND} --task-id {TASK_ID} --require --json
    ```
 
-6. Registrar `ultimo_paso_completado: tarea-{TASK_ID}` en el YAML de tareas.
+6. Record `last_step_completed: task-{TASK_ID}` in the tasks YAML.
 
-## Paso 7 — Compliance
+## Step 7 — Compliance
 
-1. Ejecutar `/quinotospec.metrics` para compliance del ciclo.
-2. Ejecutar `/quinotospec.tiwaz-rune` sobre el servicio tocado; adjuntar el reporte a la propuesta.
-3. Ejecutar `/quinotospec.pre-commit` para el check abierto.
+1. Run `/quinotospec.metrics` for cycle compliance.
+2. Run `/quinotospec.tiwaz-rune` on the touched service; attach the report to the proposal.
+3. Run `/quinotospec.pre-commit` for the open check.
 
-## Paso 8 — Cierre
+## Step 8 — Closure
 
-1. Ejecutar `/quinotospec.review` contra los criterios de aceptación de la propuesta.
-2. Ejecutar `/quinotospec.review-handoff` para generar la guía del revisor humano.
-3. Con revisión aprobada y registro de aprobación vigente, ejecutar `/quinotospec.archive`.
-4. Actualizar el changelog con `/quinotospec.update-changelog`.
-5. Después de cada paso que modifique código o documentación, ejecutar `quinotospec-blood-bond-monitor --check-only` (regla global).
+1. Run `/quinotospec.review` against the proposal acceptance criteria.
+2. Run `/quinotospec.review-handoff` to generate the human reviewer guide.
+3. With review approved and approval record in effect, run `/quinotospec.archive`.
+4. Update the changelog with `/quinotospec.update-changelog`.
+5. After each step that modifies code or documentation, run `quinotospec-blood-bond-monitor --check-only` (global rule).
 
-## Manejo de errores
+## Error handling
 
-- Cualquier gate bloqueante falla -> detener el flujo, reportar el gate exacto y el comando de corrección.
-- No aplicar hotfixes para cruzar gates; usar `/quinotospec.rollback` si el estado quedó inconsistente.
-- Interrupción -> reanudar desde `ultimo_paso_completado`, no repetir desde el Paso 0.
+- Any blocking gate fails -> stop the flow, report the exact gate and the correction command.
+- Do not apply hotfixes to cross gates; use `/quinotospec.rollback` if the state is inconsistent.
+- Interruption -> resume from `last_step_completed`, do not repeat from Step 0.
 
-## Reglas
+## Rules
 
-- Nada de lógica duplicada: cada fase delega en el workflow/skill propietario; si el contenido del paso difiere del workflow enlazado, gana el workflow enlazado.
-- Los gates `constitution`, `human-approval`, `tdd`, `verify-before-done` y `heimdallr` (si es regulado) no se omite ni con `--force`.
-- El registro de `ultimo_paso_completado` en `.quinoto-spec/` es obligatorio desde el Paso 3; sin él el flujo no es reanudable y se considera fallido.
-- Los gates `constitution`, `human-approval`, `tdd`, `verify-before-done` y `validate` no se omiten ni con `--force`; `--force` solo puede forzar el archivado según la regla BLOQUEANTE de Verificación Antes de Completar.
+- No duplicate logic: each phase delegates to the owning workflow/skill; if the step content differs from the linked workflow, the linked workflow wins.
+- The `constitution`, `human-approval`, `tdd`, `verify-before-done`, and `heimdallr` (if regulated) gates cannot be skipped even with `--force`.
+- Recording `last_step_completed` in `.quinoto-spec/` is mandatory from Step 3; without it the flow is not resumable and is considered failed.
+- The `constitution`, `human-approval`, `tdd`, `verify-before-done`, and `validate` gates cannot be skipped even with `--force`; `--force` can only force archiving per the BLOCKING Verify Before Done rule.
 
 
-## Cuando usar
+## When to use
 
-- El `quinotospec-complexity-router` clasificó el cambio como `enterprise` (más de 10 archivos, más de 2 servicios, contexto regulado)
-- El usuario fuerza `--override enterprise` aceptando el ceremonial completo
+- The `quinotospec-complexity-router` classified the change as `enterprise` (more than 10 files, more than 2 services, regulated context)
+- The user forces `--override enterprise` accepting the full ceremonial
 
-## Cuando NO usar
+## When NOT to use
 
-- Router devuelve `complex` -> `/quinotospec.create-proposal`
-- 2-3 archivos -> `/quinotospec.quick-dev`
-- 1 archivo -> `/quinotospec.fix`
+- Router returns `complex` -> `/quinotospec.create-proposal`
+- 2-3 files -> `/quinotospec.quick-dev`
+- 1 file -> `/quinotospec.fix`
 
-## Fases (gates bloqueantes entre fases)
+## Phases (blocking gates between phases)
 
-| Fase | Comando que despacha | Gate |
-|------|---------------------|------|
-| 0. Preflight | `/quinotospec.validate --strict` + router + `quinotospec-conflict-detector` | Sin conflictos, track Enterprise |
-| 1. Constitución | `/quinotospec.constitution` | Constitución activa y principios vigentes |
-| 2. Contexto | `/quinotospec.discovery` (o `refresh-discovery` si mayor a 30 días) | Discovery fresco + acuerdos de producto reales |
-| 3. Propuesta | `/quinotospec.create-proposal` (+ `/quinotospec.heimdallr` si es regulado) | Propuesta validada `--strict` |
-| 4. Desglose | `/quinotospec.create-user-stories` -> `/quinotospec.create-tasks` | Contrato validado + prefijos registrados |
-| 5. Aprobación humana | — | Approval JSON registrado y validado con `approval_validate.py` |
-| 6. Ejecución | Loop de `/quinotospec.apply` con TDD + worktree si aplica | Evidencia validada por tarea |
-| 7. Compliance | `/quinotospec.metrics` + `/quinotospec.tiwaz-rune` + `/quinotospec.pre-commit` | Reportes generados |
-| 8. Cierre | `/quinotospec.review` -> `review-handoff` -> `/quinotospec.archive` | Revisión y aprobación vigente |
+| Phase | Dispatched command | Gate |
+|-------|-------------------|------|
+| 0. Preflight | `/quinotospec.validate --strict` + router + `quinotospec-conflict-detector` | No conflicts, Enterprise track |
+| 1. Constitution | `/quinotospec.constitution` | Active constitution and valid principles |
+| 2. Context | `/quinotospec.discovery` (or `refresh-discovery` if older than 30 days) | Fresh discovery + real product agreements |
+| 3. Proposal | `/quinotospec.create-proposal` (+ `/quinotospec.heimdallr` if regulated) | Proposal validated `--strict` |
+| 4. Breakdown | `/quinotospec.create-user-stories` -> `/quinotospec.create-tasks` | Validated contract + registered prefixes |
+| 5. Human approval | — | Approval JSON registered and validated with `approval_validate.py` |
+| 6. Execution | Loop of `/quinotospec.apply` with TDD + worktree if applicable | Evidence validated per task |
+| 7. Compliance | `/quinotospec.metrics` + `/quinotospec.tiwaz-rune` + `/quinotospec.pre-commit` | Reports generated |
+| 8. Closure | `/quinotospec.review` -> `review-handoff` -> `/quinotospec.archive` | Review and valid approval |
 
-## Comportamiento clave
+## Key behavior
 
-- Cada fase **delega** en el workflow propietario: nunca duplica su lógica.
-- Registra `ultimo_paso_completado` en `.quinoto-spec/` desde la fase 3 para permitir reanudación sin repetir desde el Paso 0.
-- Los gates `constitution`, `human-approval`, `tdd`, `verify-before-done` y `validate` no se omiten ni con `--force`.
-- Falla de gate -> detener, reportar el gate y el comando de corrección; hotfixes para cruzar gates prohibidos (usar `/quinotospec.rollback` si hace falta).
+- Each phase **delegates** to the owning workflow: it never duplicates its logic.
+- Records `last_step_completed` in `.quinoto-spec/` from phase 3 to allow resumption without repeating from Step 0.
+- The `constitution`, `human-approval`, `tdd`, `verify-before-done`, and `validate` gates cannot be skipped even with `--force`.
+- Gate failure -> stop, report the gate and the correction command; hotfixes to cross gates are prohibited (use `/quinotospec.rollback` if needed).
 
-## Scripts y validadores
+## Scripts and validators
 
-| Gate | Comando |
+| Gate | Command |
 |------|---------|
-| Router Enterprise | `python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files {N} --services {N} --regulated --json` |
-| Contrato de artefactos | `python3 -B agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` |
-| Evidencia por tarea | `python3 -B agent-dist/skills/quinotospec-rules-enforce/evidence_validate.py validate --kind {KIND} --task-id {TASK_ID} --require --json` |
-| Aprobación humana | `python3 -B agent-dist/skills/quinotospec-rules-enforce/rules_enforce.py --require-approval --approval-id {APPROVAL_ID} --approval-subject {SUBJECT} --approval-action {ACTION}` |
-| Validación de registro de aprobación | `python3 -B agent-dist/skills/quinotospec-rules-enforce/approval_validate.py` |
+| Enterprise router | `python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files {N} --services {N} --regulated --json` |
+| Artifact contract | `python3 -B agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` |
+| Per-task evidence | `python3 -B agent-dist/skills/quinotospec-rules-enforce/evidence_validate.py validate --kind {KIND} --task-id {TASK_ID} --require --json` |
+| Human approval | `python3 -B agent-dist/skills/quinotospec-rules-enforce/rules_enforce.py --require-approval --approval-id {APPROVAL_ID} --approval-subject {SUBJECT} --approval-action {ACTION}` |
+| Approval record validation | `python3 -B agent-dist/skills/quinotospec-rules-enforce/approval_validate.py` |

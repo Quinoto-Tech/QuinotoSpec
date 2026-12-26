@@ -1,59 +1,59 @@
 ---
 name: quinotospec-verify-before-done
-description: Usar inmediatamente antes de marcar una tarea como completada para reclamar evidencia fresca y revisar el DoD.
+description: Use immediately before marking a task as completed to gather fresh evidence and review the DoD.
 ---
 
 # Skill: QuinotoSpec Verify Before Done
 
 ## Iron Law
 
-**No afirmes que una tarea está completada sin evidencia fresca de tests, lint, typecheck, criterios de aceptación aplicables y una pasada Goldfish del alcance.**
+**Do not assert that a task is completed without fresh evidence from tests, lint, typecheck, applicable acceptance criteria, and a Goldfish pass of the scope.**
 
-## Gate de seis pasos
+## Six-Step Gate
 
-1. **Identifica la tarea**: localiza su `canonical_id`, story y proposal mediante el contrato.
-2. **Revisa DoD**: enumera cada criterio y asocia evidencia concreta.
-3. **Ejecuta verificaciones**: usa el runner del stack para tests, lint y typecheck disponibles.
-4. **Goldfish gate**: un agente con contexto limpio lee **solo** la propuesta y las tareas y explica el alcance; si no puede, el documento pierde el gate.
-5. **Inspecciona el diff**: confirma que no hay cambios accidentales, secretos ni archivos archivados.
-6. **Decide**: `completed` solo si la evidencia es fresca y el Goldfish explicó el alcance; de lo contrario `blocked` o `in_progress`.
+1. **Identify the task**: locate its `canonical_id`, story, and proposal via the contract.
+2. **Review DoD**: list each criterion and associate concrete evidence.
+3. **Run verifications**: use the stack runner for available tests, lint, and typecheck.
+4. **Goldfish gate**: an agent with clean context reads **only** the proposal and tasks and explains the scope; if it cannot, the document fails the gate.
+5. **Inspect the diff**: confirm there are no accidental changes, secrets, or archived files.
+6. **Decide**: `completed` only if the evidence is fresh and the Goldfish explained the scope; otherwise `blocked` or `in_progress`.
 
-## Evidencia requerida
+## Required Evidence
 
 ```text
-Tarea: TSK-MNEM-suffix-NNN
-Criterio 1: <criterio> → <test/comando> → OK
-Criterio 2: <criterio> → <test/comando> → N/A justificado
-Tests: <comando> → <resultado>
-Lint/typecheck: <comando> → <resultado>
-Diff: <archivos revisados> → sin hallazgos
+Task: TSK-MNEM-suffix-NNN
+Criterion 1: <criterion> → <test/command> → OK
+Criterion 2: <criterion> → <test/command> → N/A justified
+Tests: <command> → <result>
+Lint/typecheck: <command> → <result>
+Diff: <files reviewed> → no findings
 ```
 
-## Registro verificable
+## Verifiable Record
 
-Guarda un registro JSON en `.quinoto-spec/evidence/{{TASK_ID}}/verify-before-done.json` con `schema_version`, `task_id`, `recorded_at`, `checks`, `tests`, `lint`, `typecheck` y `diff`. Cada check incluye criterio y un bloque de ejecución; los comandos no disponibles deben usar `status: not_applicable` y justificación explícita.
+Save a JSON record in `.quinoto-spec/evidence/{{TASK_ID}}/verify-before-done.json` with `schema_version`, `task_id`, `recorded_at`, `checks`, `tests`, `lint`, `typecheck`, and `diff`. Each check includes the criterion and an execution block; unavailable commands must use `status: not_applicable` with explicit justification.
 
 ```bash
 python3 -B agent-dist/skills/quinotospec-rules-enforce/evidence_validate.py validate \
   --root . --kind verify-before-done --task-id {{TASK_ID}} --require --json
 ```
 
-El validador exige frescura, resultados tipados y checks DoD no vacíos; no reemplaza la ejecución real de los comandos.
+The validator requires freshness, typed results, and non-empty DoD checks; it does not replace actual command execution.
 
-## Goldfish gate (BLOQUEANTE)
+## Goldfish Gate (BLOCKING)
 
-El agente que redactó la tarea no puede auditarla: arrastra el contexto que produjo el hueco. Antes de cerrar, lanza un subagente **sin contexto** con la instrucción:
+The agent who wrote the task cannot audit it: it carries the context that produced the gap. Before closing, launch a subagent **without context** with the instruction:
 
 ```text
-Lee únicamente estos documentos y los archivos que referencian:
+Read only these documents and the files they reference:
   - {{PROPOSAL_PATH}}
   - {{TASKS_PATH}}
-Explícame en 10 líneas qué se está construyendo, qué queda fuera de alcance y
-qué criterio de aceptación lo prueba. Si algo no se puede responder con esos
-documentos, dilo explícitamente en vez de suponerlo.
+Explain in 10 lines what is being built, what is out of scope, and
+which acceptance criterion proves it. If something cannot be answered
+with those documents, state it explicitly instead of assuming.
 ```
 
-Si el goldfish no puede explicar el alcance con esos documentos, **no respondas por él**: agregá el contexto faltante a la propuesta o a la tarea, volvé a correr la pasada y recién entonces registrá la evidencia. Guarda `.quinoto-spec/evidence/{{TASK_ID}}/goldfish.json`:
+If the goldfish cannot explain the scope with those documents, **do not answer for it**: add the missing context to the proposal or task, re-run the pass, and only then record the evidence. Save `.quinoto-spec/evidence/{{TASK_ID}}/goldfish.json`:
 
 ```json
 {
@@ -64,9 +64,9 @@ Si el goldfish no puede explicar el alcance con esos documentos, **no respondas 
   "fresh_context": true,
   "lenses": ["comprehension"],
   "inputs": [".quinoto-spec/proposals/<slug>/proposal.md", ".quinoto-spec/proposals/<slug>/<US_ID>_tasks.md"],
-  "comprehension": {"explained_scope": true, "summary": "<qué entendió el goldfish>"},
+  "comprehension": {"explained_scope": true, "summary": "<what the goldfish understood>"},
   "verdict": "pass",
-  "findings": [{"severity": "warn", "status": "resolved", "detail": "<ambigüedad y cómo se cerró>"}]
+  "findings": [{"severity": "warn", "status": "resolved", "detail": "<ambiguity and how it was resolved>"}]
 }
 ```
 
@@ -75,49 +75,49 @@ python3 -B agent-dist/skills/quinotospec-rules-enforce/evidence_validate.py vali
   --root . --kind goldfish --task-id {{TASK_ID}} --require --json
 ```
 
-El validador exige `fresh_context: true`, al menos la lente `comprehension`, `explained_scope: true`, veredicto `pass`, cero hallazgos `blocking` abiertos y que cada documento de `inputs` exista y **no haya cambiado después de la revisión** (si cambió, la revisión está stale: repetila).
+The validator requires `fresh_context: true`, at least the `comprehension` lens, `explained_scope: true`, verdict `pass`, zero open `blocking` findings, and that each document in `inputs` exists and **has not changed after the review** (if it changed, the review is stale: repeat it).
 
-La pasada Goldfish es una capa de detección de puntos ciegos: no reemplaza tests, revisión humana ni la evidencia de `verify-before-done`.
+The Goldfish pass is a blind-spot detection layer: it does not replace tests, human review, or `verify-before-done` evidence.
 
-## Common failures
+## Common Failures
 
-| Fallo | Acción |
+| Failure | Action |
 |---|---|
-| Tests no ejecutados | Ejecutarlos antes de continuar. |
-| Tests stale | Volver a ejecutarlos después del último cambio. |
-| Criterio sin test | Añadir test o documentar por qué no aplica. |
-| Lint no disponible | Registrar el comando omitido y pedir confirmación. |
-| Goldfish no explica el alcance | Completar el documento y repetir la pasada; no aprobar por confianza propia. |
-| Evidencia Goldfish stale | Repetir la revisión después del último cambio del documento. |
-| Secrets en diff | Detener, eliminar y revisar alcance. |
-| Error de tooling | Separar error de entorno de regresión. |
+| Tests not executed | Run them before continuing. |
+| Stale tests | Re-run after the last change. |
+| Criterion without test | Add a test or document why it does not apply. |
+| Lint not available | Log the omitted command and request confirmation. |
+| Goldfish cannot explain scope | Complete the document and repeat the pass; do not approve based on self-confidence. |
+| Stale Goldfish evidence | Repeat the review after the last document change. |
+| Secrets in diff | Stop, remove, and review scope. |
+| Tooling error | Separate environment error from regression. |
 
 ## Red Flags
 
-1. “Debería funcionar” sin ejecución.
-2. Suite ejecutada antes del último cambio.
-3. Solo se ejecutó el test nuevo.
-4. Criterios DoD marcados sin evidencia.
-5. `--force` usado para ocultar una verificación fallida.
-6. Errores conocidos excluidos de la salida.
-7. Secrets presentes en logs o diff.
-8. Archivos `_archived/` modificados.
-9. Goldfish “revisado” por el mismo agente que redactó la tarea.
+1. "It should work" without execution.
+2. Suite run before the last change.
+3. Only the new test was run.
+4. DoD criteria marked without evidence.
+5. `--force` used to hide a failed verification.
+6. Known errors excluded from output.
+7. Secrets present in logs or diff.
+8. `_archived/` files modified.
+9. Goldfish "reviewed" by the same agent who wrote the task.
 
-## Racionalizaciones
+## Rationalizations
 
-| Racionalización | Respuesta |
+| Rationalization | Response |
 |---|---|
-| “El cambio es solo una línea” | Una línea puede romper el contrato; verifica igual. |
-| “La suite ya pasó antes” | La evidencia debe ser fresca. |
-| “El test está en CI” | CI no sustituye la comprobación local del claim. |
-| “El error es del entorno” | Demuéstralo con el comando y el estado. |
-| “No hay tiempo” | Reporta bloqueado; no declares completado. |
-| “El reviewer lo verá” | El claim requiere evidencia local reproducible. |
-| “El force mode está permitido” | Force archiva; no elimina la evidencia. |
+| "The change is just one line" | One line can break the contract; verify anyway. |
+| "The suite already passed before" | Evidence must be fresh. |
+| "The test is in CI" | CI does not replace local claim verification. |
+| "The error is environmental" | Prove it with the command and state. |
+| "There's no time" | Report blocked; do not declare completed. |
+| "The reviewer will catch it" | The claim requires locally reproducible evidence. |
+| "Force mode is allowed" | Force archives; it does not eliminate evidence. |
 
-## Integración
+## Integration
 
-`quinotospec-mark-done` debe ejecutar este gate antes de cambiar estados o mover archivos, incluyendo la evidencia `goldfish`. `quinotospec-apply` debe llamarlo después de tests y antes del changelog final.
+`quinotospec-mark-done` must run this gate before changing states or moving files, including `goldfish` evidence. `quinotospec-apply` must call it after tests and before the final changelog.
 
-`rules_enforce.py` expone el mismo gate como check `goldfish` (regla 16): con `--require-evidence` falla si la evidencia falta o no valida, igual que `verify-before-done`.
+`rules_enforce.py` exposes the same gate as a `goldfish` check (rule 16): with `--require-evidence` it fails if the evidence is missing or does not validate, same as `verify-before-done`.

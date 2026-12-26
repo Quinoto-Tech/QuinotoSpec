@@ -1,4 +1,4 @@
-# Ejemplo TDD — TypeScript
+# TDD Example — TypeScript
 
 ## RED
 
@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { formatUserName } from "../src/user-name";
 
 describe("formatUserName", () => {
-  it("combina nombre y apellido", () => {
+  it("combines first and last name", () => {
     expect(formatUserName("Ada", "Lovelace")).toBe("Ada Lovelace");
   });
 });
@@ -17,7 +17,7 @@ describe("formatUserName", () => {
 npm test -- --run src/user-name.test.ts
 ```
 
-Resultado esperado: falla porque `formatUserName` todavía no existe o no devuelve el valor esperado.
+Expected result: fails because `formatUserName` doesn't exist yet or doesn't return the expected value.
 
 ## GREEN
 
@@ -31,7 +31,7 @@ export function formatUserName(firstName: string, lastName: string): string {
 npm test -- --run src/user-name.test.ts
 ```
 
-Resultado esperado: pasa.
+Expected result: passes.
 
 ## REFACTOR
 
@@ -49,4 +49,4 @@ npm test -- --run src/user-name.test.ts
 npm test
 ```
 
-El comportamiento no cambia y la suite completa permanece en verde.
+The behavior does not change and the full suite remains green.

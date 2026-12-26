@@ -1,5 +1,5 @@
 ---
-description: Generar documentación de descubrimiento del stack consolidado para proyectos distribuidos en múltiples sub-carpetas
+description: Generates consolidated stack discovery documentation for projects distributed across multiple sub-folders
 ---
 
 # Command: stack-discovery

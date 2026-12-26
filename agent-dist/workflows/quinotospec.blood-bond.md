@@ -1,5 +1,5 @@
 ---
-description: Analiza patrones de trabajo y predice siguientes acciones proactivamente
+description: Analyzes work patterns and proactively predicts next actions
 ---
 
 # Command: blood-bond

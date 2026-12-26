@@ -1,74 +1,74 @@
-# Anti-patrones de testing
+# Testing anti-patterns
 
-## Mock del comportamiento en vez de integración real
+## Mocking behavior instead of real integration
 
-**Síntoma**: todos los tests pasan porque cada dependencia devuelve el valor esperado.
+**Symptom**: all tests pass because each dependency returns the expected value.
 
-**Problema**: el mock no demuestra que el código real integra correctamente.
+**Problem**: the mock does not demonstrate that the real code integrates correctly.
 
-**Corrección**: usa el límite público, una fixture real o un contrato de integración para la prueba crítica. Mantén mocks solo en límites externos inevitables.
+**Fix**: use the public boundary, a real fixture or an integration contract for the critical test. Keep mocks only at unavoidable external boundaries.
 
-## Test que solo prueba al test
+## Test that only tests the test
 
-**Síntoma**: el test pasa aunque la función cambie o desaparezca.
+**Symptom**: the test passes even if the function changes or disappears.
 
-**Problema**: se afirma una implementación interna sin comportamiento.
+**Problem**: it asserts an internal implementation without behavior.
 
-**Corrección**: prueba entradas, salidas y errores observables. Evita leer rutas privadas o estados internos.
+**Fix**: test observable inputs, outputs and errors. Avoid reading private paths or internal state.
 
-## Exceso de mocks
+## Excessive mocking
 
-**Síntoma**: el objeto bajo prueba queda rodeado de mocks con configuración extensa.
+**Symptom**: the object under test is surrounded by mocks with extensive configuration.
 
-**Problema**: la prueba se acopla al grafo y falla por refactors irrelevantes.
+**Problem**: the test couples to the graph and fails on irrelevant refactors.
 
-**Corrección**: reduce el número de límites mockeados y prefiere datos reales pequeños.
+**Fix**: reduce the number of mocked boundaries and prefer small real data.
 
-## Tests interdependientes
+## Interdependent tests
 
-**Síntoma**: un test necesita ejecutar otro test o depende del orden de la suite.
+**Symptom**: a test needs another test to run first or depends on suite order.
 
-**Problema**: el resultado depende del estado compartido.
+**Problem**: the result depends on shared state.
 
-**Corrección**: crea fixtures y limpieza por test; no uses `only`, `skip` ni orden implícito.
+**Fix**: create fixtures and cleanup per test; do not use `only`, `skip` or implicit ordering.
 
-## Tests lentos
+## Slow tests
 
-**Síntoma**: la suite tarda minutos por esperar red, disco o procesos reales.
+**Symptom**: the suite takes minutes waiting for network, disk or real processes.
 
-**Problema**: el equipo evita ejecutar la suite y los fallos llegan tarde.
+**Problem**: the team avoids running the suite and failures arrive late.
 
-**Corrección**: separa unit tests de integración, usa dependencias controladas y marca claramente el alcance de cada test.
+**Fix**: separate unit tests from integration tests, use controlled dependencies and clearly mark each test's scope.
 
-## Tests flaky
+## Flaky tests
 
-**Síntoma**: el mismo commit falla y pasa sin cambios.
+**Symptom**: the same commit fails and passes without changes.
 
-**Problema**: la señal y el orden externo contaminan el resultado.
+**Problem**: signal and external order contaminate the result.
 
-**Corrección**: elimina la aleatoriedad no sembrada, espera condiciones reales y registra el comando que reproduce el fallo.
+**Fix**: eliminate unseeded randomness, wait for real conditions and record the command that reproduces the failure.
 
-## Sobre-testing de implementación
+## Over-testing implementation
 
-**Síntoma**: cambiar un nombre privado rompe muchos tests.
+**Symptom**: changing a private name breaks many tests.
 
-**Problema**: el contrato público no está separado del detalle.
+**Problem**: the public contract is not separated from the detail.
 
-**Corrección**: prueba comportamiento, evita aserciones sobre llamadas internas y conserva un punto de separación mínimo cuando sea necesario.
+**Fix**: test behavior, avoid assertions on internal calls and maintain a minimal separation point when necessary.
 
-## Test sin criterio de aceptación
+## Test without acceptance criteria
 
-**Síntoma**: el test afirma que “funciona” sin una condición concreta.
+**Symptom**: the test asserts that it "works" without a concrete condition.
 
-**Problema**: cualquier resultado puede justificarse después.
+**Problem**: any result can be justified after the fact.
 
-**Corrección**: escribe primero el criterio de aceptación y tradúcelo a una entrada, salida y error verificable.
+**Fix**: write the acceptance criteria first and translate it to a verifiable input, output and error.
 
 ## Checklist
 
-- [ ] El test falla sin la implementación.
-- [ ] El fallo corresponde al comportamiento requerido.
-- [ ] La prueba no depende del orden.
-- [ ] El tiempo y los recursos externos están controlados.
-- [ ] El test sobrevive a un refactor interno.
-- [ ] Existe evidencia del comando ejecutado.
+- [ ] The test fails without the implementation.
+- [ ] The failure corresponds to the required behavior.
+- [ ] The test does not depend on order.
+- [ ] Time and external resources are controlled.
+- [ ] The test survives an internal refactor.
+- [ ] There is evidence of the executed command.

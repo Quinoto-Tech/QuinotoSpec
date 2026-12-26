@@ -1,5 +1,5 @@
 ---
-description: Crear, verificar y restaurar backups verificables de .quinoto-spec con SHA-256, staging y rollback seguro.
+description: Create, verify, and restore verifiable backups of .quinoto-spec with SHA-256, staging, and safe rollback.
 ---
 
 # Command: backup

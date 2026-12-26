@@ -1,76 +1,80 @@
 ---
 name: quinotospec-create-rfc
-description: Crear un Request for Comments (RFC) en modo conversacional, compatible con create-tasks --from-rfc
+description: Create a Request for Comments (RFC) in conversational mode, compatible with create-tasks --from-rfc
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.create-rfc` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.create-rfc` command delegates here by file.
 
 # Skill: Create Rfc
 
-Objetivo: crear un RFC nuevo usando el template oficial, guiando al usuario con preguntas iterativas y dejandolo listo para derivar una propuesta QuinotoSpec.
+Objective: create a new RFC using the official template, guiding the user with iterative questions and leaving it ready to derive a QuinotoSpec proposal.
+
+## Output language
+
+All RFC content (sections, questions, answers, analysis, recommendations) must be written in the language configured in `.quinoto-spec/config.yaml` → `output_language`. If the field is missing or the file does not exist, use English.
 
 **Flags:**
-- `--party [agents]`: Ejecuta Party Mode con los agentes especificados durante la fase de Contexto y Propuesta. El debate multi-agente enriquece el RFC con perspectivas cruzadas.
-- `--party-rounds <N>`: Numero de rondas del party (default: 2)
+- `--party [agents]`: Run Party Mode with specified agents during the Context and Proposal phase. The multi-agent debate enriches the RFC with cross-perspectives.
+- `--party-rounds <N>`: Number of party rounds (default: 2)
 
-Regla principal:
-- El flujo es interactivo: pregunta una cosa por vez, espera respuesta y confirma antes de avanzar.
-- Si el usuario ya dio un dato, no lo vuelvas a pedir.
-- Si falta informacion, no generes el archivo hasta tener confirmacion final.
+Main rule:
+- The flow is interactive: ask one thing at a time, wait for the answer and confirm before proceeding.
+- If the user has already provided a piece of data, do not ask again.
+- If information is missing, do not generate the file until final confirmation.
 
-Preguntas obligatorias (en este orden):
-1. `TITLE`: "Cual es el titulo del RFC?"
-2. `SLUG`: proponer kebab-case en base al titulo y preguntar: "Uso este slug: <slug>?"
-3. `AUTHOR`: "Quien es el autor responsable?"
-4. `REVIEWERS`: "Quienes son los revisores? (separados por coma)"
-5. `REFERENCE`: "Que issue/ticket/documento lo referencia?"
-6. `PRIORITY`: "Prioridad sugerida? (P1/P2/P3)"
-7. `COMPLEXITY`: "Complejidad estimada? (Baja/Media/Alta)"
-8. `AFFECTED_SERVICES`: "Que servicios impacta? (separados por coma)"
-9. `PREFIX` (para tareas): "Cual es el prefijo QuinotoSpec para IDs de historias/tareas (formato `MNEM-xxxx`, ej. `AUTH-a1b2`)? Debe figurar en `.quinoto-spec/prefix-registry.md` o acordarse antes de registrarlo."
+Mandatory questions (in this order):
+1. `TITLE`: "What is the RFC title?"
+2. `SLUG`: propose kebab-case based on the title and ask: "Use this slug: <slug>?"
+3. `AUTHOR`: "Who is the responsible author?"
+4. `REVIEWERS`: "Who are the reviewers? (comma-separated)"
+5. `REFERENCE`: "Which issue/ticket/document references it?"
+6. `PRIORITY`: "Suggested priority? (P1/P2/P3)"
+7. `COMPLEXITY`: "Estimated complexity? (Low/Medium/High)"
+8. `AFFECTED_SERVICES`: "Which services does it impact? (comma-separated)"
+9. `PREFIX` (for tasks): "What is the QuinotoSpec prefix for story/task IDs (format `MNEM-xxxx`, e.g. `AUTH-a1b2`)? It must be in `.quinoto-spec/prefix-registry.md` or agreed upon before registering it."
 
-Confirmacion final obligatoria:
-- Antes de escribir archivos, mostrar resumen:
-  - Titulo
+Mandatory final confirmation:
+- Before writing files, show summary:
+  - Title
   - Slug
-  - Autor
-  - Revisores
-  - Referencia
-  - Prioridad
-  - Complejidad
-  - Servicios afectados
-  - Prefijo QuinotoSpec (US/TSK)
-- Preguntar: "Confirmas que genero el RFC con estos datos? (si/no)"
-- Si responde "no", corregir solo los campos indicados y volver a confirmar.
+  - Author
+  - Reviewers
+  - Reference
+  - Priority
+  - Complexity
+  - Affected services
+  - QuinotoSpec prefix (US/TSK)
+- Ask: "Do you confirm I should generate the RFC with this data? (yes/no)"
+- If the answer is "no", correct only the indicated fields and confirm again.
 
-**Party Mode (opcional, solo si `--party`):**
+**Party Mode (optional, only if `--party`):**
 
-Si el usuario paso `--party`, ejecutar Party Mode despues de la confirmacion y antes de generar el RFC:
+If the user passed `--party`, run Party Mode after confirmation and before generating the RFC:
 
-1. **Resolver agentes:**
-   - Si `--party` incluye lista, usar esos.
-   - Si `--party` sin agentes, auto-seleccionar basado en la propuesta del RFC:
-     - RFCs de arquitectura → architect, devops-engineer, performance-optimizer
-     - RFCs de seguridad → security-auditor, architect, devops-engineer
-     - RFCs de features → architect, test-writer, security-auditor
+1. **Resolve agents:**
+   - If `--party` includes a list, use those.
+   - If `--party` without agents, auto-select based on the RFC proposal:
+     - Architecture RFCs → architect, devops-engineer, performance-optimizer
+     - Security RFCs → security-auditor, architect, devops-engineer
+     - Feature RFCs → architect, test-writer, security-auditor
      - Default → architect, security-auditor, test-writer
 
-2. **Ejecutar Party Mode:**
+2. **Run Party Mode:**
    @quinotospec.party-mode "RFC: {{TITLE}}" --agents {{AGENT_LIST}} --rounds {{PARTY_ROUNDS}} --output .quinoto-spec/rfc/{{RFC_ID}}-{{SLUG}}-party.md
 
-3. **Incorporar conclusiones al RFC:**
-   - Consenso del party → enriquece `1. Contexto` y `4. Propuesta`
-   - Riesgos identificados → alimenta `8. Riesgos y mitigaciones`
-   - Disenso → documentado en una sub-seccion `Party Mode Insights` dentro de `4. Propuesta`
-   - Recomendaciones → `9. Plan de pruebas`
+3. **Incorporar conclusions into the RFC:**
+   - Party consensus → enriches `1. Context` and `4. Proposal`
+   - Identified risks → feeds `8. Risks and mitigations`
+   - Dissensus → documented in a `Party Mode Insights` sub-section within `4. Proposal`
+   - Recommendations → `9. Test plan`
 
-Generacion del RFC:
-1. Usa el template base `agent-dist/templates/rfc-template.md`.
-2. Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` antes de materializar el RFC o sus stories.
-3. Genera `RFC_ID` con formato `RFC-YYYYMMDD-{{SLUG_UPPER}}` (ejemplo: `RFC-20260427-FEATURE-FLAGS`).
-3. Si `.quinoto-spec/rfc/` no existe, crealo.
-4. Crea `.quinoto-spec/rfc/{{RFC_ID}}-{{SLUG}}.md`.
-5. Reemplaza placeholders del template:
+RFC generation:
+1. Use the base template `agent-dist/templates/rfc-template.md`.
+2. Run `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` before materializing the RFC or its stories.
+3. Generate `RFC_ID` with format `RFC-YYYYMMDD-{{SLUG_UPPER}}` (example: `RFC-20260427-FEATURE-FLAGS`).
+3. If `.quinoto-spec/rfc/` does not exist, create it.
+4. Create `.quinoto-spec/rfc/{{RFC_ID}}-{{SLUG}}.md`.
+5. Replace template placeholders:
    - `{{RFC_ID}}`
    - `{{TITLE}}`
    - `{{SLUG}}`
@@ -81,39 +85,39 @@ Generacion del RFC:
    - `{{PRIORITY}}`
    - `{{COMPLEXITY}}`
    - `{{AFFECTED_SERVICES}}`
-   - `{{PREFIX}}` (si el template lo declara; si no, el prefijo solo va en la seccion de User Stories del paso 9).
-6. Leer discovery consolidado como base minima de contexto:
+   - `{{PREFIX}}` (if the template declares it; otherwise, the prefix only goes in the User Stories section of step 9).
+6. Read consolidated discovery as minimum context base:
    - `.quinoto-spec/discovery/02-overview.md`
    - `.quinoto-spec/discovery/03-architecture.md`
    - `.quinoto-spec/discovery/04-endpoints-and-openapi.md`
    - `.quinoto-spec/discovery/07-findings-and-recommendations.md`
    - `.quinoto-spec/discovery/08-product-and-agreements.md`
-7. Completar el RFC con la data relevada interactivamente + discovery (no dejarlo en placeholders):
-   - `1. Contexto`: problema actual concreto del stack/servicio.
-   - `2. Objetivo`: resultado medible esperado.
-   - `4. Propuesta`: solucion tecnica inicial coherente con arquitectura vigente.
-   - `6. Impacto tecnico`: servicios, contratos y dependencias impactadas.
-   - `7. Plan de implementacion`: fases iniciales y orden sugerido.
-   - `8. Riesgos y mitigaciones`: al menos 3 riesgos reales con mitigacion.
-   - `9. Plan de pruebas`: unit/integration/e2e y criterio de exito.
-8. Mantener estructura de secciones intacta y completar la seccion "Proposal Seed" para que `quinotospec.create-proposal` pueda usar este RFC como input directo.
-9. **Obligatorio para `quinotospec.create-tasks`**: Incluir al final del RFC (antes de anexos si los hay) la seccion con heading **exacto**:
+7. Complete the RFC with interactively gathered data + discovery (do not leave it in placeholders):
+   - `1. Context`: concrete current problem of the stack/service.
+   - `2. Objective`: expected measurable outcome.
+   - `4. Proposal`: initial technical solution coherent with current architecture.
+   - `6. Technical impact`: impacted services, contracts and dependencies.
+   - `7. Implementation plan`: initial phases and suggested order.
+   - `8. Risks and mitigations`: at least 3 real risks with mitigation.
+   - `9. Test plan`: unit/integration/e2e and success criterion.
+8. Keep section structure intact and complete the "Proposal Seed" section so `quinotospec.create-proposal` can use this RFC as direct input.
+9. **Mandatory for `quinotospec.create-tasks`**: Include at the end of the RFC (before appendices if any) the section with the **exact** heading:
 
-   `## User Stories (entrada para create-tasks)`
+   `## User Stories (input for create-tasks)`
 
-   Contenido minimo:
+   Minimum content:
    - `**Proposal ID:** {{PROPOSAL_ID}}`
-   - `**Prefijo:** {{PREFIX}}`
-   - `**Estado:** proposed`
-   - Una tabla con el mismo formato que `quinotospec.create-user-stories` (columnas: ID, User Story, Criterios de Aceptacion, Prioridad, Estimacion, Servicio). Los IDs deben seguir `US-{{PREFIX}}-001`, `US-{{PREFIX}}-002`, etc. (si el prefijo es `AUTH-a1b2`, el primer ID es `US-AUTH-a1b2-001`).
+   - `**Prefix:** {{PREFIX}}`
+   - `**Status:** proposed`
+   - A table with the same format as `quinotospec.create-user-stories` (columns: ID, User Story, Acceptance Criteria, Priority, Estimation, Service). IDs must follow `US-{{PREFIX}}-001`, `US-{{PREFIX}}-002`, etc. (if the prefix is `AUTH-a1b2`, the first ID is `US-AUTH-a1b2-001`).
 
-10. Enviar al usuario la ruta final del RFC generado, un resumen de 3 bullets con decisiones clave, y la **linea de comando sugerida** para generar tareas:
+10. Send the user the final path of the generated RFC, a 3-bullet summary with key decisions, and the **suggested command line** to generate tasks:
 
    `@quinotospec.create-tasks --from-rfc .quinoto-spec/rfc/{{RFC_ID}}-{{SLUG}}.md`
 
-   (ajustar la ruta al archivo real creado en el paso 4).
+   (adjust the path to the actual file created in step 4).
 
-Resultado esperado:
-- El usuario es guiado paso a paso y valida los datos antes de crear el archivo.
-- RFC creado en `.quinoto-spec/rfc/` con estructura uniforme, contenido inicial no vacio y compatible con derivacion a propuesta.
-- La seccion `## User Stories (entrada para create-tasks)` permite ejecutar `quinotospec.create-tasks --from-rfc <ruta-al-rfc.md>` sin pasar antes por `proposal.md` / `user-stories.md` en carpeta de propuesta.
+Expected result:
+- The user is guided step by step and validates data before creating the file.
+- RFC created in `.quinoto-spec/rfc/` with uniform structure, non-empty initial content and compatible with derivation to proposal.
+- The `## User Stories (input for create-tasks)` section allows running `quinotospec.create-tasks --from-rfc <path-to-rfc.md>` without going through `proposal.md` / `user-stories.md` in a proposal folder first.

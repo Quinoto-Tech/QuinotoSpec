@@ -1,5 +1,5 @@
 ---
-description: Detecta archivos huérfanos, inconsistencias entre _archived/ y propuestas activas, y problemas de integridad en la estructura .quinoto-spec/. Para dashboard ejecutivo ver @quinotospec.status.
+description: Detects orphaned files, inconsistencies between _archived/ and active proposals, and integrity issues in the .quinoto-spec/ structure. For the executive dashboard see @quinotospec.status.
 ---
 
 # Command: health

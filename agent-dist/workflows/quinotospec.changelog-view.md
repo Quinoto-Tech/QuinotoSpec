@@ -1,5 +1,5 @@
 ---
-description: Muestra el changelog consolidado del proyecto, combinando entradas del formato v2 (changelog/) y v1 (quinoto-spec-changelog.md). Ofrece filtros por fecha, prefijo y tipo.
+description: Displays the consolidated project changelog, combining entries from v2 format (changelog/) and v1 (quinoto-spec-changelog.md). Offers filters by date, prefix, and type.
 ---
 
 # Command: changelog-view

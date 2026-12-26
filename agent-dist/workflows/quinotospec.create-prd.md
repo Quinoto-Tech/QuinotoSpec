@@ -1,5 +1,5 @@
 ---
-description: Crear un Product Requirements Document (PRD) para validar ideas de producto antes de comprometer recursos de desarrollo
+description: Create a Product Requirements Document (PRD) to validate product ideas before committing development resources
 ---
 
 # Command: create-prd

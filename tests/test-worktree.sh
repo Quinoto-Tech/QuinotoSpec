@@ -47,19 +47,19 @@ for directory in '.worktrees/' 'worktrees/' 'config/quinotospec/worktrees/'; do
     fi
 done
 
-if grep -q 'git check-ignore' "$SKILL" && grep -q 'No uses.*--force' "$SKILL"; then
+if grep -q 'git check-ignore' "$SKILL" && grep -q 'Do not use.*--force' "$SKILL"; then
     pass "path safety and ignore verification"
 else
     fail "path safety verification missing"
 fi
 
-if grep -q 'quinotospec-stack-detect' "$SKILL" && grep -q '01-stack-profile.md' "$SKILL" && grep -q 'Tras la confirmación' "$SKILL" && grep -q 'npm ci' "$SKILL"; then
+if grep -q 'quinotospec-stack-detect' "$SKILL" && grep -q '01-stack-profile.md' "$SKILL" && grep -q 'After confirmation' "$SKILL" && grep -q 'npm ci' "$SKILL"; then
     pass "stack detection and project setup"
 else
     fail "stack detection or project setup missing"
 fi
 
-if grep -q 'Baseline limpia' "$SKILL" && grep -q 'baseline fallida no es un RED TDD' "$SKILL"; then
+if grep -q 'Clean Baseline' "$SKILL" && grep -q 'failing baseline is not a TDD RED' "$SKILL"; then
     pass "clean baseline gate"
 else
     fail "clean baseline gate missing"
@@ -83,7 +83,7 @@ else
     fail "Apply integration missing"
 fi
 
-if grep -q 'quinotospec-tdd' "$APPLY_SKILL" && grep -q 'quinotospec-mark-done' "$APPLY_SKILL" && grep -q 'No implementes en el checkout original' "$APPLY_SKILL"; then
+if grep -q 'quinotospec-tdd' "$APPLY_SKILL" && grep -q 'quinotospec-mark-done' "$APPLY_SKILL" && grep -q 'Do not implement in the original checkout' "$APPLY_SKILL"; then
     pass "Apply context and lifecycle safeguards"
 else
     fail "Apply context safeguards missing"

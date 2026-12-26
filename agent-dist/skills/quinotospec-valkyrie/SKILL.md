@@ -1,27 +1,27 @@
 ---
 name: quinotospec-valkyrie
-description: La Electora de los Caidos — triage inteligente de propuestas. Elige que vive, que muere y que va a Valhalla (archive).
+description: The Chooser of the Slain — intelligent proposal triage. Chooses what lives, what dies, and what goes to Valhalla (archive).
 ---
 
-# Skill: Quinotospec Valkyrie — La Electora de los Caidos
+# Skill: Quinotospec Valkyrie — The Chooser of the Slain
 
-> Valkyrie elige en el campo de batalla. Esta skill elige en tu backlog.
+> Valkyrie chooses on the battlefield. This skill chooses in your backlog.
 
-## Cuando usar
+## When to Use
 
-- `quinotospec.status` muestra 3+ propuestas activas y no sabes cual priorizar
-- `conflict-detector` reporta solapamiento — Valkyrie decide orden de merge
-- Como input a `sprint.plan` para ranking
+- `quinotospec.status` shows 3+ active proposals and you don't know which to prioritize
+- `conflict-detector` reports overlap — Valkyrie decides merge order
+- As input to `sprint.plan` for ranking
 
-## Invocacion
+## Invocation
 
 ```bash
-/quinotospec-valkyrie                          # rankea propuestas activas
-/quinotospec-valkyrie --suggest-next           # integra suggest-next global
-/quinotospec-valkyrie --json                   # output machine-readable
+/quinotospec-valkyrie                          # ranks active proposals
+/quinotospec-valkyrie --suggest-next           # integrates global suggest-next
+/quinotospec-valkyrie --json                   # machine-readable output
 ```
 
-## Comportamiento
+## Behavior
 
 ### Scoring (0-100)
 
@@ -29,32 +29,32 @@ description: La Electora de los Caidos — triage inteligente de propuestas. Eli
 score = 0.30*impact + 0.25*urgency + 0.20*risk_inverse + 0.15*debt_relief + 0.10*deps_ready
 ```
 
-- **impact**: # servicios afectados + # US P1 (de user-stories.md)
-- **urgency**: antiguedad + label `priority: P1` en proposal.md
-- **risk_inverse**: `1 - DREAD_avg/10` (de Heimdallr si existe, sinon 0.5)
-- **debt_relief**: si proposal toca `07-findings` o `tiwaz-rune` hallazgo → +20
+- **impact**: # affected services + # P1 user stories (from user-stories.md)
+- **urgency**: age + `priority: P1` label in proposal.md
+- **risk_inverse**: `1 - DREAD_avg/10` (from Heimdallr if it exists, otherwise 0.5)
+- **debt_relief**: if proposal touches `07-findings` or `tiwaz-rune` finding → +20
 - **deps_ready**: `artifact-engine` status `ready` vs `blocked` (DAG)
 
 ### Output
 
-Tabla rankeada:
+Ranked table:
 
 ```
-# | Propuesta | Score | Impact | ΔS | Conflictos | Next Action
+# | Proposal | Score | Impact | ΔS | Conflicts | Next Action
 1 | 2026-08-28-auth-jwt (AUTH-a1b2) | 84 | 3 svcs | +0.02 | none | ready → sprint.plan
-2 | 2026-08-20-pay-v2 (PAY-c3d4)   | 62 | 2 svcs | +0.08 | solapa PAY-a9 | blocked (needs delta-specs)
+2 | 2026-08-20-pay-v2 (PAY-c3d4)   | 62 | 2 svcs | +0.08 | overlaps PAY-a9 | blocked (needs delta-specs)
 3 | 2026-07-01-legacy (LEG-x1)     | 31 | 1 svc  | -    | stale 60d | candidate archive
 ```
 
-- `Next Action` mapeado: `ready` → `suggest-next`, `blocked` → que falta, `stale` (>60d sin update) → `archive` candidato, `conflict` → `conflict-detector` detail
+- `Next Action` mapped: `ready` → `suggest-next`, `blocked` → what is missing, `stale` (>60d without update) → `archive` candidate, `conflict` → `conflict-detector` detail
 
-### Integracion
+### Integration
 
-- Lee `proposals/*/proposal.md` frontmatter + `user-stories.md` + `tiwaz-rune/*.json` + `conflict-detector` output
-- No requiere LLM — solo parsing + formula
-- `status.md` puede invocar Valkyrie como seccion "Prioridad Valhalla"
+- Reads `proposals/*/proposal.md` frontmatter + `user-stories.md` + `tiwaz-rune/*.json` + `conflict-detector` output
+- Does not require an LLM — only parsing + formula
+- `status.md` can invoke Valkyrie as a "Valhalla Priority" section
 
-## Reglas
+## Rules
 
-- Nunca auto-archiva — solo sugiere con `candidate archive` y requiere confirmacion
-- Si hay ciclo Jormungandr, score deps_ready = 0 y alerta BLOCKING
+- Never auto-archives — only suggests with `candidate archive` and requires confirmation
+- If there is a Jormungandr cycle, score deps_ready = 0 and alert BLOCKING

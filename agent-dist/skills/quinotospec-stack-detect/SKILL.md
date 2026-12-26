@@ -5,38 +5,38 @@ description: Identifies the project's technology stack (language, frameworks, te
 
 # Quinotospec Stack Detect
 
-Esta skill permite al agente identificar automáticamente las tecnologías utilizadas en el proyecto. 
+This skill enables the agent to automatically identify the technologies used in the project.
 
-## Instrucciones de Análisis
+## Analysis Instructions
 
-Para detectar el stack técnico, busca y analiza los siguientes archivos en la raíz del proyecto:
+To detect the tech stack, search for and analyze the following files in the project root:
 
-### 1. Lenguajes y Frameworks Principales
-- **JavaScript/TypeScript**: `package.json` (Busca en `dependencies` y `devDependencies`).
+### 1. Main Languages and Frameworks
+- **JavaScript/TypeScript**: `package.json` (Look in `dependencies` and `devDependencies`).
 - **Python**: `requirements.txt`, `pyproject.toml`, `Pipfile`, `setup.py`.
 - **Go**: `go.mod`.
 - **Rust**: `Cargo.toml`.
 - **PHP**: `composer.json`.
 - **Java/Kotlin**: `pom.xml`, `build.gradle`.
 - **Ruby**: `Gemfile`.
-- **Proyecto vacío / sin marcadores**: Si el directorio no contiene ninguno de los archivos de configuración anteriores ni código fuente, clasifica el estado como proyecto vacío (`empty-project`) y delega a `/quinotospec.init` para ofrecer scaffold interactivo.
+- **Empty project / no markers**: If the directory does not contain any of the above configuration files or source code, classify the state as empty project (`empty-project`) and delegate to `/quinotospec.init` to offer an interactive scaffold.
 
 ### 2. Testing Frameworks
 - **Python**: `pytest`, `unittest`, `tox`.
 - **JavaScript**: `jest`, `vitest`, `mocha`, `cypress`, `playwright`.
-- **Go**: `testing` (estándar).
+- **Go**: `testing` (standard).
 
-### 3. Herramientas de DevOps y CI/CD
+### 3. DevOps and CI/CD Tools
 - **Docker**: `Dockerfile`, `docker-compose.yml`.
 - **GitHub Actions**: `.github/workflows/`.
-- **Husky/Lint-staged**: Configuraciones en `package.json`.
+- **Husky/Lint-staged**: Configurations in `package.json`.
 
-## Formato de Salida Esperado
+## Expected Output Format
 
-Genera un resumen en formato Markdown (será guardado en `.quinoto-spec/discovery/01-stack-profile.md`) con la siguiente estructura:
+Generate a summary in Markdown format (will be saved to `.quinoto-spec/discovery/01-stack-profile.md`) with the following structure:
 
 ```markdown
-# 🛠️ Stack Profile: [Nombre del Proyecto]
+# 🛠️ Stack Profile: [Project Name]
 
 **Discovery Date:** YYYY-MM-DD
 
@@ -54,11 +54,11 @@ Genera un resumen en formato Markdown (será guardado en `.quinoto-spec/discover
 - **CI/CD:** [e.g. GitHub Actions]
 
 ## 📝 Coding Standards (Detected)
-- [Ej: "Usa Service Layer", "Arquitectura Hexagonal", "Strict Typing"]
+- [E.g.: "Uses Service Layer", "Hexagonal Architecture", "Strict Typing"]
 ```
 
-## Ejemplo de Detección
+## Detection Example
 
-Si se encuentra un `package.json` con `"next": "14.x"` y `"vitest": "1.x"`, el perfil debe reflejar:
+If a `package.json` is found with `"next": "14.x"` and `"vitest": "1.x"`, the profile should reflect:
 - Core: Next.js (React)
 - Testing: Vitest

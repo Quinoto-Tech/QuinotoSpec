@@ -1,5 +1,5 @@
 ---
-description: Check rápido pre-commit que ejecuta tests del stack + validación de sintaxis + enforcement de reglas
+description: Fast pre-commit check that runs stack tests + syntax validation + rule enforcement
 ---
 
 # Command: pre-commit

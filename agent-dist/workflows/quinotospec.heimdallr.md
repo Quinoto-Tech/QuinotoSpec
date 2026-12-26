@@ -1,5 +1,5 @@
 ---
-description: Ejecuta un análisis exhaustivo de amenazas con STRIDE y evaluación de riesgo con DREAD
+description: Performs an exhaustive threat analysis with STRIDE and risk assessment with DREAD
 ---
 
 # Command: heimdallr

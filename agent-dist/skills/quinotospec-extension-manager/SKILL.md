@@ -1,21 +1,21 @@
 ---
 name: quinotospec-extension-manager
-description: Gestiona extensiones y presets locales con manifest versionado, registro auditable, instalación transaccional y hooks explícitos.
+description: Manage extensions and local presets with versioned manifest, auditable registry, transactional installation, and explicit hooks.
 ---
 
 # Extension Manager
 
-Gestiona el ciclo de vida de extensiones y presets sin ejecutar código remoto ni resolver conflictos silenciosamente.
+Manage the lifecycle of extensions and presets without executing remote code or resolving conflicts silently.
 
-## Modelo
+## Model
 
-- Extensiones: `.quinoto-spec/extensions/<id>/extension.yml`.
+- Extensions: `.quinoto-spec/extensions/<id>/extension.yml`.
 - Presets: `.quinoto-spec/presets/<id>/preset.yml`.
-- Registro auditable: `.quinoto-spec/extensions/.registry`.
-- Catálogos locales: `extensions/catalog.json` y `extensions/catalog.community.json`.
-- Resolución de templates: `quinotospec-template-resolver` aplica overrides → presets → extensions → core.
+- Auditable registry: `.quinoto-spec/extensions/.registry`.
+- Local catalogs: `extensions/catalog.json` and `extensions/catalog.community.json`.
+- Template resolution: `quinotospec-template-resolver` applies overrides → presets → extensions → core.
 
-## Comandos
+## Commands
 
 ```bash
 python3 agent-dist/skills/quinotospec-extension-manager/extension_manager.py \
@@ -37,30 +37,30 @@ python3 agent-dist/skills/quinotospec-extension-manager/extension_manager.py \
   --root . remove --kind extension my-extension --yes
 ```
 
-`install` y `update` validan el manifest antes de copiar, rechazan symlinks y escriben el registro atómicamente. `remove` exige `--yes` y solo elimina paths registrados.
+`install` and `update` validate the manifest before copying, reject symlinks, and write the registry atomically. `remove` requires `--yes` and only removes registered paths.
 
 ## Hooks
 
-Los hooks se declaran en `extension.yml` bajo los 17 puntos del contrato. Listarlos es read-only:
+Hooks are declared in `extension.yml` under the 17 points of the contract. Listing them is read-only:
 
 ```bash
 python3 agent-dist/skills/quinotospec-extension-manager/extension_manager.py \
   --root . --json hooks --point before_apply
 ```
 
-Ejecutar hooks automáticos requiere `--run --yes`; los hooks manuales solo se reportan. Los comandos se ejecutan sin `shell`, con timeout y código de salida visible.
+Running automatic hooks requires `--run --yes`; manual hooks are only reported. Commands run without `shell`, with timeout and visible exit code.
 
-## Seguridad
+## Security
 
-- No instalar fuentes HTTP por defecto; el catálogo debe entregar un path local verificable.
-- No modificar el core para registrar una extensión.
-- No ejecutar hooks `auto` durante `install` o `update`; hacerlo requiere una invocación explícita.
-- Rechazar IDs, paths, manifests y archivos fuente inseguros.
-- Registrar el cambio con `quinotospec-update-changelog` después de instalar, actualizar o remover.
+- Do not install HTTP sources by default; the catalog must provide a verifiable local path.
+- Do not modify the core to register an extension.
+- Do not run `auto` hooks during `install` or `update`; doing so requires an explicit invocation.
+- Reject unsafe IDs, paths, manifests, and source files.
+- Register the change with `quinotospec-update-changelog` after installing, updating, or removing.
 
-## Integración
+## Integration
 
-- `@quinotospec.extension-install` instala una extensión local o de catálogo.
-- `@quinotospec.preset-install` instala un preset local o de catálogo.
-- Los workflows core consultan `hooks` en sus puntos before/after y solo ejecutan hooks automáticos con confirmación.
-- `@quinotospec.update-agents` incluye extensiones activas en el `AGENTS.md` generado.
+- `@quinotospec.extension-install` installs a local or catalog extension.
+- `@quinotospec.preset-install` installs a local or catalog preset.
+- Core workflows consult `hooks` at their before/after points and only run automatic hooks with confirmation.
+- `@quinotospec.update-agents` includes active extensions in the generated `AGENTS.md`.

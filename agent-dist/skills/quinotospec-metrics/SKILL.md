@@ -1,59 +1,59 @@
 ---
 name: quinotospec-metrics
-description: Calcula y reporta métricas de compliance y productividad del proyecto QuinotoSpec.
+description: Calculate and report compliance and productivity metrics for the QuinotoSpec project.
 ---
 
 # Skill: Quinotospec Metrics
 
-Calcula métricas de compliance del equipo respecto a las reglas de QuinotoSpec. Útil para retrospectives y mejorar la adopción.
+Calculate team compliance metrics against QuinotoSpec rules. Useful for retrospectives and improving adoption.
 
-## Métricas Calculadas
+## Calculated Metrics
 
 ### 1. Changelog Compliance
 
-- **Métrica**: ¿Cuántas tareas tienen entrada en el changelog?
-- **Cálculo**: (Entradas de changelog / Total de tareas completadas) * 100
+- **Metric**: How many tasks have a changelog entry?
+- **Calculation**: (Changelog entries / Total completed tasks) * 100
 - **Target**: > 90%
 
-### 2. Uso del registro de prefijos
+### 2. Prefix Registry Usage
 
-- **Métrica**: ¿Todas las propuestas tienen prefijo registrado?
-- **Cálculo**: (Propuestas con prefijo / Total propuestas) * 100
+- **Metric**: Do all proposals have a registered prefix?
+- **Calculation**: (Proposals with prefix / Total proposals) * 100
 - **Target**: 100%
 
 ### 3. Product Agreement Adoption
 
-- **Métrica**: ¿Cuántas propuestas tienen DoR/DoD definidos?
-- **Cálculo**: (Propuestas con Product Agreement / Total propuestas) * 100
+- **Metric**: How many proposals have DoR/DoD defined?
+- **Calculation**: (Proposals with Product Agreement / Total proposals) * 100
 - **Target**: 100%
 
 ### 4. Branch Naming Compliance
 
-- **Métrica**: ¿Cuántos branches siguen la convención?
-- **Cálculo**: (Branches correctos / Total branches) * 100
+- **Metric**: How many branches follow the convention?
+- **Calculation**: (Correct branches / Total branches) * 100
 - **Target**: > 95%
 
 ### 5. Archive Convention Compliance
 
-- **Métrica**: ¿Los archivos archivados usan `_archived/` no `__`?
-- **Cálculo**: Archivos en `_archived/` / Archivos con prefijo `__` * 100
+- **Metric**: Do archived files use `_archived/` and not `__`?
+- **Calculation**: Files in `_archived/` / Files with `__` prefix * 100
 - **Target**: 100%
 
 ### 6. Task Completion Rate
 
-- **Métrica**: ¿Cuántas tareas iniciadas se completan?
-- **Cálculo**: (Tareas completadas / Tareas iniciadas) * 100
+- **Metric**: How many started tasks are completed?
+- **Calculation**: (Completed tasks / Started tasks) * 100
 - **Target**: > 80%
 
 ### 7. Discovery Freshness
 
-- **Métrica**: ¿Cuántos archivos de discovery tienen < 30 días?
-- **Cálculo**: (Discovery recientes / Total discovery files) * 100
+- **Metric**: How many discovery files are < 30 days old?
+- **Calculation**: (Recent discovery / Total discovery files) * 100
 - **Target**: > 70%
 
 ## Output
 
-Retorna JSON con:
+Returns JSON with:
 
 ```json
 {
@@ -69,13 +69,13 @@ Retorna JSON con:
   },
   "overall_score": 87,
   "recommendations": [
-    "Actualizar discovery - freshness < 70%",
-    "Mejorar task completion rate - está en 78%"
+    "Update discovery - freshness < 70%",
+    "Improve task completion rate - currently at 78%"
   ]
 }
 ```
 
-## Uso
+## Usage
 
 ```
 /metrics --period month --format json

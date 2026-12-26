@@ -1,28 +1,28 @@
-# Trazado de causa raiz
+# Root cause tracing
 
-## Flujo
+## Flow
 
-1. Dibuja el camino desde la entrada hasta el síntoma.
-2. Marca el primer punto donde el valor, estado o control se desvía.
-3. Traza hacia atrás quién introduce el valor incorrecto.
-4. Sigue la llamada hasta el límite que puede corregirlo.
-5. Corrige ese límite y observa si el síntoma desaparece sin parches posteriores.
+1. Draw the path from input to symptom.
+2. Mark the first point where value, state or control deviates.
+3. Trace backward who introduces the incorrect value.
+4. Follow the call to the boundary that can fix it.
+5. Fix that boundary and observe if the symptom disappears without further patches.
 
-## Preguntas
+## Questions
 
-- ¿Qué valor debería existir y cuál existe?
-- ¿Quién lo transforma por última vez correctamente?
-- ¿Qué estado compartido cambió antes del fallo?
-- ¿La primera desviación está antes del stack trace?
-- ¿El error depende de orden, tiempo, proceso o datos externos?
+- What value should exist and what exists instead?
+- Who transforms it correctly for the last time?
+- What shared state changed before the failure?
+- Is the first deviation before the stack trace?
+- Does the error depend on order, time, process or external data?
 
-## Evidencia
+## Evidence
 
-| Punto | Valor esperado | Valor observado | Fuente |
+| Point | Expected value | Observed value | Source |
 |---|---|---|---|
-| Entrada | | | |
-| Primer límite incorrecto | | | |
-| Causa raíz | | | |
-| Síntoma | | | |
+| Input | | | |
+| First incorrect boundary | | | |
+| Root cause | | | |
+| Symptom | | | |
 
-No corrijas el primer stack frame que aparece si solo muestra dónde se dispara el síntoma.
+Do not fix the first stack frame that appears if it only shows where the symptom fires.

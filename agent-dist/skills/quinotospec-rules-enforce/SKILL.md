@@ -1,90 +1,90 @@
 ---
 name: quinotospec-rules-enforce
-description: Ejecuta y hace cumplir las reglas definidas en quinotospec-rules.md. Detiene workflows que violen las reglas.
+description: Executes and enforces the rules defined in quinotospec-rules.md. Stops workflows that violate rules.
 ---
 
 # Skill: Quinotospec Rules Enforce
 
-Usa esta skill para verificar cumplimiento de reglas antes de ejecutar acciones críticas. La validación de formato, IDs, estados y changelog se delega en `quinotospec-contract`; esta skill coordina las reglas y clasifica sus severidades.
+Use this skill to verify rule compliance before executing critical actions. Format validation, IDs, states, and changelog are delegated to `quinotospec-contract`; this skill coordinates rules and classifies their severities.
 
-## Reglas a Verificar
+## Rules to Verify
 
-### 1. Changelog - Siempre actualizar
+### 1. Changelog - Always update
 
-- **Verificación**: Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json`.
-- **Check**: ¿La última entrada es de hace más de 24h o no existe una fuente de changelog?
-- **Acción si falla**: Advertir que se necesita actualizar el changelog
+- **Verification**: Run `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json`.
+- **Check**: Is the latest entry older than 24h or is there no changelog source?
+- **Action if fails**: Warn that the changelog needs to be updated
 
-### 2. Prefix Registry - No inventar prefijos
+### 2. Prefix Registry - Don't invent prefixes
 
-- **Verificación**: Lee `.quinoto-spec/prefix-registry.md`
-- **Check**: ¿El prefijo ya existe en la tabla?
-- **Acción si falla**: Detener y pedir registro del prefijo primero
+- **Verification**: Read `.quinoto-spec/prefix-registry.md`
+- **Check**: Does the prefix already exist in the table?
+- **Action if fails**: Stop and request prefix registration first
 
-### 3. Product Agreement Check (BLOQUEANTE)
+### 3. Product Agreement Check (BLOCKING)
 
-- **Verificación**: Lee `.quinoto-spec/discovery/08-product-and-agreements.md`
-- **Check**: ¿Tiene contenido más allá de headers?
-- **Acción si falla**: **DETENER** ejecución - no se puede proceder sin DoR/DoD
+- **Verification**: Read `.quinoto-spec/discovery/08-product-and-agreements.md`
+- **Check**: Does it have content beyond headers?
+- **Action if fails**: **STOP** execution - can't proceed without DoR/DoD
 
-### 4. No Sobreescribir Specs
+### 4. Don't Overwrite Specs
 
-- **Verificación**: Al escribir en archivos `user-stories.md` o `*_tasks.md`
-- **Check**: ¿El archivo ya existe?
-- **Acción si falla**: Usar merge inteligente, nunca overwrite
+- **Verification**: When writing to `user-stories.md` or `*_tasks.md` files
+- **Check**: Does the file already exist?
+- **Action if fails**: Use smart merge, never overwrite
 
-### 5. Validación de Estado Antes de Archivar
+### 5. State Validation Before Archiving
 
-- **Verificación**: Al ejecutar archive workflow
-- **Check**: ¿El estado en proposal.md es `✅ Completada`?
-- **Acción si falla**: Advertir antes de proceder
+- **Verification**: When running the archive workflow
+- **Check**: Is the status in proposal.md `✅ Completed`?
+- **Action if fails**: Warn before proceeding
 
-### 6. Convención de Archivado
+### 6. Archiving Convention
 
-- **Verificación**: Al mover archivos a `_archived/`
-- **Check**: ¿Existe la carpeta `_archived/`?
-- **Acción si falla**: Crear la carpeta antes de mover
+- **Verification**: When moving files to `_archived/`
+- **Check**: Does the `_archived/` folder exist?
+- **Action if fails**: Create the folder before moving
 
 ### 7. Branch Naming Convention
 
-- **Verificación**: Al crear branches
-- **Check**: ¿El branch sigue `feature/{{ID}}-descripcion`?
-- **Acción si falla**: Corregir nombre antes de crear
+- **Verification**: When creating branches
+- **Check**: Does the branch follow `feature/{{ID}}-description`?
+- **Action if fails**: Correct the name before creating
 
-### 8. Aprobación de Config Crítica
+### 8. Critical Config Approval
 
-- **Verificación**: Al modificar archivos de configuración
-- **Check**: ¿Es uno de los archivos protegidos?
-- **Acción si falla**: Pedir confirmación explícita al usuario
+- **Verification**: When modifying configuration files
+- **Check**: Is it one of the protected files?
+- **Action if fails**: Ask for explicit user confirmation
 
-### 9-17. Gates Engineering y Constitution
+### 9-17. Engineering Gates and Constitution
 
-- Ejecuta el contrato canónico antes de las reglas 9-12.
-- Verifica la protección de `_archived/`, el preflight de refactor y el monitor Blood-Bond según el workflow que se está ejecutando.
-- Para código de producción, exige RED de `quinotospec-tdd` antes de implementar.
-- Ante fallos, exige `quinotospec-debug` antes de un hotfix.
-- Antes de cambiar estados, exige `quinotospec-verify-before-done` con evidencia fresca.
-- Si existe `constitution.md` activa, verifica compliance en Apply, Review y Archive.
-- No declares una regla como ejecutable si solo realizaste una lectura manual del prompt.
+- Run the canonical contract before rules 9-12.
+- Verify `_archived/` protection, refactor preflight, and Blood-Bond monitor according to the running workflow.
+- For production code, require RED from `quinotospec-tdd` before implementing.
+- On failures, require `quinotospec-debug` before a hotfix.
+- Before changing states, require `quinotospec-verify-before-done` with fresh evidence.
+- If `constitution.md` exists and is active, verify compliance on Apply, Review, and Archive.
+- Don't declare a rule as executable if you only did a manual prompt read.
 
-## Dispatcher ejecutable
+## Executable dispatcher
 
-Usa el entrypoint read-only para gates observables:
+Use the read-only entrypoint for observable gates:
 
 ```bash
 python3 -B agent-dist/skills/quinotospec-rules-enforce/rules_enforce.py \
   --root . --profile target --action preflight --mode strict --check all --json
 ```
 
-Flags disponibles: `--root`, `--profile package|target`, `--action`, `--mode strict|warning`, `--check`, `--path`, `--branch`, `--approved-critical`, `--write-mode`, `--evidence-dir`, `--task-id`, `--require-evidence`, `--approval-dir`, `--approval-id`, `--approval-subject`, `--approval-action`, `--require-approval`, `--approval-max-age` y `--json`.
+Available flags: `--root`, `--profile package|target`, `--action`, `--mode strict|warning`, `--check`, `--path`, `--branch`, `--approved-critical`, `--write-mode`, `--evidence-dir`, `--task-id`, `--require-evidence`, `--approval-dir`, `--approval-id`, `--approval-subject`, `--approval-action`, `--require-approval`, `--approval-max-age`, and `--json`.
 
-El dispatcher delega IDs, estados, prefijos y changelog al contrato canónico. No crea archivos, no ejecuta el stack y no modifica el proyecto. Las reglas sin evidencia verificable o que dependen de aprobación humana se reportan como `deferred`, nunca como `pass`.
+The dispatcher delegates IDs, states, prefixes, and changelog to the canonical contract. It doesn't create files, doesn't run the stack, and doesn't modify the project. Rules without verifiable evidence or depending on human approval are reported as `deferred`, never as `pass`.
 
-Para evidencia técnica usa `--check tdd,debug,verify-before-done --require-evidence --task-id {{TASK_ID}} --evidence-dir .quinoto-spec/evidence`. El dispatcher delega la validación de estructura/frescura a `evidence_validate.py`; no convierte un registro ausente en un pass.
+For technical evidence use `--check tdd,debug,verify-before-done --require-evidence --task-id {{TASK_ID}} --evidence-dir .quinoto-spec/evidence`. The dispatcher delegates structure/freshness validation to `evidence_validate.py`; it doesn't turn an absent record into a pass.
 
-Para una decisión humana usa `--check human-approval --require-approval --approval-id {{APPROVAL_ID}} --approval-subject {{SUBJECT}} --approval-action {{ACTION}} --approval-dir .quinoto-spec/approvals`. El dispatcher delega la validación a `approval_validate.py`; solo un registro `approved`, fresco y exactamente scoped habilita el gate. `--approved-critical` se conserva para compatibilidad con el check legacy y no sustituye un registro cuando se exige `human-approval`.
+For a human decision use `--check human-approval --require-approval --approval-id {{APPROVAL_ID}} --approval-subject {{SUBJECT}} --approval-action {{ACTION}} --approval-dir .quinoto-spec/approvals`. The dispatcher delegates validation to `approval_validate.py`; only an `approved`, fresh, and exactly scoped record enables the gate. `--approved-critical` is kept for compatibility with the legacy check and doesn't substitute a record when `human-approval` is required.
 
-Registro mínimo esperado en `.quinoto-spec/approvals/{{APPROVAL_ID}}.json`:
+Minimum expected record in `.quinoto-spec/approvals/{{APPROVAL_ID}}.json`:
 
 ```json
 {
@@ -101,14 +101,14 @@ Registro mínimo esperado en `.quinoto-spec/approvals/{{APPROVAL_ID}}.json`:
 }
 ```
 
-## Comportamiento
+## Behavior
 
-- **Modo strict** (default): falla ante violaciones bloqueantes y warnings
-- **Modo warning**: reporta warnings sin bloquear
-- JSON estable: `passed`, `blocking`, `checks`, `violations` y `deferred`
-- Código `0`: sin violaciones aplicables; `1`: violación; `2`: error operativo
+- **Strict mode** (default): fails on blocking violations and warnings
+- **Warning mode**: reports warnings without blocking
+- Stable JSON: `passed`, `blocking`, `checks`, `violations`, and `deferred`
+- Code `0`: no applicable violations; `1`: violation; `2`: operational error
 
-## Uso rápido
+## Quick usage
 
 ```bash
 python3 -B agent-dist/skills/quinotospec-rules-enforce/rules_enforce.py \

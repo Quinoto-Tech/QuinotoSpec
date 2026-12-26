@@ -1,77 +1,77 @@
 ---
 name: quinotospec-blood-bond-monitor
-description: Detecta inactividad y activa Blood-Bond proactivamente
+description: Detects inactivity and activates Blood-Bond proactively
 ---
 
-# Skill: Quinotospec Blood-Bond Monitor
+# Skill: QuinotoSpec Blood-Bond Monitor
 
-Monitorea la actividad del proyecto y detecta cuándo el usuario necesita una sugerencia proactiva.
+Monitors project activity and detects when the user needs a proactive suggestion.
 
-## Responsabilidad
+## Responsibility
 
-1. **Detectar inactividad**: Si han pasado >=14 días desde última entrada en changelog
-2. **Generar recordatorio pasivo**: Mostrar sugerencias sin interrumpir el flujo
-3. **No molestar**: Si hay actividad reciente, no mostrar nada
+1. **Detect inactivity**: If >=14 days have passed since the last changelog entry
+2. **Generate passive reminder**: Show suggestions without interrupting the flow
+3. **Do not bother**: If there is recent activity, show nothing
 
-## Algoritmo de Monitoreo
+## Monitoring Algorithm
 
-### Paso 1 — Verificar Changelog
-1. Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json`.
-2. Usa la última entrada normalizada, independientemente de si es v1 o v2.
-3. Calcula días desde última actividad
+### Step 1 — Check Changelog
+1. Run `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json`.
+2. Use the last normalized entry, regardless of whether it is v1 or v2.
+3. Calculate days since last activity
 
-### Paso 2 — Evaluar Inactividad
+### Step 2 — Evaluate Inactivity
 ```
-SI: días_desde_ultima_actividad >= 14
-ENTONCES: inactivo = true
-SI: días_desde_ultima_actividad >= 7 Y días_desde_ultima_actividad < 14
-ENTONCES: warning = true
-SI: días_desde_ultima_actividad < 7
-ENTONCES: activo = true
+IF: days_since_last_activity >= 14
+THEN: inactive = true
+IF: days_since_last_activity >= 7 AND days_since_last_activity < 14
+THEN: warning = true
+IF: days_since_last_activity < 7
+THEN: active = true
 ```
 
-### Paso 3 — Acciones según Estado
+### Step 3 — Actions by State
 
-#### Estado: Inactivo (>=14 días)
-1. Ejecutar `quinotospec-blood-bond-analyzer --force`
-2. Ejecutar `quinotospec-blood-bond-predictor --force`
-3. Mostrar recordatorio pasivo:
+#### State: Inactive (>=14 days)
+1. Run `quinotospec-blood-bond-analyzer --force`
+2. Run `quinotospec-blood-bond-predictor --force`
+3. Show passive reminder:
 
 ```
-🩸 **Blood-Bond: Hey!** Hace {N} días que no hay actividad en el proyecto.
+🩸 **Blood-Bond: Hey!** It's been {N} days since there was activity in the project.
 
-Propuesta más reciente: {nombre}
-¿Querés que te sugiera qué hacer a continuación?
+Most recent proposal: {name}
+Want me to suggest what to do next?
 
 {display 3 suggestions}
 ```
 
-#### Estado: Warning (7-13 días)
-- No mostrar nada automáticamente
-- Solo registrar en logs internos
+#### State: Warning (7-13 days)
+- Do not show anything automatically
+- Only log in internal logs
 
-#### Estado: Activo (<7 días)
-- No hacer nada
+#### State: Active (<7 days)
+- Do nothing
 
-## Integración con Apply
+## Integration with Apply
 
-Esta skill debe invocarse:
-1. **Después de `@quinotospec.apply`** - post-completion check
-2. **Después de cualquier workflow que modifique estado**
+This skill should be invoked:
+1. **After `@quinotospec.apply`** - post-completion check
+2. **After any workflow that modifies state**
 
 ## Output
 
-Si está inactivo, genera `.quinoto-spec/blood-bond/reminder.md` con el mensaje formateado.
+If inactive, generates `.quinoto-spec/blood-bond/reminder.md` with the formatted message.
 
 ## Flags
 
-| Flag | Descripción |
+| Flag | Description |
 |------|-------------|
-| `--check-only` | Solo verificar estado sin mostrar recordatorio |
-| `--force` | Forzar recordatorio aunque esté activo |
-| `--days` | Configurar umbral de inactividad (default: 14) |
+| `--check-only` | Only check state without showing reminder |
+| `--force` | Force reminder even if active |
+| `--days` | Set inactivity threshold (default: 14) |
 
-## Ejemplo de Output (check-only)
+## Example Output (check-only)
 
 ```json
 {

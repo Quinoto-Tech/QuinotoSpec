@@ -1,135 +1,135 @@
 ---
 name: quinotospec-fix
-description: Resolver bugs y fixes menores sin necesidad de propuesta formal — rápido, documentado, con tests.
+description: Resolve bugs and minor fixes without a formal proposal — fast, documented, with tests.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.fix` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.fix` command delegates here by file.
 
 # Skill: Fix
 
-[INSTRUCCIÓN MAESTRA]
-Debes corregir el bug o implementar el fix menor descrito por el usuario, documentar los cambios y ejecutar los tests correspondientes. Este workflow está pensado para bugs y fixes que no requieren una propuesta técnica formal.
+[MASTER INSTRUCTION]
+You must fix the bug or implement the minor fix described by the user, document the changes, and run the corresponding tests. This workflow is intended for bugs and fixes that do not require a formal technical proposal.
 
-**Parámetros:**
+**Parameters:**
 
-| Parámetro | Requerido | Descripción |
-|-----------|-----------|-------------|
-| Descripción del bug/fix | Sí | Qué problema hay y qué comportamiento se espera |
-| `--task` `TASK_ID` | No | Si el fix pertenece a una tarea existente en una propuesta |
-| `--skip-tests` | No | Omitir ejecución de tests (solo para cambios triviales) |
-| `--party` | No | Mesa redonda multi-agente sobre causa raíz / enfoque (opcional) |
-| `--goldfish` | No | Revisión con subagentes aislados del fix propuesto (opcional) |
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| Bug/fix description | Yes | What the problem is and what behavior is expected |
+| `--task` `TASK_ID` | No | If the fix belongs to an existing task in a proposal |
+| `--skip-tests` | No | Skip test execution (only for trivial changes) |
+| `--party` | No | Multi-agent roundtable on root cause / approach (optional) |
+| `--goldfish` | No | Review with isolated subagents on the proposed fix (optional) |
 
-**Invocación:**
+**Invocation:**
 
 ```bash
-@quinotospec.fix "El botón de logout no cierra la sesión correctamente"
-@quinotospec.fix "Corregir validación de email en el formulario de registro"
-@quinotospec.fix --task TSK-AUTH-003 "Agregar manejo de error en el catch block"
-@quinotospec.fix --skip-tests "Corregir typo en mensaje de bienvenida"
-@quinotospec.fix --party "Bug intermitente en el scheduler"
-@quinotospec.fix --goldfish "Fallo de concurrencia en el carrito"
-@quinotospec.fix --party --goldfish "Race condition en pagos"
+@quinotospec.fix "The logout button does not properly close the session"
+@quinotospec.fix "Fix email validation in the registration form"
+@quinotospec.fix --task TSK-AUTH-003 "Add error handling in the catch block"
+@quinotospec.fix --skip-tests "Fix typo in welcome message"
+@quinotospec.fix --party "Intermittent bug in the scheduler"
+@quinotospec.fix --goldfish "Concurrency failure in the cart"
+@quinotospec.fix --party --goldfish "Race condition in payments"
 ```
 
 ---
 
-## Paso 0 — Análisis del Bug
+## Step 0 — Bug Analysis
 
-1. Leer la descripción del bug/fix proporcionada por el usuario.
-2. Si se pasó `--task TASK_ID`:
-   - Buscar la tarea en `.quinoto-spec/proposals/{PROPOSAL_SLUG}/{US_ID}_tasks.md`
-   - Leer el contexto técnico, criterios de aceptación y detalles de implementación
-   - El fix debe alinearse con lo definido en la tarea
-3. Si NO se pasó `--task`:
-   - Es un fix independiente. Crear contexto en `.quinoto-spec/fixes/YYYYMMDD-hhmm-{slug}.md`
-   - El archivo de contexto debe contener:
+1. Read the bug/fix description provided by the user.
+2. If `--task TASK_ID` was passed:
+   - Find the task in `.quinoto-spec/proposals/{PROPOSAL_SLUG}/{US_ID}_tasks.md`
+   - Read the technical context, acceptance criteria, and implementation details
+   - The fix must align with what is defined in the task
+3. If `--task` was NOT passed:
+   - It is a standalone fix. Create context in `.quinoto-spec/fixes/YYYYMMDD-hhmm-{slug}.md`
+   - The context file must contain:
      ```markdown
      # Fix: {slug}
-     - **Fecha**: YYYY-MM-DD HH:MM
-     - **Descripción**: {descripción del bug}
-     - **Comportamiento esperado**: {qué debería pasar}
-     - **Comportamiento actual**: {qué pasa ahora}
-     - **Stack detectado**: {lenguaje, framework, test runner}
+     - **Date**: YYYY-MM-DD HH:MM
+     - **Description**: {bug description}
+     - **Expected behavior**: {what should happen}
+     - **Current behavior**: {what happens now}
+     - **Detected stack**: {language, framework, test runner}
      ```
 
-4. Leer `.quinoto-spec/discovery/01-stack-profile.md` (si existe) para conocer el stack, comandos de test y convenciones.
-4b. **Baseline de tests**: antes de tocar producción, ejecuta la suite de tests existente (o los tests de los archivos afectados) para establecer el estado inicial. Si ya fallan tests no relacionados, documéntalo como pre-existente y no los arregles en este fix. Si la baseline falla por el bug reportado, esa es la reproducción esperada.
-5. Ejecutar `quinotospec-debug` para reproducir, localizar la causa raíz y formular una hipótesis antes de tocar producción.
-5b. **Party Mode (opcional, solo si `--party`)**: si el bug es ambiguo o hay varias causas raíz posibles, abre una mesa redonda (`@quinotospec.party-mode`) sobre "causa raíz y enfoque del fix". Guarda la transcripción en `.quinoto-spec/fixes/YYYYMMDD-hhmm-{slug}-party.md` e incorpora el consenso al análisis. Si no se pasó `--party`, omite este paso.
-6. Identificar los archivos involucrados en el bug.
-7. **Presentar análisis al usuario antes de tocar código** (BLOQUEANTE):
-   - Archivos que se modificarán
-   - Causa raíz identificada
-   - Solución propuesta (1-2 líneas)
-   - Riesgo del cambio (BAJO / MEDIO / ALTO)
-   - Preguntar: *"¿Procedo con el fix?"*
+4. Read `.quinoto-spec/discovery/01-stack-profile.md` (if it exists) to learn the stack, test commands, and conventions.
+4b. **Test baseline**: before touching production code, run the existing test suite (or the tests for the affected files) to establish the initial state. If unrelated tests already fail, document them as pre-existing and do not fix them in this fix. If the baseline fails due to the reported bug, that is the expected reproduction.
+5. Run `quinotospec-debug` to reproduce, locate the root cause, and formulate a hypothesis before touching production code.
+5b. **Party Mode (optional, only if `--party`)**: if the bug is ambiguous or there are several possible root causes, open a roundtable (`@quinotospec.party-mode`) on "root cause and fix approach". Save the transcript in `.quinoto-spec/fixes/YYYYMMDD-hhmm-{slug}-party.md` and incorporate the consensus into the analysis. If `--party` was not passed, skip this step.
+6. Identify the files involved in the bug.
+7. **Present the analysis to the user before touching code** (BLOCKING):
+   - Files that will be modified
+   - Root cause identified
+   - Proposed solution (1-2 lines)
+   - Change risk (LOW / MEDIUM / HIGH)
+   - Ask: *"Should I proceed with the fix?"*
 
 ---
 
-## Paso 1 — Implementación del Fix
+## Step 1 — Fix Implementation
 
-1. Escribe un test de regresión que falle por la causa raíz usando `quinotospec-tdd`; ejecuta el RED y guarda la evidencia.
-2. Realizar los cambios mínimos necesarios para corregir el bug.
-3. Principio de mínima intervención: cambiar solo lo necesario. No aprovechar para refactorizar código no relacionado.
-4. Si el cambio es >20 líneas o afecta múltiples archivos, preguntar al usuario si prefiere crear una propuesta formal en su lugar.
-5. Mantener consistencia con el estilo y convenciones del código existente.
+1. Write a regression test that fails due to the root cause using `quinotospec-tdd`; run the RED phase and save the evidence.
+2. Make the minimum changes necessary to fix the bug.
+3. Principle of minimum intervention: change only what is necessary. Do not take the opportunity to refactor unrelated code.
+4. If the change is >20 lines or affects multiple files, ask the user if they prefer to create a formal proposal instead.
+5. Maintain consistency with the style and conventions of the existing code.
 
 ---
 
-## Paso 2 — Verificación de Tests
+## Step 2 — Test Verification
 
-> Omitir si `--skip-tests`.
+> Skip if `--skip-tests`.
 
-0. **Goldfish review (opcional, solo si `--goldfish`)**: antes de cerrar, lanza revisores con **contexto limpio** (subagentes aislados) sobre el diff del fix + el test de regresión: ¿resuelve la causa raíz? ¿introduce regresiones? ¿hay un caso borde no cubierto? Escribe `.quinoto-spec/reviews/{{FIX_SLUG}}-goldfish.md` con severidad (BLOCKING / WARN / INFO). Si no hay subagentes frescos, omite solo esta capa y repórtalo. Si no se pasó `--goldfish`, omite este paso.
-1. Ejecutar el comando de tests del stack detectado:
+0. **Goldfish review (optional, only if `--goldfish`)**: before closing, launch reviewers with **clean context** (isolated subagents) on the fix diff + the regression test: does it resolve the root cause? Does it introduce regressions? Is there an uncovered edge case? Write `.quinoto-spec/reviews/{{FIX_SLUG}}-goldfish.md` with severity (BLOCKING / WARN / INFO). If no fresh subagents are available, skip only this layer and report it. If `--goldfish` was not passed, skip this step.
+1. Run the test command for the detected stack:
    - `npm test`, `pytest`, `bundle exec rspec`, `go test ./...`, `cargo test`
-2. Si hay tests existentes para los archivos modificados, ejecutarlos específicamente:
-   - `npm test -- --testPathPattern=archivo`
-   - `pytest tests/test_archivo.py`
-3. Si los tests fallan:
-   - Cambia a `quinotospec-debug` y registra una hipótesis.
-   - Corrige solo la causa raíz y vuelve a ejecutar el test.
-   - Tras tres hipótesis fallidas, revisa la arquitectura o crea una propuesta.
+2. If there are existing tests for the modified files, run them specifically:
+   - `npm test -- --testPathPattern=file`
+   - `pytest tests/test_file.py`
+3. If tests fail:
+   - Switch to `quinotospec-debug` and log a hypothesis.
+   - Fix only the root cause and re-run the test.
+   - After three failed hypotheses, review the architecture or create a proposal.
 
 ---
 
-## Paso 3 — Rollback si Persisten Fallos
+## Step 3 — Rollback if Failures Persist
 
-Si después de tres hipótesis o la revisión arquitectónica los tests siguen fallando:
+If after three hypotheses or the architectural review the tests still fail:
 
-1. Ejecutar skill `quinotospec-rollback` para revertir cambios automáticamente.
-2. Reportar al usuario el error persistente y sugerir:
-   - "El fix puede requerir una propuesta formal más amplia. Usar @quinotospec.create-proposal."
-3. NO documentar en changelog (no hubo cambios efectivos).
-
----
-
-## Paso 4 — Documentación (Changelog)
-
-Antes de documentar el resultado, ejecuta `quinotospec-verify-before-done` y conserva la evidencia fresca. Una vez validado, ejecuta la skill `quinotospec-update-changelog`:
-
-- **Título**: Fix: {descripción breve del bug corregido}
-- **Resumen**:
-  - Archivos modificados con formato: `ruta/archivo` — [modificado] — motivo del cambio
-  - Causa raíz identificada
-  - Solución aplicada (1-2 líneas)
-  - Estado de tests: ✅ pasaron / ⚠️ skip-tests
+1. Run the `quinotospec-rollback` skill to automatically revert changes.
+2. Report the persistent error to the user and suggest:
+   - "The fix may require a broader formal proposal. Use @quinotospec.create-proposal."
+3. Do NOT document in the changelog (no effective changes were made).
 
 ---
 
-## Paso 5 — Mark Done (solo si `--task`)
+## Step 4 — Documentation (Changelog)
 
-Si el fix está asociado a una tarea existente (`--task TASK_ID`):
+Before documenting the result, run `quinotospec-verify-before-done` and keep the fresh evidence. Once validated, run the `quinotospec-update-changelog` skill:
 
-1. Ejecutar skill `quinotospec-mark-done` con el `TASK_ID` correspondiente.
-2. Esto actualizará el estado de la tarea, historia y propuesta asociada.
-
-Si el fix es independiente, omitir este paso.
+- **Title**: Fix: {brief description of the fixed bug}
+- **Summary**:
+  - Modified files with format: `file/path` — [modified] — reason for change
+  - Root cause identified
+  - Applied solution (1-2 lines)
+  - Test status: ✅ passed / ⚠️ skip-tests
 
 ---
 
-## Paso 6 — Limpieza
+## Step 5 — Mark Done (only if `--task`)
 
-1. Si se creó un archivo de contexto en `.quinoto-spec/fixes/`, dejarlo como registro histórico.
-2. Si el fix fue trivial (typo, formato) y `--skip-tests`, el archivo de contexto es opcional.
+If the fix is associated with an existing task (`--task TASK_ID`):
+
+1. Run the `quinotospec-mark-done` skill with the corresponding `TASK_ID`.
+2. This will update the status of the task, story, and associated proposal.
+
+If the fix is standalone, skip this step.
+
+---
+
+## Step 6 — Cleanup
+
+1. If a context file was created in `.quinoto-spec/fixes/`, leave it as a historical record.
+2. If the fix was trivial (typo, formatting) and `--skip-tests`, the context file is optional.

@@ -1,67 +1,67 @@
 ---
 name: quinotospec-skald
-description: El Poeta de la Corte — docs viva sin duplicacion. Unifica onboard-* y sync README bilingue desde fuente unica.
+description: The Court Poet — living docs without duplication. Unifies onboard-* and bilingual README sync from a single source.
 ---
 
-# Skill: Quinotospec Skald — El Poeta de la Corte
+# Skill: Quinotospec Skald — The Court Poet
 
-> El Skald guarda las sagas para que no se pierdan. Una fuente, muchas voces.
+> The Skald keeps the sagas so they aren't lost. One source, many voices.
 
-## Problema que resuelve
+## Problem it solves
 
-- 5 skills `onboard-developer/product/support/general/simple` duplican 80% de logica — mantenimiento x5
-- `README.md` (770 líneas) y `README_EN.md` (741) 95% duplicado sin sync — drift en cada bump
-- `docs/ARCHITECTURE.md` repite conteos que Norns ya sincroniza
+- 5 `onboard-developer/product/support/general/simple` skills duplicate 80% of logic — 5x maintenance
+- `README.md` (770 lines) and `README_EN.md` (741) 95% duplicated without sync — drift on every bump
+- `docs/ARCHITECTURE.md` repeats counts that Norns already synchronizes
 
-## Invocacion
+## Invocation
 
 ```bash
-/quinotospec-skald --role developer   # antes: onboard-developer
-/quinotospec-skald --role product     # antes: onboard-product
+/quinotospec-skald --role developer   # was: onboard-developer
+/quinotospec-skald --role product     # was: onboard-product
 /quinotospec-skald --role support
 /quinotospec-skald --role general
 /quinotospec-skald --role simple
-/quinotospec-skald --sync-readme      # regenera README_EN desde README.md fuente
+/quinotospec-skald --sync-readme      # regenerates README_EN from source README.md
 ```
 
-Roles validos: `developer | product | support | general | simple` — mapea a las 5 skills legacy (ahora wrappers delegan a Skald).
+Valid roles: `developer | product | support | general | simple` — maps to the 5 legacy skills (now wrappers that delegate to Skald).
 
-## Comportamiento
+## Behavior
 
-### 1. Onboard unificado
+### 1. Unified onboard
 
-Skald lee `discovery/8 files + specs/ + schema.yaml` y genera `.quinoto-spec/onboard/<role>.md` con secciones:
+Skald reads `discovery/8 files + specs/ + schema.yaml` and generates `.quinoto-spec/onboard/<role>.md` with sections:
 
-| Rol | Foco |
-|-----|------|
-| developer | setup, arquitectura, endpoints, deuda, tests |
-| product | vision, roadmap, DoR/DoD, metricas |
-| support | endpoints observables, failure points, runbooks |
-| general | balanceado |
-| simple | lenguaje sin jerga, analogias |
+| Role | Focus |
+|------|-------|
+| developer | setup, architecture, endpoints, debt, tests |
+| product | vision, roadmap, DoR/DoD, metrics |
+| support | observable endpoints, failure points, runbooks |
+| general | balanced |
+| simple | jargon-free language, analogies |
 
-Template unico con bloques condicionales `{{#role=developer}}...{{/role}}` — no 5 templates. Hoy vive inline en este `SKILL.md` (seccion Estructura); si se promueve a plantilla central ira en `agent-dist/templates/skald-template.md` (ubicacion futura, NO referenciarla hasta que exista).
+Single template with conditional blocks `{{#role=developer}}...{{/role}}` — not 5 templates. Currently lives inline in this `SKILL.md` (Structure section); if promoted to a central template it will go in `agent-dist/templates/skald-template.md` (future location, DO NOT reference it until it exists).
 
-Compatibilidad: las 5 skills legacy `quinotospec-onboard-*` ahora son shims que invocan `quinotospec-skald --role X` (1 linea).
+Compatibility: the 5 legacy `quinotospec-onboard-*` skills are now shims that invoke `quinotospec-skald --role X` (1 line).
 
-### 2. README sync (fuente unica)
+### 2. README sync (single source)
 
-Fuente: `README.md` (ES) — `README_EN.md` se genera via:
+Source: `README.md` (ES) — `README_EN.md` is generated via:
 
 ```
-README.md (fuente) --Skald--> README_EN.md (derivado)
+README.md (source) --Skald--> README_EN.md (derived)
 ```
 
-Skald no traduce con LLM (evita alucinacion); solo sincroniza **estructura, tablas, conteos, badges, workflows list** y marca bloques `<!-- EN:needs-translation -->` donde el humano debe traducir. Norns ya sync badges, Skald sync tablas de workflows/skills/rules.
+Skald doesn't translate with LLM (avoids hallucination); it only synchronizes **structure, tables, counts, badges, workflows list** and marks `<!-- EN:needs-translation -->` blocks where the human should translate. Norns already syncs badges, Skald syncs workflows/skills/rules tables.
 
-Uso:
+Usage:
 
 ```bash
-bash agent-dist/skills/quinotospec-skald/sync-readme.sh --check   # solo reporta drift
-bash agent-dist/skills/quinotospec-skald/sync-readme.sh           # aplica sync
+bash agent-dist/skills/quinotospec-skald/sync-readme.sh --check   # only reports drift
+bash agent-dist/skills/quinotospec-skald/sync-readme.sh           # applies sync
 ```
 
-## Estructura
+## Structure
 
 ```
 agent-dist/skills/quinotospec-skald/
@@ -69,7 +69,7 @@ agent-dist/skills/quinotospec-skald/
 └── sync-readme.sh
 ```
 
-## Reglas
+## Rules
 
-- Fuente unica: nunca editar `README_EN.md` directo — editar `README.md` y correr `--sync-readme`
-- Legacy shims no se borran (compatibilidad) pero su SKILL.md debe decir "DEPRECATED: usa quinotospec-skald"
+- Single source: never edit `README_EN.md` directly — edit `README.md` and run `--sync-readme`
+- Legacy shims aren't deleted (compatibility) but their SKILL.md should say "DEPRECATED: use quinotospec-skald"

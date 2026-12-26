@@ -1,286 +1,286 @@
 ---
 name: quinotospec-init
-description: Inicializa la estructura .quinoto-spec/ desde cero sin ejecutar discovery completo. Crea directorios, archivos template y prepara el proyecto para usar QuinotoSpec. Si el proyecto está vacío, ofrece un wizard interactivo para generar un scaffold con el stack tecnológico deseado.
+description: Initialize the .quinoto-spec/ structure from scratch without running full discovery. Creates directories, template files, and prepares the project to use QuinotoSpec. If the project is empty, offers an interactive wizard to generate a scaffold with the desired tech stack.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.init` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.init` command delegates here by file.
 
-Objetivo: crear la estructura base de `.quinoto-spec/` en un proyecto nuevo, dejándolo listo para ejecutar `@quinotospec.discovery` como siguiente paso. No ejecuta discovery ni analiza el código — solo crea el esqueleto de directorios y archivos mínimos. Si el directorio está vacío (sin código ni archivos de configuración), el workflow ofrece generar un scaffold del proyecto.
+Objective: create the base structure of `.quinoto-spec/` in a new project, leaving it ready to run `@quinotospec.discovery` as the next step. It does not run discovery or analyze the code — it only creates the skeleton of directories and minimal files. If the directory is empty (no code or configuration files), the workflow offers to generate a project scaffold.
 
-## Precondiciones
+## Prerequisites
 
-- El directorio de trabajo será la raíz del proyecto.
-- Si `.quinoto-spec/` ya existe, el workflow se detiene a menos que se use `--force`.
-
----
-
-### Paso 1 — Verificar estado actual
-
-1. Verificar si `.quinoto-spec/` ya existe.
-2. Si existe y NO se usó `--force`:
-   - Detener y mostrar: *"`.quinoto-spec/` ya existe. Usá `--force` para reinicializar (se preserva discovery y proposals existentes)."*
-3. Si existe y se usó `--force`:
-   - Advertir que se sobrescribirán archivos de configuración (no discovery ni proposals).
-   - Pedir confirmación.
+- The working directory will be the project root.
+- If `.quinoto-spec/` already exists, the workflow stops unless `--force` is used.
 
 ---
 
-### Paso 2 — Detectar si el proyecto está vacío
+### Step 1 — Check current state
 
-Revisar si el directorio contiene marcadores de un proyecto existente. Un proyecto se considera **existente** si contiene al menos uno de los siguientes:
+1. Check if `.quinoto-spec/` already exists.
+2. If it exists and `--force` was NOT used:
+   - Stop and show: *"`.quinoto-spec/` already exists. Use `--force` to reinitialize (existing discovery and proposals are preserved)."*
+3. If it exists and `--force` was used:
+   - Warn that configuration files will be overwritten (not discovery or proposals).
+   - Ask for confirmation.
+
+---
+
+### Step 2 — Detect if the project is empty
+
+Check if the directory contains markers of an existing project. A project is considered **existing** if it contains at least one of the following:
 
 - `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, `Gemfile`, `requirements.txt`, `Makefile`, `build.gradle`, `pom.xml`, `Dockerfile`, `docker-compose.yml`, `CMakeLists.txt`, `setup.py`, `setup.cfg`, `mix.exs`
-- Directorios `src/`, `lib/`, `app/`, `include/`
-- Archivos de código fuente: `*.py`, `*.js`, `*.ts`, `*.go`, `*.rs`, `*.rb`, `*.java`, `*.kt`, `*.cs`, `*.c`, `*.cpp`, `*.h`, `*.ex`, `*.exs`
+- Directories `src/`, `lib/`, `app/`, `include/`
+- Source code files: `*.py`, `*.js`, `*.ts`, `*.go`, `*.rs`, `*.rb`, `*.java`, `*.kt`, `*.cs`, `*.c`, `*.cpp`, `*.h`, `*.ex`, `*.exs`
 
-**Si el proyecto NO está vacío:**
-- Saltear los Pasos 3 y 4.
-- Continuar directamente en el Paso 5 (Crear estructura de directorios).
+**If the project is NOT empty:**
+- Skip Steps 3 and 4.
+- Continue directly at Step 5 (Create directory structure).
 
-**Si el proyecto ESTÁ vacío y se usó `--no-scaffold`:**
-- Saltear los Pasos 3 y 4.
-- Continuar directamente en el Paso 5.
+**If the project IS empty and `--no-scaffold` was used:**
+- Skip Steps 3 and 4.
+- Continue directly at Step 5.
 
-**Si el proyecto ESTÁ vacío y se usó `--stack` (ej. `--stack python:fastapi:poetry:pytest:sqlite`):**
-- Saltear el Paso 3 (wizard).
-- Usar los valores del flag para el Paso 4 (scaffold).
-- Validar que los valores sean válidos para el lenguaje elegido. Si algún valor no es válido, preguntar solo ese campo con el wizard.
+**If the project IS empty and `--stack` was used (e.g., `--stack python:fastapi:poetry:pytest:sqlite`):**
+- Skip Step 3 (wizard).
+- Use the flag values for Step 4 (scaffold).
+- Validate that the values are valid for the chosen language. If any value is invalid, ask only that field with the wizard.
 
-**Si el proyecto ESTÁ vacío y NO se usó `--no-scaffold` ni `--stack`:**
-- Continuar al Paso 3 (wizard interactivo).
-
----
-
-### Paso 3 — Wizard interactivo de stack tecnológico
-
-Presentar las preguntas **una a la vez**, bloqueando hasta recibir respuesta del usuario. No avanzar a la siguiente pregunta sin respuesta.
+**If the project IS empty and neither `--no-scaffold` nor `--stack` was used:**
+- Continue to Step 3 (interactive wizard).
 
 ---
 
-#### Pregunta 1 — Lenguaje principal
+### Step 3 — Interactive tech stack wizard
 
-> **¿Qué lenguaje de programación querés usar para el proyecto?**
+Present the questions **one at a time**, blocking until a response is received. Do not advance to the next question without an answer.
+
+---
+
+#### Question 1 — Main language
+
+> **What programming language do you want to use for the project?**
 >
 > 1. Python
 > 2. JavaScript / TypeScript (Node.js)
 > 3. Go
 > 4. Rust
 > 5. Ruby
-> 6. Otro (especificar)
+> 6. Other (specify)
 
-Esperar respuesta. Si elige "Otro", pedir que ingrese el nombre del lenguaje manualmente y continuar con preguntas de texto libre para los siguientes pasos.
+Wait for response. If they choose "Other", ask them to enter the language name manually and continue with free-text questions for the following steps.
 
 ---
 
-#### Pregunta 2 — Framework
+#### Question 2 — Framework
 
-Mostrar opciones según el lenguaje elegido en P1.
+Show options based on the language chosen in Q1.
 
-**Si Python:**
-> **¿Qué framework querés usar?**
+**If Python:**
+> **What framework do you want to use?**
 >
 > 1. FastAPI
 > 2. Django
 > 3. Flask
 > 4. Litestar
-> 5. Ninguno
+> 5. None
 
-**Si JavaScript / TypeScript:**
-> **¿Qué framework querés usar?**
+**If JavaScript / TypeScript:**
+> **What framework do you want to use?**
 >
 > 1. Next.js
 > 2. Express
 > 3. NestJS
 > 4. React (Vite)
 > 5. Vue (Vite)
-> 6. Ninguno
+> 6. None
 
-**Si Go:**
-> **¿Qué framework/router querés usar?**
+**If Go:**
+> **What framework/router do you want to use?**
 >
 > 1. Chi
 > 2. Gin
 > 3. Fiber
 > 4. Echo
-> 5. Ninguno (stdlib net/http)
+> 5. None (stdlib net/http)
 
-**Si Rust:**
-> **¿Qué framework querés usar?**
+**If Rust:**
+> **What framework do you want to use?**
 >
 > 1. Actix Web
 > 2. Axum
 > 3. Rocket
-> 4. Ninguno
+> 4. None
 
-**Si Ruby:**
-> **¿Qué framework querés usar?**
+**If Ruby:**
+> **What framework do you want to use?**
 >
 > 1. Rails
 > 2. Sinatra
-> 3. Ninguno
+> 3. None
 
-**Si Otro (texto libre):**
-> **¿Qué framework querés usar? (Escribí el nombre o "ninguno")**
+**If Other (free text):**
+> **What framework do you want to use? (Type the name or "none")**
 
-Esperar respuesta.
+Wait for response.
 
 ---
 
-#### Pregunta 3 — Package manager
+#### Question 3 — Package manager
 
-Mostrar opciones según el lenguaje. Si el lenguaje tiene un solo package manager dominante, usar ese por defecto y saltear la pregunta.
+Show options based on the language. If the language has a single dominant package manager, use it by default and skip the question.
 
-**Si Python:**
-> **¿Qué gestor de paquetes querés usar?**
+**If Python:**
+> **What package manager do you want to use?**
 >
 > 1. Poetry
-> 2. pip (requirements.txt o pyproject.toml)
+> 2. pip (requirements.txt or pyproject.toml)
 > 3. uv
 
-**Si JavaScript / TypeScript:**
-> **¿Qué gestor de paquetes querés usar?**
+**If JavaScript / TypeScript:**
+> **What package manager do you want to use?**
 >
 > 1. npm
 > 2. yarn
 > 3. pnpm
 > 4. bun
 
-**Si Go:** Usar `go mod` (por defecto, no preguntar).
+**If Go:** Use `go mod` (by default, do not ask).
 
-**Si Rust:** Usar `cargo` (por defecto, no preguntar).
+**If Rust:** Use `cargo` (by default, do not ask).
 
-**Si Ruby:** Usar `bundler` (por defecto, no preguntar).
+**If Ruby:** Use `bundler` (by default, do not ask).
 
-**Si Otro (texto libre):**
-> **¿Qué gestor de paquetes querés usar? (Escribí el nombre)**
+**If Other (free text):**
+> **What package manager do you want to use? (Type the name)**
 
-Esperar respuesta.
+Wait for response.
 
 ---
 
-#### Pregunta 4 — Framework de testing
+#### Question 4 — Testing framework
 
-Mostrar opciones según el lenguaje.
+Show options based on the language.
 
-**Si Python:**
-> **¿Qué framework de testing querés usar?**
+**If Python:**
+> **What testing framework do you want to use?**
 >
 > 1. pytest
 > 2. unittest
-> 3. Ninguno
+> 3. None
 
-**Si JavaScript / TypeScript:**
-> **¿Qué framework de testing querés usar?**
+**If JavaScript / TypeScript:**
+> **What testing framework do you want to use?**
 >
 > 1. Jest
 > 2. Vitest
-> 3. Ninguno
+> 3. None
 
-**Si Go:**
-> **¿Qué framework de testing querés usar?**
+**If Go:**
+> **What testing framework do you want to use?**
 >
 > 1. testing (stdlib)
 > 2. testify
-> 3. Ninguno
+> 3. None
 
-**Si Rust:**
-> **¿Qué framework de testing querés usar?**
+**If Rust:**
+> **What testing framework do you want to use?**
 >
 > 1. cargo test (stdlib)
 > 2. rstest
-> 3. Ninguno
+> 3. None
 
-**Si Ruby:**
-> **¿Qué framework de testing querés usar?**
+**If Ruby:**
+> **What testing framework do you want to use?**
 >
 > 1. RSpec
 > 2. Minitest
-> 3. Ninguno
+> 3. None
 
-**Si Otro (texto libre):**
-> **¿Qué framework de testing querés usar? (escribí el nombre o "ninguno")**
+**If Other (free text):**
+> **What testing framework do you want to use? (type the name or "none")**
 
-Esperar respuesta.
+Wait for response.
 
 ---
 
-#### Pregunta 5 — Base de datos
+#### Question 5 — Database
 
-> **¿Qué base de datos querés usar? (Opcional)**
+> **What database do you want to use? (Optional)**
 >
 > 1. SQLite
 > 2. PostgreSQL
 > 3. MySQL
 > 4. MongoDB
-> 5. Ninguna (sin base de datos)
+> 5. None (no database)
 
-Esperar respuesta.
-
----
-
-#### Pregunta 6 — Type checking (solo si aplica)
-
-**Si JavaScript / TypeScript fue elegido en P1:**
-> **¿Querés usar TypeScript o JavaScript plano?**
->
-> 1. TypeScript (con tipado estricto)
-> 2. JavaScript plano
-
-**Si Python fue elegido en P1:**
-> **¿Querés usar type checking con mypy?**
->
-> 1. Sí, con mypy
-> 2. Sin type checking
-
-Otros lenguajes: saltear esta pregunta.
+Wait for response.
 
 ---
 
-#### Confirmación final
+#### Question 6 — Type checking (only if applicable)
 
-Mostrar un resumen de todo lo seleccionado y pedir confirmación:
+**If JavaScript / TypeScript was chosen in Q1:**
+> **Do you want to use TypeScript or plain JavaScript?**
+>
+> 1. TypeScript (with strict typing)
+> 2. Plain JavaScript
+
+**If Python was chosen in Q1:**
+> **Do you want to use type checking with mypy?**
+>
+> 1. Yes, with mypy
+> 2. No type checking
+
+Other languages: skip this question.
+
+---
+
+#### Final confirmation
+
+Show a summary of everything selected and ask for confirmation:
 
 ```
-Resumen del stack:
-  - Lenguaje:     {{LENGUAJE}}
-  - Framework:    {{FRAMEWORK}}
-  - Paquetes:     {{PACKAGE_MANAGER}}
-  - Testing:      {{TESTING}}
-  - Base de datos: {{DATABASE}}
-  - Type check:   {{TYPE_CHECK}}
+Stack summary:
+  - Language:      {{LANGUAGE}}
+  - Framework:     {{FRAMEWORK}}
+  - Packages:      {{PACKAGE_MANAGER}}
+  - Testing:       {{TESTING}}
+  - Database:      {{DATABASE}}
+  - Type check:    {{TYPE_CHECK}}
 
-¿Continuar con este stack? (si/no)
+Continue with this stack? (yes/no)
 ```
 
-Si responde "no", reiniciar el wizard desde la Pregunta 1.
+If they answer "no", restart the wizard from Question 1.
 
-Si responde "si", continuar al Paso 4.
+If they answer "yes", continue to Step 4.
 
 ---
 
-### Paso 4 — Generar scaffold del proyecto
+### Step 4 — Generate project scaffold
 
-Ejecutar los comandos correspondientes según el stack elegido.
+Run the appropriate commands based on the chosen stack.
 
-#### Comandos de inicialización por stack
+#### Initialization commands by stack
 
-| Lenguaje | Gestor | Comando base |
-|----------|--------|-------------|
-| Python | Poetry | `poetry new --name <nombre> .` |
+| Language | Manager | Base command |
+|----------|---------|-------------|
+| Python | Poetry | `poetry new --name <name> .` |
 | Python | pip | `mkdir -p src tests && echo "" > src/__init__.py && echo "" > tests/__init__.py` |
-| Python | uv | `uv init --name <nombre>` |
+| Python | uv | `uv init --name <name>` |
 | JS/TS | npm | `npm init -y` |
 | JS/TS | yarn | `yarn init -y` |
 | JS/TS | pnpm | `pnpm init` |
 | JS/TS | bun | `bun init -y` |
-| Go | go mod | `go mod init <nombre>` |
-| Rust | cargo | `cargo init --name <nombre>` |
+| Go | go mod | `go mod init <name>` |
+| Rust | cargo | `cargo init --name <name>` |
 | Ruby | bundler | `bundle init` |
 
-#### Instalación de framework
+#### Framework installation
 
-| Lenguaje | Framework | Gestor | Comando |
-|----------|-----------|--------|---------|
+| Language | Framework | Manager | Command |
+|----------|-----------|---------|---------|
 | Python | FastAPI | Poetry | `poetry add fastapi uvicorn` |
 | Python | FastAPI | pip | `mkdir -p src && echo "fastapi\nuvicorn" > requirements.txt` |
 | Python | FastAPI | uv | `uv add fastapi uvicorn` |
@@ -296,85 +296,85 @@ Ejecutar los comandos correspondientes según el stack elegido.
 | JS/TS | Next.js | npm | `npx create-next-app@latest . --typescript` |
 | JS/TS | Next.js | yarn | `yarn create next-app . --typescript` |
 | JS/TS | Next.js | pnpm | `pnpm create next-app@latest . --typescript` |
-| JS/TS | Express | npm | Instalar manual: `npm install express` + `npm install -D typescript @types/node @types/express` (si TS) |
+| JS/TS | Express | npm | Install manually: `npm install express` + `npm install -D typescript @types/node @types/express` (if TS) |
 | JS/TS | NestJS | npm | `npx @nestjs/cli new .` |
-| JS/TS | React | npm | `npm create vite@latest . -- --template react-ts` (o `react` para JS) |
-| JS/TS | Vue | npm | `npm create vite@latest . -- --template vue-ts` (o `vue` para JS) |
+| JS/TS | React | npm | `npm create vite@latest . -- --template react-ts` (or `react` for JS) |
+| JS/TS | Vue | npm | `npm create vite@latest . -- --template vue-ts` (or `vue` for JS) |
 | Go | Chi | go mod | `go get github.com/go-chi/chi/v5` |
 | Go | Gin | go mod | `go get github.com/gin-gonic/gin` |
 | Go | Fiber | go mod | `go get github.com/gofiber/fiber/v2` |
 | Go | Echo | go mod | `go get github.com/labstack/echo/v4` |
-| Rust | Actix | cargo | Agregar `actix-web` y `actix-rt` a `Cargo.toml` |
-| Rust | Axum | cargo | Agregar `axum` y `tokio` a `Cargo.toml` |
-| Rust | Rocket | cargo | Agregar `rocket` a `Cargo.toml` |
+| Rust | Actix | cargo | Add `actix-web` and `actix-rt` to `Cargo.toml` |
+| Rust | Axum | cargo | Add `axum` and `tokio` to `Cargo.toml` |
+| Rust | Rocket | cargo | Add `rocket` to `Cargo.toml` |
 | Ruby | Rails | bundler | `rails new .` |
-| Ruby | Sinatra | bundler | Agregar `gem "sinatra"` al `Gemfile` |
+| Ruby | Sinatra | bundler | Add `gem "sinatra"` to `Gemfile` |
 
-#### Instalación de testing
+#### Testing installation
 
-| Lenguaje | Testing | Gestor | Comando |
-|----------|---------|--------|---------|
+| Language | Testing | Manager | Command |
+|----------|---------|---------|---------|
 | Python | pytest | Poetry | `poetry add --dev pytest` |
 | Python | pytest | pip | `echo "pytest" >> requirements-dev.txt` |
 | Python | pytest | uv | `uv add --dev pytest` |
-| JS/TS | Jest | npm | `npm install -D jest @types/jest ts-jest` (si TS) |
+| JS/TS | Jest | npm | `npm install -D jest @types/jest ts-jest` (if TS) |
 | JS/TS | Vitest | npm | `npm install -D vitest` |
 | Go | testify | go mod | `go get github.com/stretchr/testify` |
-| Rust | rstest | cargo | Agregar `rstest` a `dev-dependencies` en `Cargo.toml` |
-| Ruby | RSpec | bundler | Agregar `gem "rspec"` al `Gemfile` + `bundle install` + `rails generate rspec:install` (si Rails) |
-| Ruby | Minitest | bundler | Agregar `gem "minitest"` al `Gemfile` + `bundle install` |
+| Rust | rstest | cargo | Add `rstest` to `dev-dependencies` in `Cargo.toml` |
+| Ruby | RSpec | bundler | Add `gem "rspec"` to `Gemfile` + `bundle install` + `rails generate rspec:install` (if Rails) |
+| Ruby | Minitest | bundler | Add `gem "minitest"` to `Gemfile` + `bundle install` |
 
-#### Generar `.gitignore`
+#### Generate `.gitignore`
 
-Crear un `.gitignore` en la raíz adaptado al stack. Usar contenido estándar de [gitignore.io](https://www.toptal.com/developers/gitignore) para el lenguaje y framework elegidos.
+Create a `.gitignore` at the root adapted to the stack. Use standard content from [gitignore.io](https://www.toptal.com/developers/gitignore) for the chosen language and framework.
 
-Al menos debe incluir entradas para:
-- El lenguaje específico (ej. `__pycache__/`, `node_modules/`, `target/`, `vendor/`)
-- El editor/IDE común (`.vscode/`, `.idea/`)
-- El sistema operativo (`.DS_Store`, `Thumbs.db`)
-- Archivos de entorno (`.env`, `.env.local`)
-- El directorio `.quinoto-spec/` (siempre)
+It must include entries at least for:
+- The specific language (e.g., `__pycache__/`, `node_modules/`, `target/`, `vendor/`)
+- The common editor/IDE (`.vscode/`, `.idea/`)
+- The operating system (`.DS_Store`, `Thumbs.db`)
+- Environment files (`.env`, `.env.local`)
+- The `.quinoto-spec/` directory (always)
 
-#### Generar `README.md`
+#### Generate `README.md`
 
-Crear un `README.md` básico con:
+Create a basic `README.md` with:
 
 ```markdown
-# {{NOMBRE_DEL_PROYECTO}}
+# {{PROJECT_NAME}}
 
 ## Stack
 
-- **Lenguaje:** {{LENGUAJE}}
+- **Language:** {{LANGUAGE}}
 - **Framework:** {{FRAMEWORK}}
-- **Gestor de paquetes:** {{PACKAGE_MANAGER}}
+- **Package manager:** {{PACKAGE_MANAGER}}
 - **Testing:** {{TESTING}}
-{{SI_HAY_DB}}- **Base de datos:** {{DATABASE}}
-{{SI_HAY_TYPECHECK}}- **Type checking:** {{TYPE_CHECK}}
+{{IF_DB}}- **Database:** {{DATABASE}}
+{{IF_TYPECHECK}}- **Type checking:** {{TYPE_CHECK}}
 
 ## Setup
 
-{{COMANDOS_DE_INSTALACION}}
+{{INSTALLATION_COMMANDS}}
 
-{{COMANDO_DE_EJECUCION}}
+{{RUN_COMMAND}}
 
 ## Testing
 
-{{COMANDO_DE_TESTING}}
+{{TEST_COMMAND}}
 
-## Estructura
+## Structure
 
 ```
-{{ESTRUCTURA_DE_DIRECTORIOS}}
+{{DIRECTORY_STRUCTURE}}
 ```
 ```
 
-El nombre del proyecto se deriva del nombre del directorio actual (`basename $(pwd)`), o se le pregunta al usuario si el directorio tiene un nombre genérico (ej. `project`, `new-project`, `my-app`).
+The project name is derived from the current directory name (`basename $(pwd)`), or ask the user if the directory has a generic name (e.g., `project`, `new-project`, `my-app`).
 
 ---
 
-### Paso 5 — Crear estructura de directorios
+### Step 5 — Create directory structure
 
-Crear la siguiente estructura:
+Create the following structure:
 
 ```
 .quinoto-spec/
@@ -393,39 +393,45 @@ Crear la siguiente estructura:
 
 ### Schema YAML
 
-Crear `.quinoto-spec/schema.yaml` copiando `agent-dist/templates/schema-template.yaml`:
+Create `.quinoto-spec/schema.yaml` by copying `agent-dist/templates/schema-template.yaml`:
 
-El schema define el DAG de artefactos (propuesta, delta-specs, design, user-stories, tareas) y sus dependencias. El artifact engine (`quinotospec-artifact-engine`) usa este schema para calcular estado (done/ready/blocked).
+The schema defines the artifact DAG (proposal, delta-specs, design, user-stories, tasks) and their dependencies. The artifact engine (`quinotospec-artifact-engine`) uses this schema to calculate state (done/ready/blocked).
 
-Personalizacion: `@quinotospec.schema-fork` permite adaptar el schema al flujo del equipo.
+Customization: `@quinotospec.schema-fork` allows adapting the schema to the team's workflow.
 
-### Configuración y AGENTS dinámico
+### Configuration and dynamic AGENTS
 
-Crear `.quinoto-spec/config.yaml` desde `agent-dist/templates/config-template.yml`, resolviendo `PROJECT_NAME`, `STACK` y `LANGUAGE` con los datos del wizard. Mantener `workflows.active`, `workflows.optional`, `rules.strictness` y `extensions`.
+Create `.quinoto-spec/config.yaml` from `agent-dist/templates/config-template.yml`, resolving `PROJECT_NAME`, `STACK`, `LANGUAGE`, and `OUTPUT_LANGUAGE` with the wizard data. Keep `workflows.active`, `workflows.optional`, `rules.strictness`, and `extensions`.
 
-Después generar el archivo de referencia del proyecto:
+**`OUTPUT_LANGUAGE` resolution:**
+1. If the user already selected an output language during this init session (from the wizard or a `--lang` flag), use that value.
+2. Otherwise, ask the user: **"What language do you want QuinotoSpec to use for generating documentation (proposals, user stories, tasks, discovery, changelog)?"**
+3. Accept free-text or one of: `english`, `spanish`, `portuguese`, `french`, `german`, `italian`.
+4. Write the chosen value to the `output_language` field in `config.yaml`.
+
+Then generate the project reference file:
 
 ```bash
 python3 agent-dist/skills/quinotospec-update-agents/update_agents.py \
   --root . --config .quinoto-spec/config.yaml --write
 ```
 
-No editar `AGENTS.md` manualmente; cambiar `config.yaml` y regenerar.
+Do not edit `AGENTS.md` manually; change `config.yaml` and regenerate.
 
 ### Specs README
 
-El `specs/README.md` debe contener:
+The `specs/README.md` must contain:
 
 ```markdown
 # Specs — Source of Truth
 
-Este directorio contiene la especificacion canonica del sistema, organizada por dominio/servicio.
+This directory contains the canonical specification of the system, organized by domain/service.
 
-Cada subdirectorio representa un dominio (ej. `auth/`, `payments/`, `ui/`) y contiene un `spec.md` con los requerimientos actuales del sistema.
+Each subdirectory represents a domain (e.g., `auth/`, `payments/`, `ui/`) and contains a `spec.md` with the current system requirements.
 
-## Formato
+## Format
 
-Los specs usan el formato de requerimientos con escenarios GIVEN/WHEN/THEN (opcionales):
+Specs use the requirements format with GIVEN/WHEN/THEN scenarios (optional):
 
 ### Requirement: Name
 The system SHALL...
@@ -435,160 +441,160 @@ The system SHALL...
 - **WHEN** action
 - **THEN** expected outcome
 
-## Actualizacion
+## Update
 
-Los specs se actualizan automaticamente al archivar propuestas que contienen `delta-specs/`.
-Ver `@quinotospec.archive` para detalles del engine de merge.
+Specs are automatically updated when archiving proposals that contain `delta-specs/`.
+See `@quinotospec.archive` for details of the merge engine.
 
-## Inicializacion
+## Initialization
 
-Para proyectos existentes sin specs/, ejecuta `@quinotospec.specs-init` para generar specs iniciales desde el discovery o propuestas existentes.
+For existing projects without specs/, run `@quinotospec.specs-init` to generate initial specs from discovery or existing proposals.
 ```
 
-El `discovery/README.md` debe contener:
+The `discovery/README.md` must contain:
 
 ```markdown
 # Discovery
 
-Ejecutá `@quinotospec.discovery` para generar los 8 archivos de documentación del proyecto.
+Run `@quinotospec.discovery` to generate the 8 project documentation files.
 ```
 
 ---
 
-### Paso 6 — Crear prefix-registry.md
+### Step 6 — Create prefix-registry.md
 
-Crear `.quinoto-spec/prefix-registry.md` con la tabla vacía:
+Create `.quinoto-spec/prefix-registry.md` with the empty table:
 
 ```markdown
-# Registro de Prefijos
+# Prefix Registry
 
-| Prefijo | Propuesta | Fecha de Registro |
-|---------|-----------|-------------------|
+| Prefix | Proposal | Registration Date |
+|--------|----------|-------------------|
 ```
 
 ---
 
-### Paso 7 — Crear changelog/ y .gitignore (v2)
+### Step 7 — Create changelog/ and .gitignore (v2)
 
-Crear el directorio `.quinoto-spec/changelog/` con un `.gitignore` que excluya INDEX.md:
+Create the `.quinoto-spec/changelog/` directory with a `.gitignore` that excludes INDEX.md:
 
 ```bash
 mkdir -p .quinoto-spec/changelog
 ```
 
-Crear `.quinoto-spec/changelog/.gitignore`:
+Create `.quinoto-spec/changelog/.gitignore`:
 
 ```gitignore
 INDEX.md
 ```
 
-**Nota sobre el formato:** QuinotoSpec usa formato v2 (append-only) por defecto. Cada entrada es un archivo separado `changelog/YYYY-MM-DD-PREFIX-SLUG.md`. INDEX.md es regenerable y gitignored — nunca se commitea.
+**Note on format:** QuinotoSpec uses v2 format (append-only) by default. Each entry is a separate file `changelog/YYYY-MM-DD-PREFIX-SLUG.md`. INDEX.md is regenerable and gitignored — never committed.
 
-Si se requiere compatibilidad con versiones anteriores de QuinotoSpec (v2.4.0 o anterior), agregar también `.quinoto-spec/quinoto-spec-changelog.md` (formato v1 legacy). La skill `quinotospec-update-changelog` detecta automáticamente el formato activo.
+If backward compatibility with older QuinotoSpec versions (v2.4.0 or earlier) is required, also add `.quinoto-spec/quinoto-spec-changelog.md` (legacy v1 format). The `quinotospec-update-changelog` skill automatically detects the active format.
 
-Crear la primera entrada con autodetección v2:
+Create the first entry with v2 autodetection:
 
-Usar la skill `quinotospec-update-changelog` para crear la primera entrada en `changelog/`:
-- **Título**: QuinotoSpec Initialized
-- **Resumen**: Se creó la estructura base de `.quinoto-spec/` y el directorio `changelog/` (formato v2).
+Use the `quinotospec-update-changelog` skill to create the first entry in `changelog/`:
+- **Title**: QuinotoSpec Initialized
+- **Summary**: Created the base structure of `.quinoto-spec/` and the `changelog/` directory (v2 format).
 
-**Si se generó scaffold**, agregar al resumen:
-- Se generó scaffold del proyecto con: {{LENGUAJE}} + {{FRAMEWORK}} ({{PACKAGE_MANAGER}})
+**If scaffold was generated**, add to the summary:
+- Project scaffold generated with: {{LANGUAGE}} + {{FRAMEWORK}} ({{PACKAGE_MANAGER}})
 
-**Registro de prefijo**: Generar un prefijo único con mnemónico `INIT` (ej. `INIT-a1b2`) y registrarlo en `.quinoto-spec/prefix-registry.md`. Usar este prefijo como parte del nombre del archivo de changelog: `changelog/YYYY-MM-DD-INIT-xxxx-quinotospec-initialized.md`.
-
----
-
-### Paso 8 — Copiar AGENTS.md (opcional)
-
-Si se usa `--with-agents` y no existe `AGENTS.md` en la raíz del proyecto:
-1. Buscar `AGENTS.md` en el paquete QuinotoSpec instalado.
-2. Copiarlo a la raíz del proyecto.
-3. Si no se encuentra el archivo fuente, advertir y continuar.
+**Prefix registration**: Generate a unique prefix with mnemonic `INIT` (e.g., `INIT-a1b2`) and register it in `.quinoto-spec/prefix-registry.md`. Use this prefix as part of the changelog filename: `changelog/YYYY-MM-DD-INIT-xxxx-quinotospec-initialized.md`.
 
 ---
 
-### Paso 9 — Resumen y próximos pasos
+### Step 8 — Copy AGENTS.md (optional)
 
-Mostrar al usuario:
+If `--with-agents` is used and `AGENTS.md` does not exist at the project root:
+1. Find `AGENTS.md` in the installed QuinotoSpec package.
+2. Copy it to the project root.
+3. If the source file is not found, warn and continue.
 
-**Si se generó scaffold:**
+---
+
+### Step 9 — Summary and next steps
+
+Show the user:
+
+**If scaffold was generated:**
 ```
-✓ Scaffold generado con {{LENGUAJE}} + {{FRAMEWORK}} ({{PACKAGE_MANAGER}})
-✓ .gitignore y README.md creados
-✓ Estructura QuinotoSpec inicializada en .quinoto-spec/
-✓ specs/ creado — esperando inicializacion
+✓ Scaffold generated with {{LANGUAGE}} + {{FRAMEWORK}} ({{PACKAGE_MANAGER}})
+✓ .gitignore and README.md created
+✓ QuinotoSpec structure initialized in .quinoto-spec/
+✓ specs/ created — awaiting initialization
 
-Próximos pasos:
-  1. @quinotospec.specs-init        → Inicializar specs desde discovery
-  2. @quinotospec.discovery         → Documentar el proyecto
-  3. Completar discovery/08-product-and-agreements.md
-  4. @quinotospec.create-proposal   → Las propuestas generaran delta-specs/
+Next steps:
+  1. @quinotospec.specs-init        → Initialize specs from discovery
+  2. @quinotospec.discovery         → Document the project
+  3. Complete discovery/08-product-and-agreements.md
+  4. @quinotospec.create-proposal   → Proposals will generate delta-specs/
 ```
 
-**Si NO se generó scaffold (proyecto existente):**
+**If scaffold was NOT generated (existing project):**
 ```
-✓ Estructura QuinotoSpec inicializada en .quinoto-spec/
-✓ specs/ creado — esperando inicializacion
+✓ QuinotoSpec structure initialized in .quinoto-spec/
+✓ specs/ created — awaiting initialization
 
-Próximos pasos:
-  1. @quinotospec.specs-init        → Inicializar specs desde discovery
-  2. @quinotospec.discovery         → Documentar el proyecto (si no ejecutado)
-  3. Completar discovery/08-product-and-agreements.md
-  4. @quinotospec.create-proposal   → Las propuestas generaran delta-specs/
+Next steps:
+  1. @quinotospec.specs-init        → Initialize specs from discovery
+  2. @quinotospec.discovery         → Document the project (if not yet run)
+  3. Complete discovery/08-product-and-agreements.md
+  4. @quinotospec.create-proposal   → Proposals will generate delta-specs/
 ```
 
 ---
 
-### Paso 10 — Verificar Changelog
+### Step 10 — Verify Changelog
 
-Verificar que la entrada se creó correctamente:
+Verify the entry was created correctly:
 
-- Si v2: `ls .quinoto-spec/changelog/` debe mostrar un archivo `YYYY-MM-DD-INIT-xxxx-quinotospec-initialized.md` (o similar).
-- Si se forzó v1: `.quinoto-spec/quinoto-spec-changelog.md` debe existir con la entrada correspondiente.
+- If v2: `ls .quinoto-spec/changelog/` should show a file `YYYY-MM-DD-INIT-xxxx-quinotospec-initialized.md` (or similar).
+- If v1 was forced: `.quinoto-spec/quinoto-spec-changelog.md` must exist with the corresponding entry.
 
-**Nota sobre el prefijo:** Para eventos de sistema (init, migrate), usa el prefijo `INIT-xxxx` donde `xxxx` es un sufijo alfanumérico único de 4 caracteres. Registra el prefijo en `.quinoto-spec/prefix-registry.md`.
+**Note on prefix:** For system events (init, migrate), use the prefix `INIT-xxxx` where `xxxx` is a unique 4-character alphanumeric suffix. Register the prefix in `.quinoto-spec/prefix-registry.md`.
 
 ---
 
-## Modos y Flags
+## Modes and Flags
 
-| Flag | Descripción |
+| Flag | Description |
 |------|-------------|
-| `--force` | Reinicializar aunque `.quinoto-spec/` ya exista (preserva discovery y proposals) |
-| `--with-agents` | Copiar `AGENTS.md` a la raíz del proyecto |
-| `--stack <stack>` | Especificar stack directamente sin wizard interactivo. Formato: `lenguaje:framework:package-manager:testing:database`. Ej: `python:fastapi:poetry:pytest:sqlite`. Usar `none` para campos opcionales. Solo funciona en proyecto vacío. |
-| `--no-scaffold` | Saltear detección de proyecto vacío y wizard. Solo crea estructura `.quinoto-spec/`. Comportamiento clásico. |
+| `--force` | Reinitialize even if `.quinoto-spec/` exists (preserves discovery and proposals) |
+| `--with-agents` | Copy `AGENTS.md` to the project root |
+| `--stack <stack>` | Specify stack directly without interactive wizard. Format: `language:framework:package-manager:testing:database`. Example: `python:fastapi:poetry:pytest:sqlite`. Use `none` for optional fields. Only works on empty projects. |
+| `--no-scaffold` | Skip empty project detection and wizard. Only creates `.quinoto-spec/` structure. Classic behavior. |
 
 ---
 
-## Ejemplos
+## Examples
 
 ```
-# Proyecto existente: solo crea estructura .quinoto-spec/
+# Existing project: only creates .quinoto-spec/ structure
 @quinotospec.init
 
-# Proyecto existente: estructura + AGENTS.md
+# Existing project: structure + AGENTS.md
 @quinotospec.init --with-agents
 
-# Forzar reinicialización
+# Force reinitialization
 @quinotospec.init --force
 
-# Proyecto vacío: wizard interactivo de stack
+# Empty project: interactive stack wizard
 @quinotospec.init
 
-# Proyecto vacío: saltar wizard, solo estructura .quinoto-spec/
+# Empty project: skip wizard, only .quinoto-spec/ structure
 @quinotospec.init --no-scaffold
 
-# Proyecto vacío: stack directo, sin preguntas
+# Empty project: direct stack, no questions
 @quinotospec.init --stack python:fastapi:poetry:pytest:sqlite
 
-# Proyecto vacío: Go sin framework ni base de datos
+# Empty project: Go without framework or database
 @quinotospec.init --stack go:none:go_mod:stdlib:none
 
-# Proyecto vacío: Next.js con TypeScript, Vitest, sin DB
+# Empty project: Next.js with TypeScript, Vitest, no DB
 @quinotospec.init --stack typescript:nextjs:pnpm:vitest:none
 
-# Proyecto vacío: scaffold + AGENTS.md
+# Empty project: scaffold + AGENTS.md
 @quinotospec.init --with-agents --stack ruby:rails:bundler:rspec:postgresql
 ```

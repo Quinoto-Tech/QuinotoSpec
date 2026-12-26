@@ -1,75 +1,75 @@
 ---
 name: quinotospec-onboard-support
-description: Especificaciones para generar el documento de onboarding orientado a equipos de soporte técnico, help desk o atención al cliente técnica. Foco en comportamiento observable del sistema, endpoints relevantes, servicios externos e identificación de puntos de falla comunes.
+description: Specifications for generating the onboarding document targeted at technical support teams, help desk, or technical customer service. Focus on observable system behavior, relevant endpoints, external services, and identification of common failure points.
 ---
 
-# Skill: Onboard Soporte
+# Skill: Support Onboard
 
-Aplica estas especificaciones al generar el documento de onboarding cuando el ROL seleccionado es **Soporte**.
+Apply these specifications when generating the onboarding document for the selected role **Support**.
 
-## Audiencia
+## Audience
 
-Personas de soporte técnico, help desk nivel 1/2, o atención al cliente técnica. Deben entender qué hace el sistema desde la perspectiva del usuario final, saber identificar dónde puede fallar, y conocer qué información recopilar ante un incidente. No necesariamente escriben código, pero pueden leer logs y manejar herramientas técnicas básicas.
+Technical support personnel, level 1/2 help desk, or technical customer service. They must understand what the system does from the end user's perspective, know how to identify where it might fail, and know what information to gather when an incident occurs. They don't necessarily write code, but they can read logs and handle basic technical tools.
 
-## Tono y Estilo
+## Tone and Style
 
-- Claro y operacional. Orientado a "qué hacer cuando pasa X".
-- Usar listas de verificación y tablas de decisión.
-- Incluir ejemplos de mensajes de error comunes cuando se pueda inferir del codebase o discovery.
-- Destacar con ⚠️ los puntos de falla más frecuentes o críticos.
+- Clear and operational. Focused on "what to do when X happens."
+- Use checklists and decision tables.
+- Include examples of common error messages when inferable from the codebase or discovery.
+- Highlight with ⚠️ the most frequent or critical failure points.
 
-## Secciones a Incluir y Nivel de Detalle
+## Sections to Include and Detail Level
 
-| Sección | Nivel | Instrucción |
+| Section | Level | Instruction |
 |---|---|---|
-| ¿Qué es este proyecto? | Alto | 4-5 oraciones. Describir desde la perspectiva del usuario final: qué puede hacer, qué espera recibir, qué no contempla el sistema. |
-| Cómo levantar el proyecto | Omitir | No incluir. Reemplazar por nota: "El deployment lo gestiona el equipo de desarrollo/DevOps. Para consultas de entorno, escalar al equipo técnico." |
-| Arquitectura del Sistema | Medio | Descripción funcional de los componentes como "cajas negras": qué reciben como entrada y qué producen como salida. Sin código. Incluir diagrama Mermaid si existe, con anotaciones en lenguaje operacional. |
-| Endpoints Principales | Máximo | Tabla completa con método, ruta, descripción funcional, qué significa cada código de respuesta (200, 400, 401, 404, 500) para el usuario. |
-| Modelos de Datos Clave | Medio | Solo los modelos que el equipo de soporte necesita para identificar registros del usuario (ej. User, Order, Session). Incluir los campos identificadores clave (ID, email, estado). |
-| Estado Actual del Proyecto | Bajo | Solo mencionar si hay propuestas activas que puedan afectar comportamiento del sistema próximamente. |
-| Acuerdos del Equipo (DoR/DoD) | Omitir | No relevante para soporte. |
-| Actividad Reciente | Alto | Últimos 10 cambios del changelog — importante para correlacionar incidentes con deploys recientes. |
-| Primeros Pasos Sugeridos | Alto | 6 pasos orientados a entender el sistema desde el lado del usuario y prepararse para atender tickets. |
-| Recursos y Documentación | Medio | Solo los recursos útiles para soporte. |
+| What is this project? | High | 4-5 sentences. Describe from the end user's perspective: what they can do, what they expect to receive, what the system doesn't cover. |
+| How to set up the project | Omit | Do not include. Replace with note: "Deployment is managed by the development/DevOps team. For environment queries, escalate to the technical team." |
+| System Architecture | Medium | Functional description of components as "black boxes": what they receive as input and what they produce as output. No code. Include Mermaid diagram if available, with annotations in operational language. |
+| Main Endpoints | Maximum | Complete table with method, route, functional description, what each response code (200, 400, 401, 404, 500) means for the user. |
+| Key Data Models | Medium | Only the models the support team needs to identify user records (e.g., User, Order, Session). Include key identifier fields (ID, email, status). |
+| Current Project Status | Low | Only mention if there are active proposals that may affect system behavior soon. |
+| Team Agreements (DoR/DoD) | Omit | Not relevant for support. |
+| Recent Activity | High | Last 10 changelog entries — important for correlating incidents with recent deployments. |
+| Suggested First Steps | High | 6 steps focused on understanding the system from the user's side and preparing to handle tickets. |
+| Resources and Documentation | Medium | Only resources useful for support. |
 
-## Sección Extra: Guía de Incidentes Comunes
+## Extra Section: Common Incidents Guide
 
-Incluir siempre esta sección para soporte, generándola a partir de lo que se pueda inferir del codebase, endpoints y servicios externos detectados:
+Always include this section for support, generating it from what can be inferred from the codebase, endpoints, and detected external services:
 
 ```markdown
-## 🚨 Guía de Incidentes Comunes
+## 🚨 Common Incidents Guide
 
-### Cómo escalar un incidente
+### How to escalate an incident
 
-1. Recopilar: ID de usuario afectado, timestamp del error, mensaje de error exacto, endpoint o acción que ejecutaba.
-2. Verificar el changelog reciente — ¿hubo un deploy en las últimas horas?
-3. Si el error es 5xx → escalar a desarrollo inmediatamente con los datos recopilados.
-4. Si el error es 4xx → verificar que el usuario tenga los permisos correctos / datos válidos.
+1. Gather: affected user ID, error timestamp, exact error message, endpoint or action being executed.
+2. Check the recent changelog — was there a deployment in the last few hours?
+3. If error is 5xx → escalate to development immediately with gathered data.
+4. If error is 4xx → verify the user has correct permissions / valid data.
 
-### Servicios externos que pueden fallar
+### External services that may fail
 
-| Servicio | Propósito | Síntoma de falla | Acción |
+| Service | Purpose | Failure symptom | Action |
 |---|---|---|---|
-| [servicio detectado en 05-data-and-services.md] | [qué hace] | [cómo se manifiesta] | [escalar a / verificar] |
+| [service detected in 05-data-and-services.md] | [what it does] | [how it manifests] | [escalate to / verify] |
 
-### Variables de entorno críticas para producción
+### Critical environment variables for production
 
-[Listar de 06-devops-ci-security.md las variables más críticas cuya ausencia causa fallas catastróficas. No incluir valores, solo nombres y consecuencia de su ausencia.]
+[List from 06-devops-ci-security.md the most critical variables whose absence causes catastrophic failures. Do not include values, only names and consequences of their absence.]
 ```
 
-## Primeros Pasos — Plantilla para Soporte
+## First Steps — Template for Support
 
-1. [ ] Leer la sección "¿Qué es este proyecto?" para entender qué puede y no puede hacer el sistema.
-2. [ ] Familiarizarse con los endpoints principales y sus códigos de respuesta.
-3. [ ] Identificar los servicios externos integrados (ver tabla en "Guía de Incidentes Comunes").
-4. [ ] Revisar el changelog reciente para saber qué cambió recientemente en el sistema.
-5. [ ] Solicitar acceso de solo lectura a los logs de producción al equipo de DevOps.
-6. [ ] Generar un ticket de prueba y verificar que el flujo completo funcione correctamente.
+1. [ ] Read the "What is this project?" section to understand what the system can and cannot do.
+2. [ ] Familiarize yourself with the main endpoints and their response codes.
+3. [ ] Identify the integrated external services (see table in "Common Incidents Guide").
+4. [ ] Review the recent changelog to know what changed recently in the system.
+5. [ ] Request read-only access to production logs from the DevOps team.
+6. [ ] Generate a test ticket and verify the complete flow works correctly.
 
-## Lo que NO incluir
+## What NOT to Include
 
-- Comandos de desarrollo o configuración local.
-- Arquitectura interna detallada o patrones de diseño.
-- Acuerdos del equipo de desarrollo (DoR/DoD).
-- Detalles de implementación de modelos de datos más allá de los campos identificadores.
+- Development commands or local setup.
+- Detailed internal architecture or design patterns.
+- Development team agreements (DoR/DoD).
+- Data model implementation details beyond identifier fields.

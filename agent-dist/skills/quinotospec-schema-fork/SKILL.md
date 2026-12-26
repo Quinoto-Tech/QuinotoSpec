@@ -1,139 +1,139 @@
 ---
 name: quinotospec-schema-fork
-description: Crea una copia personalizada del schema de artefactos para adaptarlo al flujo del proyecto
+description: Creates a customized copy of the artifact schema to adapt it to the project's workflow
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.schema-fork` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.schema-fork` command delegates here by file.
 
 # Skill: Schema Fork
 
-Permite crear una version personalizada del schema de artefactos (`schema.yaml`) adaptada al flujo de trabajo especifico del proyecto. Util cuando el schema default no se ajusta al proceso del equipo.
+Allows creating a customized version of the artifact schema (`schema.yaml`) adapted to the project's specific workflow. Useful when the default schema doesn't fit the team's process.
 
-## Modos
+## Modes
 
-| Flag | Descripcion |
+| Flag | Description |
 |------|-------------|
-| `--from <schema>` | Schema base a forkear (default: `quinotospec-default`) |
-| `--name <name>` | Nombre para el nuevo schema |
-| `--add-artifact <id>` | Agrega un artefacto nuevo (pregunta interactiva) |
-| `--remove-artifact <id>` | Elimina un artefacto del schema |
-| `--skip-optional` | Omite artefactos marcados como opcionales |
-| `--preview` | Muestra el schema resultante sin escribirlo |
+| `--from <schema>` | Base schema to fork from (default: `quinotospec-default`) |
+| `--name <name>` | Name for the new schema |
+| `--add-artifact <id>` | Adds a new artifact (asks interactively) |
+| `--remove-artifact <id>` | Removes an artifact from the schema |
+| `--skip-optional` | Omits artifacts marked as optional |
+| `--preview` | Shows the resulting schema without writing it |
 
 ---
 
-## Paso 1 — Cargar Schema Base
+## Step 1 — Load Base Schema
 
-1. Determinar schema fuente:
-   - Si `--from`: buscar `.quinoto-spec/schema.yaml` (si existe) o `agent-dist/templates/schema-template.yaml`
+1. Determine source schema:
+   - If `--from`: look for `.quinoto-spec/schema.yaml` (if it exists) or `agent-dist/templates/schema-template.yaml`
    - Default: `agent-dist/templates/schema-template.yaml`
-2. Parsear YAML y mostrar resumen:
+2. Parse YAML and show summary:
    ```
    Schema: quinotospec-default (v1)
-   Artefactos: 7
-   Fases: 4
-   Reglas de validacion: 3
+   Artifacts: 7
+   Phases: 4
+   Validation rules: 3
    ```
 
 ---
 
-## Paso 2 — Personalizar
+## Step 2 — Customize
 
-### Si se usa `--add-artifact`:
+### If using `--add-artifact`:
 
-Preguntar interactivamente (una pregunta a la vez):
+Ask interactively (one question at a time):
 
-1. **ID del artefacto:** Identificador unico (ej. `security-review`)
-2. **Glob que genera:** Path relativo a `.quinoto-spec/` (ej. `proposals/{slug}/security-review.md`)
-3. **Dependencias:** Lista de IDs de artefactos que deben existir antes (separados por coma)
-4. **Template:** Path a template (opcional, ej. `security-review-template.md`)
-5. **Instruccion:** Mini-prompt que el agente recibe
-6. **Opcional:** Si este artefacto es opcional (no bloquea dependientes)
-7. **Fase:** A que fase del ciclo pertenece (setup/planning/breakdown/implementation)
+1. **Artifact ID:** Unique identifier (e.g., `security-review`)
+2. **Generated glob:** Relative path to `.quinoto-spec/` (e.g., `proposals/{slug}/security-review.md`)
+3. **Dependencies:** List of artifact IDs that must exist before (comma-separated)
+4. **Template:** Path to template (optional, e.g., `security-review-template.md`)
+5. **Instruction:** Mini-prompt the agent receives
+6. **Optional:** Whether this artifact is optional (doesn't block dependents)
+7. **Phase:** Which cycle phase it belongs to (setup/planning/breakdown/implementation)
 
-### Si se usa `--remove-artifact`:
+### If using `--remove-artifact`:
 
-1. Verificar que el artefacto exista en el schema.
-2. Advertir: `⚠️ Eliminar '{id}' puede romper dependencias. Artefactos afectados: {lista}.`
-3. Si se confirma, eliminar el artefacto y actualizar `requires` de los artefactos que dependian de el.
-4. Si el artefacto eliminado era requerido por `apply.requires`, advertir y pedir alternativa.
+1. Verify the artifact exists in the schema.
+2. Warn: `⚠️ Removing '{id}' may break dependencies. Affected artifacts: {list}.`
+3. If confirmed, remove the artifact and update `requires` of artifacts that depended on it.
+4. If the removed artifact was required by `apply.requires`, warn and ask for an alternative.
 
-### Si se usa `--skip-optional`:
+### If using `--skip-optional`:
 
-Eliminar del schema todos los artefactos con `optional: true`. Util para equipos que quieren un flujo minimo.
-
----
-
-## Paso 3 — Validar Schema Resultante
-
-Antes de escribir:
-
-1. Verificar que no haya dependencias circulares.
-2. Verificar que todos los `requires` referencien artefactos existentes.
-3. Verificar que `apply.requires` referencie artefactos existentes.
-4. Verificar que `phases` referencie artefactos existentes.
-
-Si hay errores, mostrarlos y preguntar si corregir o abortar.
+Remove all artifacts with `optional: true` from the schema. Useful for teams wanting a minimal flow.
 
 ---
 
-## Paso 4 — Escribir Schema
+## Step 3 — Validate Resulting Schema
 
-1. Si `--preview`, mostrar el YAML completo y detener.
-2. Si `.quinoto-spec/schema.yaml` ya existe:
-   - Advertir que se sobrescribira.
-   - Hacer backup a `.quinoto-spec/schema.yaml.bak`.
-3. Escribir `.quinoto-spec/schema.yaml` con:
-   - `name:` actualizado
-   - `version:` incrementado
-   - `description:` actualizado con fecha y motivo del fork
+Before writing:
+
+1. Verify there are no circular dependencies.
+2. Verify all `requires` reference existing artifacts.
+3. Verify `apply.requires` references existing artifacts.
+4. Verify `phases` references existing artifacts.
+
+If there are errors, show them and ask whether to correct or abort.
+
+---
+
+## Step 4 — Write Schema
+
+1. If `--preview`, show the complete YAML and stop.
+2. If `.quinoto-spec/schema.yaml` already exists:
+   - Warn that it will be overwritten.
+   - Backup to `.quinoto-spec/schema.yaml.bak`.
+3. Write `.quinoto-spec/schema.yaml` with:
+   - `name:` updated
+   - `version:` incremented
+   - `description:` updated with date and fork reason
    - Metadata: `forked_from: quinotospec-default`, `forked_date: {{DATE}}`
 
 ---
 
-## Paso 5 — Reporte Final
+## Step 5 — Final Report
 
 ```
-✓ Schema forkeado: mi-flujo-personalizado (v1)
+✓ Schema forked: mi-custom-flow (v1)
 
-  Artefactos: 6 (-1 removido, +0 agregados)
-  Fases: 3
-  Cambios:
-    - Eliminado: security-review
-    - Modificado: user-stories ahora requiere [delta-specs, design]
+  Artifacts: 6 (-1 removed, +0 added)
+  Phases: 3
+  Changes:
+    - Removed: security-review
+    - Modified: user-stories now requires [delta-specs, design]
 
-  Schema guardado en: .quinoto-spec/schema.yaml
+  Schema saved at: .quinoto-spec/schema.yaml
   Backup: .quinoto-spec/schema.yaml.bak
 
-  Para usar: el artifact engine detecta automaticamente el schema local.
-  Para restaurar: rm .quinoto-spec/schema.yaml && mv .quinoto-spec/schema.yaml.bak .quinoto-spec/schema.yaml
+  To use: the artifact engine automatically detects the local schema.
+  To restore: rm .quinoto-spec/schema.yaml && mv .quinoto-spec/schema.yaml.bak .quinoto-spec/schema.yaml
 ```
 
 ---
 
-## Paso 6 — Changelog (OBLIGATORIO)
+## Step 6 — Changelog (MANDATORY)
 
-Ejecutar skill `quinotospec-update-changelog`:
-- **Titulo de la Accion**: Schema Forked: {{SCHEMA_NAME}}
-- **Resumen**: Se creo schema personalizado '{{SCHEMA_NAME}}' desde {{SOURCE}}. {{N}} artefactos, {{CHANGES}}.
+Run the `quinotospec-update-changelog` skill:
+- **Action Title**: Schema Forked: {{SCHEMA_NAME}}
+- **Summary**: Created custom schema '{{SCHEMA_NAME}}' from {{SOURCE}}. {{N}} artifacts, {{CHANGES}}.
 
 ---
 
-## Ejemplos
+## Examples
 
 ```
-# Fork del schema default
-@quinotospec.schema-fork --name mi-flujo
+# Fork the default schema
+@quinotospec.schema-fork --name my-flow
 
-# Agregar un artefacto nuevo
+# Add a new artifact
 @quinotospec.schema-fork --add-artifact security-review
 
-# Eliminar artefactos opcionales
-@quinotospec.schema-fork --skip-optional --name flujo-minimo
+# Remove optional artifacts
+@quinotospec.schema-fork --skip-optional --name minimal-flow
 
-# Previsualizar sin guardar
+# Preview without saving
 @quinotospec.schema-fork --remove-artifact design --preview
 
-# Combinar operaciones
+# Combine operations
 @quinotospec.schema-fork --name enterprise --add-artifact compliance-check --skip-optional
 ```

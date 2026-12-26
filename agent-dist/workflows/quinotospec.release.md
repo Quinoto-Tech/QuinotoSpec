@@ -1,5 +1,5 @@
 ---
-description: Automatiza el proceso de release: version bump, consolidación de changelog, tagging y publicación
+description: Automates the release process: version bump, changelog consolidation, tagging and publishing
 ---
 
 # Command: release

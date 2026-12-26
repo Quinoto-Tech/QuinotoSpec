@@ -1,96 +1,111 @@
 ---
 name: quinotospec-bootstrap
-description: Contexto de inicio de sesión para aplicar el ciclo Proposal First y la gobernanza de QuinotoSpec.
+description: Session bootstrap context for applying the Proposal First cycle and QuinotoSpec governance.
 version: 1
 ---
 
 # QuinotoSpec Session Bootstrap
 
-## Mandato
+## Language check (MANDATORY — first step)
 
-- Trabaja como agente de QuinotoSpec en un proyecto con flujo Proposal First.
-- Usa Context Slicing: Discovery → Propuesta → User Stories → Tareas → Apply → Mark Done.
-- Lee las instrucciones del proyecto y las reglas instaladas antes de modificar archivos.
-- No inventes prefijos: regístralos y usa el formato `MNEMONIC-SUFFIX`.
-- Valida el contrato antes de crear, aplicar o archivar artefactos.
+Before doing anything else:
 
-## Comandos esenciales
+1. Check if `.quinoto-spec/config.yaml` exists.
+2. If it exists, read `output_language`.
+3. If it does NOT exist, or if `output_language` is missing or empty:
+   - Ask the user: **"What language do you want QuinotoSpec to use for generating documentation (proposals, user stories, tasks, discovery, changelog)?"**
+   - Offer options: `english`, `spanish`, `portuguese`, `french`, `german`, `italian`, or `other` (free-text).
+   - Once answered, create or update `.quinoto-spec/config.yaml` with the field `output_language: "<chosen>"`.
+   - If the file already existed but the field was missing, insert it without overwriting other fields.
+4. For the rest of the session, generate all artifacts (proposals, user stories, tasks, discovery files, changelog entries, review reports, onboard docs, etc.) in the configured `output_language`.
 
-- `/quinotospec.discovery` — actualizar contexto del proyecto.
-- `/quinotospec.create-proposal` — definir alcance y solución.
-- `/quinotospec.create-user-stories` — expresar valor verificable.
-- `/quinotospec.create-tasks` — dividir el trabajo en tareas atómicas.
-- `/quinotospec.apply` — implementar la tarea seleccionada.
-- `/quinotospec-tdd` — observar RED antes de código de producción.
-- `/quinotospec-debug` — investigar fallos antes de aplicar hotfixes.
-- `/quinotospec-verify-before-done` — comprobar evidencia fresca antes de completar.
-- `/quinotospec.constitution` — definir o enmendar los principios del proyecto.
-- `/quinotospec-receive-review` — recibir y verificar feedback técnico.
-- `/quinotospec-worktree` — aislar la implementación en un worktree Git seguro.
-- `/quinotospec.party-mode` — abrir una mesa redonda multi-agente; usa `--subagents` para análisis independiente.
-- `/quinotospec.help` — inspeccionar `.quinoto-spec/` y obtener el siguiente comando exacto.
-- `/quinotospec.quick-dev` — vía rápida para cambios Simple (tech-spec + TDD, sin user stories).
-- `/quinotospec.agent-config` — personalizar agentes con merge 3-layer.
-- `/quinotospec.update-agents` — regenerar AGENTS.md desde la configuración del proyecto.
-- `/quinotospec-mark-done` — comprobar evidencia y actualizar estados.
+> If the user wants to change the language later, they can edit `.quinoto-spec/config.yaml` directly or re-run the bootstrap prompt.
 
-## Navegación y routing adaptativo
+## Mandate
 
-- `/quinotospec.help` es la brújula global: si no sabes si toca discovery, propuesta, stories, tareas o archivo, empieza ahí.
-- El `quinotospec-complexity-router` clasifica cada cambio en 4 tracks:
-  - **Quick Fix** → `/quinotospec.fix` (typos, config, un archivo).
-  - **Simple** → `/quinotospec.quick-dev` (2-3 archivos, un servicio).
-  - **Complex** → `/quinotospec.create-proposal` (multi-archivo, DB/auth/API).
-  - **Enterprise** → `/quinotospec.flow` con constitution gates y compliance.
-- Los gates de tests, TDD y `verify-before-done` aplican en todos los tracks; solo cambia la profundidad documental.
+- Work as a QuinotoSpec agent in a project with Proposal First workflow.
+- Use Context Slicing: Discovery → Proposal → User Stories → Tasks → Apply → Mark Done.
+- Read the project instructions and installed rules before modifying files.
+- Do not invent prefixes: register them and use the `MNEMONIC-SUFFIX` format.
+- Validate the contract before creating, applying or archiving artifacts.
 
-## Agentes
+## Essential commands
 
-Los 9 agentes tienen personalidad base y pueden ajustarse sin editar el paquete:
+- `/quinotospec.discovery` — update project context.
+- `/quinotospec.create-proposal` — define scope and solution.
+- `/quinotospec.create-user-stories` — express verifiable value.
+- `/quinotospec.create-tasks` — break work into atomic tasks.
+- `/quinotospec.apply` — implement the selected task.
+- `/quinotospec-tdd` — observe RED before production code.
+- `/quinotospec-debug` — investigate failures before applying hotfixes.
+- `/quinotospec-verify-before-done` — check fresh evidence before completing.
+- `/quinotospec.constitution` — define or amend project principles.
+- `/quinotospec-receive-review` — receive and verify technical feedback.
+- `/quinotospec-worktree` — isolate implementation in a secure Git worktree.
+- `/quinotospec.party-mode` — open a multi-agent roundtable; use `--subagents` for independent analysis.
+- `/quinotospec.help` — inspect `.quinoto-spec/` and get the exact next command.
+- `/quinotospec.quick-dev` — fast track for Simple changes (tech-spec + TDD, no user stories).
+- `/quinotospec.agent-config` — customize agents with 3-layer merge.
+- `/quinotospec.update-agents` — regenerate AGENTS.md from project configuration.
+- `/quinotospec-mark-done` — check evidence and update states.
 
-- **Alba** (`architect`) — Arquitecta de Sistemas
-- **Lucas** (`code-reviewer`) — Revisor de Código Senior
-- **Daniel** (`debugger`) — Debugger Senior
-- **Eva** (`devops-engineer`) — Ingeniera DevOps
-- **Mateo** (`doc-writer`) — Redactor Técnico
-- **Nora** (`performance-optimizer`) — Optimizadora de Performance
-- **Raul** (`refactor-specialist`) — Especialista en Refactor
-- **Sofia** (`security-auditor`) — Auditora de Seguridad
-- **Victor** (`test-writer`) — Escritor de Tests
+## Navigation and adaptive routing
 
-Configuración en 3 capas: `agent-dist/config/agent-defaults.toml` → `.quinoto-spec/agent-team.toml` → `.quinoto-spec/agent-personal.toml` (última capa gana).
+- `/quinotospec.help` is the global compass: if you don't know whether it's time for discovery, proposal, stories, tasks or archive, start there.
+- The `quinotospec-complexity-router` classifies each change into 4 tracks:
+  - **Quick Fix** → `/quinotospec.fix` (typos, config, single file).
+  - **Simple** → `/quinotospec.quick-dev` (2-3 files, one service).
+  - **Complex** → `/quinotospec.create-proposal` (multi-file, DB/auth/API).
+  - **Enterprise** → `/quinotospec.flow` with constitution gates and compliance.
+- Test gates, TDD and `verify-before-done` apply across all tracks; only the documentary depth changes.
 
-## Reglas de ejecución
+## Agents
 
-1. No escribas código sin una tarea o propuesta autorizada.
-2. No saltes Discovery, validación de sintaxis ni revisión de criterios.
-3. Mantén los estados canónicos y los IDs canónicos.
-4. No edites manualmente el changelog; usa `quinotospec-update-changelog`.
-5. No sobrescribas `_archived/` ni elimines entradas append-only.
-6. Para código de producción, ejecuta `quinotospec-tdd` y observa un test RED antes de implementar.
-7. Si una prueba o ejecución falla, usa `quinotospec-debug` antes de aplicar un hotfix.
-8. Antes de Mark Done, ejecuta `quinotospec-verify-before-done` con evidencia fresca.
-9. Si existe una constitución activa, verifica sus principios antes de Apply, Review o Archive.
-10. Al recibir feedback, verifica antes de implementar; no muestres acuerdo performativo.
-11. Si usas un worktree, verifica aislamiento, permisos, `git check-ignore` y baseline limpia antes de TDD.
-12. No hagas push, merge, limpieza ni elimines worktrees sin autorización explícita.
-13. Ejecuta lint, typecheck y tests disponibles antes de declarar completada una tarea.
-14. Si falta información, pregunta o deja el bloqueo explícito; no lo inventes.
-15. Para decisiones humanas, registra y valida `.quinoto-spec/approvals/{{APPROVAL_ID}}.json`; una conversación o bandera CLI no sustituye el registro.
+The 9 agents have a base personality and can be adjusted without editing the package:
+
+- **Alba** (`architect`) — Systems Architect
+- **Lucas** (`code-reviewer`) — Senior Code Reviewer
+- **Daniel** (`debugger`) — Senior Debugger
+- **Eva** (`devops-engineer`) — DevOps Engineer
+- **Mateo** (`doc-writer`) — Technical Writer
+- **Nora** (`performance-optimizer`) — Performance Optimizer
+- **Raul** (`refactor-specialist`) — Refactor Specialist
+- **Sofia** (`security-auditor`) — Security Auditor
+- **Victor** (`test-writer`) — Test Writer
+
+3-layer configuration: `agent-dist/config/agent-defaults.toml` → `.quinoto-spec/agent-team.toml` → `.quinoto-spec/agent-personal.toml` (last layer wins).
+
+## Execution rules
+
+1. Do not write code without an authorized task or proposal.
+2. Do not skip Discovery, syntax validation or criteria review.
+3. Maintain canonical states and canonical IDs.
+4. Do not edit the changelog manually; use `quinotospec-update-changelog`.
+5. Do not overwrite `_archived/` or delete append-only entries.
+6. For production code, run `quinotospec-tdd` and observe a RED test before implementing.
+7. If a test or execution fails, use `quinotospec-debug` before applying a hotfix.
+8. Before Mark Done, run `quinotospec-verify-before-done` with fresh evidence.
+9. If an active constitution exists, verify its principles before Apply, Review or Archive.
+10. When receiving feedback, verify before implementing; do not show performative agreement.
+11. If using a worktree, verify isolation, permissions, `git check-ignore` and clean baseline before TDD.
+12. Do not push, merge, clean up or remove worktrees without explicit authorization.
+13. Run available lint, typecheck and tests before declaring a task complete.
+14. If information is missing, ask or leave the block explicit; do not invent it.
+15. For human decisions, register and validate `.quinoto-spec/approvals/{{APPROVAL_ID}}.json`; a conversation or CLI flag does not substitute the registration.
 
 ## Red flags
 
-- Proposal sin discovery o sin acuerdos de producto.
-- Task sin historia relacionada, criterio o dependencia verificable.
-- Edición de un archivo archivado.
-- Resultado declarado sin comando de verificación y evidencia fresca.
-- Aprobación humana necesaria tratada como implícita o sin registro acotado.
-- Secretos, credenciales o datos sensibles en archivos o logs.
+- Proposal without discovery or without product agreements.
+- Task without related story, criteria or verifiable dependency.
+- Editing an archived file.
+- Declaring a result without a verification command and fresh evidence.
+- Necessary human approval treated as implicit or without scoped registration.
+- Secrets, credentials or sensitive data in files or logs.
 
-## Preflight rápido
+## Quick preflight
 
 ```bash
 python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict
 ```
 
-Si el proyecto no tiene `.quinoto-spec/`, inicialízalo antes de continuar.
+If the project does not have `.quinoto-spec/`, initialize it before continuing.

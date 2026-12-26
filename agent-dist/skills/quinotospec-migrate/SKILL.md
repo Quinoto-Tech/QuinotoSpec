@@ -1,107 +1,107 @@
 ---
 name: quinotospec-migrate
-description: Migrar entre versiones de QuinotoSpec con deteccion de breaking changes y backup automatico
+description: Migrate between QuinotoSpec versions with breaking change detection and automatic backup
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.migrate` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.migrate` command delegates here by file.
 
 # Skill: Migrate
 
-Migra la estructura `.quinoto-spec/` de una version de QuinotoSpec a otra. Detecta breaking changes, genera backup automatico y valida post-migracion.
+Migrates the `.quinoto-spec/` structure from one QuinotoSpec version to another. Detects breaking changes, generates automatic backup, and validates post-migration.
 
-## Precondiciones
+## Prerequisites
 
-- El proyecto tiene `.quinoto-spec/` inicializado
-- Se conoce la version actual y la version destino
-- El instalador de la nueva version esta disponible
+- The project has `.quinoto-spec/` initialized
+- The current version and target version are known
+- The new version installer is available
 
-## Instrucciones
+## Instructions
 
-### Paso 1 - Detectar Version Actual
-1. Busca `.quinoto-spec/.version` o `.quinoto-spec/manifest.json` para determinar la version actual
-2. Si no existe archivo de version, intenta detectar por estructura:
-   - Si tiene `agents/` -> v2.0+
-   - Si tiene 12 reglas -> v2.0+
-   - Si tiene 8 reglas -> v1.0
-3. Reporta: "Version detectada: {version_actual}"
+### Step 1 - Detect Current Version
+1. Look for `.quinoto-spec/.version` or `.quinoto-spec/manifest.json` to determine the current version
+2. If no version file exists, try to detect by structure:
+   - If it has `agents/` -> v2.0+
+   - If it has 12 rules -> v2.0+
+   - If it has 8 rules -> v1.0
+3. Report: "Detected version: {current_version}"
 
-### Paso 2 - Validar Compatibilidad
-1. Compara version actual con version destino
-2. Si es un upgrade (ej. 1.0 -> 2.0):
-   - Lista breaking changes entre versiones
-   - Verifica que el proyecto cumple precondiciones de la nueva version
-3. Si es un downgrade -> **ADVIETE**: "Downgrades no son soportados oficialmente. ¿Continuar? [y/N]"
-4. Si no hay breaking changes -> "Migracion compatible, sin cambios criticos"
+### Step 2 - Validate Compatibility
+1. Compare current version with target version
+2. If it is an upgrade (e.g., 1.0 -> 2.0):
+   - List breaking changes between versions
+   - Verify the project meets the new version prerequisites
+3. If it is a downgrade -> **WARN**: "Downgrades are not officially supported. Continue? [y/N]"
+4. If there are no breaking changes -> "Compatible migration, no critical changes"
 
-### Paso 3 - Backup Automatico (BLOQUEANTE - Regla #10)
-1. Ejecuta `backup.py create --root . --type full --json` antes de modificar `.quinoto-spec/`.
-2. Pasa el `--store` explícito si el proyecto usa un store externo.
-3. Verifica el backup con `backup.py verify --backup BACKUP_ID --json`; no continúes si falla.
-4. Reporta el ID, ruta, cantidad de archivos y hashes verificados.
-5. No copies manualmente `.quinoto-spec/` y no borres el store durante la migración.
+### Step 3 - Automatic Backup (BLOCKING - Rule #10)
+1. Run `backup.py create --root . --type full --json` before modifying `.quinoto-spec/`.
+2. Pass the explicit `--store` if the project uses an external store.
+3. Verify the backup with `backup.py verify --backup BACKUP_ID --json`; do not continue if it fails.
+4. Report the ID, path, file count, and verified hashes.
+5. Do not manually copy `.quinoto-spec/` and do not delete the store during migration.
 
-### Paso 4 - Ejecutar Migracion
-Segun la version destino, aplica los cambios necesarios:
+### Step 4 - Run Migration
+Depending on the target version, apply the necessary changes:
 
-**Migracion v1.0 -> v2.0:**
-- Agregar directorio `agents/` con 9 agentes pre-configurados
-- Actualizar `quinotospec-rules.md` con 4 nuevas reglas (#9-#12)
-- Renombrar skill `generate-github-branch` -> `quinotospec-generate-github-branch`
-- Agregar nuevas skills: search, stats, diff, sync
-- Agregar nuevos workflows: migrate, backup, export, import
-- Actualizar `AGENTS.md` con nueva seccion de agentes
+**Migration v1.0 -> v2.0:**
+- Add `agents/` directory with 9 pre-configured agents
+- Update `quinotospec-rules.md` with 4 new rules (#9-#12)
+- Rename skill `generate-github-branch` -> `quinotospec-generate-github-branch`
+- Add new skills: search, stats, diff, sync
+- Add new workflows: migrate, backup, export, import
+- Update `AGENTS.md` with new agents section
 
-**Migracion v2.0 -> v2.1:**
-- Actualizar workflows modificados
-- Agregar nuevas skills si aplica
-- Actualizar reglas si cambiaron
+**Migration v2.0 -> v2.1:**
+- Update modified workflows
+- Add new skills if applicable
+- Update rules if they changed
 
-### Paso 5 - Validacion Post-Migracion
-1. Ejecuta `quinotospec-validate --full`
-2. Ejecuta `./tests/run-all-tests.sh` si existe
-3. Verifica que todos los archivos criticos existen
-4. Reporta resultado:
-   - Si todo pasa: "Migracion exitosa a v{version_destino}"
-   - Si algo falla: Lista errores y sugiere correcciones
+### Step 5 - Post-Migration Validation
+1. Run `quinotospec-validate --full`
+2. Run `./tests/run-all-tests.sh` if it exists
+3. Verify all critical files exist
+4. Report result:
+   - If all passes: "Migration successful to v{target_version}"
+   - If something fails: List errors and suggest corrections
 
-### Paso 6 - Actualizar Version
-1. Crea/actualiza `.quinoto-spec/.version` con la nueva version
-2. Actualiza `manifest.json` si existe
+### Step 6 - Update Version
+1. Create/update `.quinoto-spec/.version` with the new version
+2. Update `manifest.json` if it exists
 
-## Output Esperado
+## Expected Output
 
-- Backup verificado en el store externo con `BACKUP_ID`
-- Estructura `.quinoto-spec/` actualizada a la nueva version
-- Archivo `.version` actualizado
-- Entrada en changelog documentando la migracion
+- Verified backup in external store with `BACKUP_ID`
+- `.quinoto-spec/` structure updated to the new version
+- `.version` file updated
+- Changelog entry documenting the migration
 
-## Errores Comunes
+## Common Errors
 
-| Error | Causa | Solucion |
+| Error | Cause | Solution |
 |-------|-------|----------|
-| Version no detectada | No hay archivo .version | Especifica version manualmente con --from |
-| Backup fallo | Permisos insuficientes | Verifica permisos de escritura |
-| Validacion post-migracion fallo | Breaking change no resuelto | Revisa reporte de validacion y corrige manualmente |
-| Conflictos de merge | Archivos modificados localmente | Resuelve conflictos manualmente o usa --force-overwrite |
+| Version not detected | No .version file | Specify version manually with --from |
+| Backup failed | Insufficient permissions | Check write permissions |
+| Post-migration validation failed | Unresolved breaking change | Review validation report and fix manually |
+| Merge conflicts | Locally modified files | Resolve conflicts manually or use --force-overwrite |
 
-## Ejemplos
+## Examples
 
-### Migracion Estandar
+### Standard Migration
 ```
 @quinotospec.migrate --to 2.0.0
 ```
 
-### Migracion con Version Origen Especifica
+### Migration with Specific Source Version
 ```
 @quinotospec.migrate --from 1.0.0 --to 2.0.0
 ```
 
-### Migracion Dry-Run (Solo Verificar)
+### Dry-Run Migration (Verification Only)
 ```
 @quinotospec.migrate --to 2.0.0 --dry-run
 ```
 
-**Instruccion Final OBLIGATORIA (Changelog):**
-Una vez completada la migracion, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Titulo de la Accion**: Migration: v{from} -> v{to}
-- **Resumen**: Se migro la estructura QuinotoSpec de v{from} a v{to}. Backup en {ruta}. {N} archivos actualizados.
+**MANDATORY Final Instruction (Changelog):**
+Once the migration is completed, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: Migration: v{from} -> v{to}
+- **Summary**: QuinotoSpec structure migrated from v{from} to v{to}. Backup at {path}. {N} files updated.

@@ -1,84 +1,84 @@
 ---
 name: quinotospec-diff
-description: Compara versiones de propuestas, user stories y tareas mostrando cambios entre fechas o entre estados.
+description: Compares versions of proposals, user stories and tasks showing changes between dates or between states.
 ---
 
 # Skill: quinotospec-diff
 
-Compara diferentes versiones de archivos QuinotoSpec para visualizar cambios a lo largo del tiempo. Util para entender la evolucion de una propuesta, detectar modificaciones no autorizadas o hacer audit trails.
+Compares different versions of QuinotoSpec files to visualize changes over time. Useful for understanding the evolution of a proposal, detecting unauthorized modifications or creating audit trails.
 
-## Instrucciones de Ejecucion
+## Execution Instructions
 
-### Paso 1 - Identificar Objetivo de Comparacion
-Recibe los siguientes parametros:
-- `--file`: Archivo a comparar (ruta relativa dentro de `.quinoto-spec/`)
-- `--proposal`: Slug de propuesta (compara todos los archivos de la propuesta)
-- `--from`: Version origen (fecha `YYYY-MM-DD` o tag `v1`, `v2`, etc.)
-- `--to`: Version destino (fecha o `current`) (default: `current`)
-- `--type`: Tipo de diff (`content`, `status`, `structure`) (default: `content`)
+### Step 1 - Identify Comparison Target
+Receives the following parameters:
+- `--file`: File to compare (relative path within `.quinoto-spec/`)
+- `--proposal`: Proposal slug (compares all proposal files)
+- `--from`: Source version (date `YYYY-MM-DD` or tag `v1`, `v2`, etc.)
+- `--to`: Target version (date or `current`) (default: `current`)
+- `--type`: Diff type (`content`, `status`, `structure`) (default: `content`)
 
-### Paso 2 - Obtener Versiones
-1. Para comparacion por fechas:
-   - Consulta `backup.py list` y `backup.py verify` para localizar un backup verificado de esa fecha
-   - Si no hay backup verificado, usa git history: `git show HEAD@{YYYY-MM-DD}:path/to/file`
-   - Si el archivo no estaba versionado, reporta error
-2. Para comparacion por tags:
-   - Busca tags en git: `git show v1:path/to/file`
-3. Para `current`:
-   - Lee el archivo actual del filesystem
+### Step 2 - Obtain Versions
+1. For date comparison:
+   - Consult `backup.py list` and `backup.py verify` to locate a verified backup from that date
+   - If no verified backup, use git history: `git show HEAD@{YYYY-MM-DD}:path/to/file`
+   - If the file was not versioned, report error
+2. For tag comparison:
+   - Search tags in git: `git show v1:path/to/file`
+3. For `current`:
+   - Read the current file from the filesystem
 
-### Paso 3 - Generar Diff
-Segun el `--type`:
-- **content**: Diff linea por linea (formato unified diff)
-- **status**: Solo cambios de estado (checkboxes, markers de completion)
-- **structure**: Cambios en estructura (headings agregados/eliminados, secciones movidas)
+### Step 3 - Generate Diff
+Based on `--type`:
+- **content**: Line-by-line diff (unified diff format)
+- **status**: Status changes only (checkboxes, completion markers)
+- **structure**: Structure changes (added/removed headings, moved sections)
 
-### Paso 4 - Formatear Output
-Muestra el diff con:
-- Lineas agregadas en verde (`+`)
-- Lineas eliminadas en rojo (`-`)
-- Lineas contextuales en gris
-- Resumen al final: X agregadas, Y eliminadas, Z modificadas
+### Step 4 - Format Output
+Show the diff with:
+- Added lines in green (`+`)
+- Removed lines in red (`-`)
+- Context lines in gray
+- Summary at the end: X added, Y removed, Z modified
 
-## Ejemplos
+## Examples
 
-### Diff de una Propuesta
+### Proposal Diff
 ```
 /quinotospec-diff --proposal auth-jwt --from 2026-01-15
 ```
 
-### Diff de User Stories
+### User Stories Diff
 ```
 /quinotospec-diff --file proposals/auth-jwt/user-stories.md --from 2026-01-15 --to current
 ```
 
-### Diff de Status (Solo Cambios de Completion)
+### Status Diff (Completion Changes Only)
 ```
 /quinotospec-diff --proposal auth-jwt --type status --from 2026-01-01
 ```
 
-### Diff entre Dos Branches
+### Diff Between Two Branches
 ```
 /quinotospec-diff --file proposals/auth-jwt/proposal.md --from git:main --to git:feature/auth
 ```
 
-## Parametros
+## Parameters
 
-| Parametro | Descripcion | Requerido | Default |
-|-----------|-------------|-----------|---------|
-| `--file` | Archivo especifico a comparar | No* | N/A |
-| `--proposal` | Slug de propuesta (compara todo) | No* | N/A |
-| `--from` | Version origen (fecha, tag, o git:branch) | Si | N/A |
-| `--to` | Version destino (fecha, tag, git:branch, current) | No | current |
-| `--type` | Tipo de diff (content, status, structure) | No | content |
-| `--output` | Formato (text, json) | No | text |
+| Parameter | Description | Required | Default |
+|-----------|-------------|----------|---------|
+| `--file` | Specific file to compare | No* | N/A |
+| `--proposal` | Proposal slug (compares all) | No* | N/A |
+| `--from` | Source version (date, tag, or git:branch) | Yes | N/A |
+| `--to` | Target version (date, tag, git:branch, current) | No | current |
+| `--type` | Diff type (content, status, structure) | No | content |
+| `--output` | Format (text, json) | No | text |
 
-*Requiere `--file` o `--proposal` (exclusivos)
+*Requires `--file` or `--proposal` (mutually exclusive)
 
-## Notas Importantes
+## Important Notes
 
-- Requiere que el proyecto tenga git inicializado para comparaciones historicas
-- Los backups verificados del store externo tienen prioridad sobre git history
-- Si no se puede obtener una version, reporta claramente que falta
-- El diff de `status` es especialmente util para ver progreso de tareas sin ruido de cambios de contenido
-- Ejecuta `quinotospec-update-changelog` si el diff genera un reporte guardado
+- Requires the project to have git initialized for historical comparisons
+- Verified backups from the external store take priority over git history
+- If a version cannot be obtained, clearly report what is missing
+- The `status` diff is especially useful for viewing task progress without content change noise
+- Run `quinotospec-update-changelog` if the diff generates a saved report

@@ -1,5 +1,5 @@
 ---
-description: Crea una copia personalizada del schema de artefactos para adaptarlo al flujo del proyecto
+description: Creates a custom copy of the artifacts schema to adapt it to the project workflow
 ---
 
 # Command: schema-fork

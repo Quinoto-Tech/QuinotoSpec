@@ -1,90 +1,90 @@
 ---
 name: quinotospec-distribute
-description: Distribuye las tareas de una propuesta centralizada hacia los sub-proyectos correspondientes según el campo Servicio
+description: Distributes tasks from a centralized proposal to the corresponding sub-projects based on the Service field
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.distribute` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.distribute` command delegates here by file.
 
 # Skill: Distribute
 
-Este workflow toma una propuesta centralizada (normalmente generada desde un `stack-discovery` o `create-proposal`) y distribuye sus artefactos hacia los `.quinoto-spec/` de cada sub-proyecto afectado.
+This workflow takes a centralized proposal (normally generated from a `stack-discovery` or `create-proposal`) and distributes its artifacts to the `.quinoto-spec/` of each affected sub-project.
 
-**Parámetros Requeridos:**
-- `PROPOSAL_SLUG`: El slug de la propuesta centralizada a distribuir (ej. `stack-standardization`).
-- `SPRINT_ID`: El ID del sprint al que pertenecen las tareas (ej. `1`).
-
----
-
-## Paso 1 — Leer el plan de sprint y la propuesta
-
-1. Lee `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-plan.md` para identificar qué tareas de la propuesta `{{PROPOSAL_SLUG}}` han sido asignadas a este sprint y a qué **Componente** (sub-proyecto) pertenecen.
-2. Lee `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/proposal.md` y extrae:
-    - `**Servicios Afectados:**` → lista de sub-proyectos destino.
-3. Lee `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/user-stories.md` y agrupa las user stories por la columna que coincida con el **Componente** (o `Servicio`).
-4. Lee todos los archivos `*_tasks.md` de la propuesta y agrupa las tareas por su columna **Componente** (o `Servicio`), filtrando solo aquellas que están presentes en el `sprint-plan.md`.
+**Required Parameters:**
+- `PROPOSAL_SLUG`: The slug of the centralized proposal to distribute (e.g. `stack-standardization`).
+- `SPRINT_ID`: The ID of the sprint the tasks belong to (e.g. `1`).
 
 ---
 
-## Paso 2 — Validar sub-proyectos destino
+## Step 1 — Read the sprint plan and proposal
 
-Para cada servicio en `Servicios Afectados`:
-- Verifica que la carpeta del sub-proyecto exista en el root.
-- Verifica que tenga `.quinoto-spec/` (si no existe, créala).
-- Si un servicio listado no existe como carpeta → notificar al usuario y saltar ese servicio.
+1. Read `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-plan.md` to identify which tasks from the `{{PROPOSAL_SLUG}}` proposal have been assigned to this sprint and which **Component** (sub-project) they belong to.
+2. Read `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/proposal.md` and extract:
+    - `**Affected Services:**` → list of target sub-projects.
+3. Read `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/user-stories.md` and group user stories by the column matching **Component** (or `Service`).
+4. Read all `*_tasks.md` files from the proposal and group tasks by their **Component** (or `Service`) column, filtering only those present in `sprint-plan.md`.
 
 ---
 
-## Paso 3 — Distribuir artefactos por servicio
+## Step 2 — Validate target sub-projects
 
-Para cada sub-proyecto destino, crear la siguiente estructura dentro de `<servicio>/.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/proposals/{{PROPOSAL_SLUG}}/`:
+For each service in `Affected Services`:
+- Verify the sub-project folder exists at the root.
+- Verify it has `.quinoto-spec/` (if not, create it).
+- If a listed service does not exist as a folder → notify the user and skip that service.
 
-### Archivos a distribuir (copia literal)
+---
 
-Estos archivos se distribuyen **sin modificación**, haciendo copy-paste directo del original:
+## Step 3 — Distribute artifacts by service
 
-- `proposal.md` → copia literal de `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/proposal.md`
-- `user-stories.md` → copia literal de `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/user-stories.md`
-- `all_tasks.md` → copia literal de `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/all_tasks.md` (si existe)
-- Cada archivo `*_tasks.md` → copia literal de `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/{{US_ID}}_tasks.md`
+For each target sub-project, create the following structure inside `<service>/.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/proposals/{{PROPOSAL_SLUG}}/`:
 
-**Importante**: NO filtrar contenido. NO modificar nada. Distribuir el archivo completo como existe en la propuesta central.
+### Files to distribute (literal copy)
 
-### Merge inteligente para archivos existentes
+These files are distributed **without modification**, making direct copy-paste from the original:
 
-Si el archivo de destino ya existe:
-1. **NO sobreescribir el archivo existente**
-2. **Comparar el contenido existente con el nuevo**
-3. Si el nuevo archivo tiene tareas/historias que no están en el destino, agregarlas al final
-4. Mantener siempre el contenido original intacto
+- `proposal.md` → literal copy of `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/proposal.md`
+- `user-stories.md` → literal copy of `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/user-stories.md`
+- `all_tasks.md` → literal copy of `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/all_tasks.md` (if it exists)
+- Each `*_tasks.md` file → literal copy of `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/{{US_ID}}_tasks.md`
 
-### Encabezado de trazabilidad
+**Important**: Do NOT filter content. Do NOT modify anything. Distribute the complete file as it exists in the central proposal.
 
-Agregar al INICIO de cada archivo distribuido (antes del contenido original):
+### Smart merge for existing files
+
+If the target file already exists:
+1. **Do NOT overwrite the existing file**
+2. **Compare existing content with the new content**
+3. If the new file has tasks/stories not in the target, add them at the end
+4. Always keep the original content intact
+
+### Traceability header
+
+Add at the BEGINNING of each distributed file (before the original content):
 ```markdown
-> 📎 Este archivo es una distribución del Sprint {{SPRINT_ID}} de la propuesta centralizada [`{{PROPOSAL_SLUG}}`](.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/proposal.md).
-> Las modificaciones deben hacerse en la propuesta central y redistribuirse con `/quinotospec.distribute`.
+> 📎 This file is a distribution from Sprint {{SPRINT_ID}} of the centralized proposal [`{{PROPOSAL_SLUG}}`](.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/proposal.md).
+> Modifications should be made in the central proposal and redistributed with `/quinotospec.distribute`.
 > 
 ---
 ```
 
-**Nota**: El encabezado se agrega SIN modificar el contenido original del archivo.
+**Note**: The header is added WITHOUT modifying the original file content.
 
 ---
 
-## Paso 4 — Reporte de distribución
+## Step 4 — Distribution report
 
-Al finalizar, generar un resumen:
+Upon completion, generate a summary:
 
-| Componente | Propuesta | Archivos distribuidos | Ruta destino |
+| Component | Proposal | Files distributed | Target path |
 | --- | --- | --- | --- |
 | auth-service | ✅ | 5 | `./auth-service/.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/proposals/{{PROPOSAL_SLUG}}/` |
 | user-service | ✅ | 5 | `./user-service/.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/proposals/{{PROPOSAL_SLUG}}/` |
 
 ---
 
-## Paso 5 — Actualizar Changelog
+## Step 5 — Update Changelog
 
-Una vez completada la distribución, DEBES ejecutar la skill `quinotospec-update-changelog`.
+Once distribution is complete, you MUST run the `quinotospec-update-changelog` skill.
 
-- **Título de la Acción**: Proposal Distributed to Sprint {{SPRINT_ID}}: {{PROPOSAL_SLUG}}
-- **Resumen**: Se distribuyeron los artefactos de '{{PROPOSAL_SLUG}}' para el Sprint {{SPRINT_ID}} hacia [N] servicios: [lista de servicios].
+- **Action Title**: Proposal Distributed to Sprint {{SPRINT_ID}}: {{PROPOSAL_SLUG}}
+- **Summary**: Distributed artifacts from '{{PROPOSAL_SLUG}}' for Sprint {{SPRINT_ID}} to [N] services: [list of services].

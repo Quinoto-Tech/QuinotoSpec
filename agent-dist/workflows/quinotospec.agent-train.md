@@ -1,5 +1,5 @@
 ---
-description: Ayudar al desarrollador a crear agentes abstractos especializados basados en el discovery y estructura del proyecto
+description: Help the developer create specialized abstract agents based on project discovery and structure
 ---
 
 # Command: agent-train

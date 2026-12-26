@@ -1,116 +1,116 @@
 ---
 name: quinotospec-party-orchestrator
-description: Orquesta mesas redondas multi-agente — maneja turnos, genera debate productivo, monitorea salud de la discusion
+description: Orchestrates multi-agent round tables — manages turns, generates productive debate, monitors discussion health
 ---
 
 # Party Orchestrator
 
-## Descripcion general
+## Overview
 
-El orquestador gestiona la ejecucion de una mesa redonda multi-agente. No participa en la discusion — facilita que los agentes interactuen en caracter, mantiene la discusion productiva, y detecta problemas de dinamica grupal (groupthink, impasse, dominacion).
+The orchestrator manages the execution of a multi-agent round table. It doesn't participate in the discussion — it facilitates agents interacting in character, keeps the discussion productive, and detects group dynamic problems (groupthink, impasse, domination).
 
-**Core principle:** El conflicto productivo es el objetivo. El consenso prematuro es falla.
-
----
-
-## Modos de Operacion
-
-El orquestador soporta dos modos, definidos en `strategies/`:
-
-| Modo | Archivo | Cuando usar |
-|------|---------|-------------|
-| **Voiced by Orchestrator** | `voiced-by-orchestrator.md` | Rapido, conversacional. El agente principal voicea a todos los agentes en un solo hilo |
-| **Spawned Subagents** | `spawned-subagents.md` | Analisis profundo. Subagentes independientes con contexto aislado |
+**Core principle:** Productive conflict is the objective. Premature consensus is failure.
 
 ---
 
-## Paso 1 — Preparar el Contexto Compartido
+## Operation Modes
 
-Antes de iniciar las rondas:
+The orchestrator supports two modes, defined in `strategies/`:
 
-1. Leer definiciones de agentes seleccionados (frontmatter + cuerpo).
-2. Extraer para cada agente: `name`, `specialization`, `personality` (primer parrafo de la seccion Personality), `capabilities`.
-3. Leer contexto del proyecto (`.quinoto-spec/discovery/`, `specs/`, `proposals/` activas).
-4. Construir un `shared_context` que incluya:
-   - Stack tecnologico (de `01-stack-profile.md`)
-   - Arquitectura actual (de `03-architecture.md`)
-   - Requerimientos relevantes (de `specs/`)
-   - Propuestas activas relacionadas
-5. Construir `agent_contexts`: para cada agente, un parrafo que defina su rol, personalidad y capacidades.
+| Mode | File | When to use |
+|------|------|-------------|
+| **Voiced by Orchestrator** | `voiced-by-orchestrator.md` | Fast, conversational. The main agent voices all agents in a single thread |
+| **Spawned Subagents** | `spawned-subagents.md` | Deep analysis. Independent subagents with isolated context |
 
 ---
 
-## Paso 2 — Seleccionar Estrategia
+## Step 1 — Prepare the Shared Context
 
-1. Si el workflow paso `--subagents` → usar `spawned-subagents`.
-2. Si no → usar `voiced-by-orchestrator` (default).
+Before starting the rounds:
 
-Cargar la estrategia desde `strategies/<mode>.md` y seguir sus instrucciones.
-
----
-
-## Paso 3 — Ejecutar Rondas
-
-Seguir la estructura de rondas definida en la estrategia seleccionada.
-
-Para cada ronda:
-
-1. Determinar el objetivo de la ronda.
-2. Determinar orden de intervencion (rotar para que nadie domine).
-3. Ejecutar intervenciones segun la estrategia.
-4. Al final de la ronda, evaluar salud de la discusion.
+1. Read definitions of selected agents (frontmatter + body).
+2. Extract for each agent: `name`, `specialization`, `personality` (first paragraph of the Personality section), `capabilities`.
+3. Read project context (`.quinoto-spec/discovery/`, `specs/`, active `proposals/`).
+4. Build a `shared_context` that includes:
+   - Tech stack (from `01-stack-profile.md`)
+   - Current architecture (from `03-architecture.md`)
+   - Relevant requirements (from `specs/`)
+   - Related active proposals
+5. Build `agent_contexts`: for each agent, a paragraph defining their role, personality, and capabilities.
 
 ---
 
-## Paso 4 — Monitoreo de Salud
+## Step 2 — Select Strategy
 
-Evaluar despues de cada ronda:
+1. If the workflow passed `--subagents` → use `spawned-subagents`.
+2. Otherwise → use `voiced-by-orchestrator` (default).
 
-| Condicion | Diagnostico | Accion |
-|-----------|-------------|--------|
-| Todos coincidieron en todo | Groupthink | Inyectar perspectiva contrarian: "Antes de seguir, consideremos la posibilidad opuesta..." |
-| Mismos argumentos repetidos | Impasse | Nombrar el impasse: "Parece que estamos en un loop sobre {tema}. ¿Que informacion nos falta para resolverlo?" |
-| Un agente hablo 3+ veces, otro 0 | Dominacion | Dar turno explicito al que no hablo: "Debugger, no hemos escuchado tu perspectiva. ¿Que ves vos?" |
-| Discusion derivo del tema | Scope creep | Re-enfocar: "Volviendo al tema original: {TOPIC}. ¿Como aplica esto?" |
+Load the strategy from `strategies/<mode>.md` and follow its instructions.
 
 ---
 
-## Paso 5 — Sintesis
+## Step 3 — Execute Rounds
 
-Despues de la ultima ronda:
+Follow the round structure defined in the selected strategy.
 
-1. Identificar puntos donde TODOS los agentes coincidieron → **Puntos de Consenso**.
-2. Identificar puntos donde hubo desacuerdo productivo → **Puntos de Disenso**.
-3. Extraer acciones concretas mencionadas → **Recomendaciones Accionables**.
-4. Identificar preguntas que quedaron abiertas → **Preguntas Pendientes**.
+For each round:
 
----
-
-## Paso 6 — Formatear Salida
-
-Generar el documento de sintesis en el formato definido por el workflow (`@quinotospec.party-mode`).
+1. Determine the round objective.
+2. Determine intervention order (rotate so no one dominates).
+3. Execute interventions according to the strategy.
+4. At the end of the round, evaluate discussion health.
 
 ---
 
-## Anti-Patrones
+## Step 4 — Health Monitoring
 
-| Anti-Patron | Por que es malo | Correccion |
-|-------------|-----------------|------------|
-| Agentes demasiado educados | "Excelente punto, Architect" → performative agreement, no debate real | Agentes deben desafiar, no felicitar |
-| Consenso inmediato | Significa que los agentes no estan realmente pensando | Inyectar contrarian |
-| Monologos largos | No es conversacion, es presentacion | Cortar a las 4 oraciones |
-| Orquestador opina | El orquestador no es un agente — no tiene perspectiva | Solo facilitar, no opinar |
-| Usuario ausente | El usuario debe poder dirigir en cualquier momento | Pausar si el usuario no interactuo en 2 rondas |
+Evaluate after each round:
+
+| Condition | Diagnosis | Action |
+|-----------|-----------|--------|
+| Everyone agreed on everything | Groupthink | Inject contrarian perspective: "Before continuing, let's consider the opposite possibility..." |
+| Same arguments repeated | Impasse | Name the impasse: "Seems we're in a loop on {topic}. What information do we need to resolve it?" |
+| One agent spoke 3+ times, another 0 | Domination | Give explicit turn to the one who hasn't spoken: "Debugger, we haven't heard your perspective. What do you see?" |
+| Discussion drifted from topic | Scope creep | Re-focus: "Going back to the original topic: {TOPIC}. How does this apply?" |
 
 ---
 
-## Integracion con Agentes
+## Step 5 — Synthesis
 
-El orquestador lee las definiciones de agentes de:
+After the last round:
 
-1. `.quinoto-spec/agents/` (override de proyecto, maxima prioridad)
-2. `agent-dist/agents/` (definiciones shipped con QuinotoSpec)
+1. Identify points where ALL agents agreed → **Consensus Points**.
+2. Identify points where there was productive disagreement → **Dissent Points**.
+3. Extract concrete actions mentioned → **Actionable Recommendations**.
+4. Identify questions left open → **Pending Questions**.
 
-Nombre de archivo = `name` en el frontmatter (sin `.md`). El orquestador busca coincidencia exacta.
+---
 
-Si un agente no existe en ninguna ubicacion, advertir y continuar con los agentes encontrados.
+## Step 6 — Format Output
+
+Generate the synthesis document in the format defined by the workflow (`@quinotospec.party-mode`).
+
+---
+
+## Anti-Patterns
+
+| Anti-Pattern | Why it's bad | Correction |
+|--------------|--------------|------------|
+| Agents too polite | "Excellent point, Architect" → performative agreement, not real debate | Agents must challenge, not congratulate |
+| Immediate consensus | Means agents aren't really thinking | Inject contrarian |
+| Long monologues | Not a conversation, it's a presentation | Cut at 4 sentences |
+| Orchestrator has opinions | The orchestrator isn't an agent — it has no perspective | Only facilitate, don't opine |
+| User absent | The user must be able to direct at any time | Pause if user hasn't interacted for 2 rounds |
+
+---
+
+## Integration with Agents
+
+The orchestrator reads agent definitions from:
+
+1. `.quinoto-spec/agents/` (project override, highest priority)
+2. `agent-dist/agents/` (definitions shipped with QuinotoSpec)
+
+Filename = `name` in frontmatter (without `.md`). The orchestrator looks for exact match.
+
+If an agent doesn't exist in any location, warn and continue with found agents.

@@ -1,67 +1,67 @@
 ---
 name: quinotospec-preset-install
-description: Instala un preset local o de catálogo con prioridad explícita y resolución de templates.
+description: Installs a local or catalog preset with explicit priority and template resolution.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.preset-install` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.preset-install` command delegates here by file.
 
 # Skill: Preset Install
 
-Instala un preset bajo `.quinoto-spec/presets/<id>/` y valida que sus templates respeten la pila de resolución.
+Installs a preset under `.quinoto-spec/presets/<id>/` and validates that its templates respect the resolution stack.
 
-## Pasos
+## Steps
 
-1. Valida `preset.yml`, ID, versión, prioridad y paths.
-2. Ejecuta:
-
-```bash
-python3 agent-dist/skills/quinotospec-extension-manager/extension_manager.py \
-  --root . install --kind preset --source {{SOURCE}} --catalog {{CATALOG}}
-```
-
-3. Verifica el registro y usa `template_resolver.py` para comprobar qué capa gana para cada template.
-4. Si existen overrides del proyecto, no los sobrescribas; el preset queda por debajo de overrides.
-5. Registra el cambio con `quinotospec-update-changelog`.
-
-## Errores
-
-- Prioridad inválida, manifest inseguro o symlink: detener.
-- Conflicto de ID: usar update o confirmar `--replace`.
-- No ejecutes hooks automáticamente durante la instalación.
-
-
-## Cuando usar
-
-- Cuando un proyecto quiere adoptar un paquete de templates/convenciones preconfigurado para un dominio (ej. presets de stack)
-- Después de instalar una extensión, para activar sus templates con la prioridad correcta
-
-## Parámetros
-
-| Parámetro | Requerido | Descripción |
-|-----------|-----------|-------------|
-| `SOURCE` | Sí | Path local o `catalog:<id>` |
-| `CATALOG` | No | Catálogo cuando `SOURCE` usa `catalog:` |
-
-## Pasos de Ejecución
-
-1. Validar `preset.yml`: ID, versión, prioridad y paths.
-2. Ejecutar:
+1. Validates `preset.yml`, ID, version, priority, and paths.
+2. Executes:
 
 ```bash
 python3 agent-dist/skills/quinotospec-extension-manager/extension_manager.py \
   --root . install --kind preset --source {{SOURCE}} --catalog {{CATALOG}}
 ```
 
-3. Verificar el registro y usar `template_resolver.py` para comprobar qué capa gana para cada template.
-4. Si existen overrides del proyecto, no sobrescribirlos; el preset queda por debajo de overrides.
-5. Registrar el cambio con `quinotospec-update-changelog`.
+3. Verifies the registration and uses `template_resolver.py` to check which layer wins for each template.
+4. If project overrides exist, don't overwrite them; the preset sits below overrides.
+5. Register the change with `quinotospec-update-changelog`.
 
-## Manejo de Errores
+## Errors
 
-- Prioridad inválida, manifest inseguro o symlink: detener.
-- Conflicto de ID: usar update o confirmar `--replace`.
-- No ejecutar hooks automáticamente durante la instalación.
+- Invalid priority, unsafe manifest, or symlink: stop.
+- ID conflict: use update or confirm `--replace`.
+- Don't execute hooks automatically during installation.
 
-## Orden de resolución
 
-Orden de prioridad de las capas: `overrides -> presets -> extensions -> core`. El preset nunca gana frente a overrides del proyecto.
+## When to use
+
+- When a project wants to adopt a preconfigured package of templates/conventions for a domain (e.g., stack presets)
+- After installing an extension, to activate its templates with the correct priority
+
+## Parameters
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `SOURCE` | Yes | Local path or `catalog:<id>` |
+| `CATALOG` | No | Catalog when `SOURCE` uses `catalog:` |
+
+## Execution Steps
+
+1. Validate `preset.yml`: ID, version, priority, and paths.
+2. Execute:
+
+```bash
+python3 agent-dist/skills/quinotospec-extension-manager/extension_manager.py \
+  --root . install --kind preset --source {{SOURCE}} --catalog {{CATALOG}}
+```
+
+3. Verify the registration and use `template_resolver.py` to check which layer wins for each template.
+4. If project overrides exist, don't overwrite them; the preset sits below overrides.
+5. Register the change with `quinotospec-update-changelog`.
+
+## Error Handling
+
+- Invalid priority, unsafe manifest, or symlink: stop.
+- ID conflict: use update or confirm `--replace`.
+- Don't execute hooks automatically during installation.
+
+## Resolution order
+
+Layer priority order: `overrides -> presets -> extensions -> core`. The preset never wins over project overrides.

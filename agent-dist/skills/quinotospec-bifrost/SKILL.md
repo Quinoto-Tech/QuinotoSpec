@@ -1,33 +1,33 @@
 ---
 name: quinotospec-bifrost
-description: El Puente Arcoiris — federacion multi-repo con schema federado, git notes sync y context puenteado vigilado por Heimdallr.
+description: The Rainbow Bridge — multi-repo federation with federated schema, git notes sync and bridged context watched by Heimdallr.
 ---
 
-# Skill: Quinotospec Bifrost — El Puente Arcoiris
+# Skill: Quinotospec Bifrost — The Rainbow Bridge
 
-> Bifrost une Asgard y Midgard. Este puente une tus repos sin colapsar.
+> Bifrost connects Asgard and Midgard. This bridge connects your repos without collapsing.
 
-## Cuando usar
+## When to use
 
-- Tienes 2+ repos con `.quinoto-spec/` y necesitas `stack-discovery` consolidado sin copiar archivos
-- `sync` actual solo copia estado, no valida schema federado ni contract drift cross-repo
-- Como pre-requisito de Mimir multi-repo
+- You have 2+ repos with `.quinoto-spec/` and need consolidated `stack-discovery` without copying files
+- Current `sync` only copies state, does not validate federated schema or cross-repo contract drift
+- As a prerequisite for multi-repo Mimir
 
-## Invocacion
+## Invocation
 
 ```bash
-/quinotospec-bifrost --init                    # crea .quinoto-spec/federation.yaml
+/quinotospec-bifrost --init                    # creates .quinoto-spec/federation.yaml
 /quinotospec-bifrost --sync                    # push/pull git notes + validate
-/quinotospec-bifrost --status                  # tabla federada + drift
+/quinotospec-bifrost --status                  # federated table + drift
 ```
 
-## Comportamiento
+## Behavior
 
 ### 1. Federation.yaml
 
 ```yaml
 # .quinoto-spec/federation.yaml
-federation: quinoto-falange
+federation: quinoto-phalanx
 version: 1
 repos:
   - path: ../quinotospec-auth
@@ -37,29 +37,29 @@ repos:
     role: payments
     schema: .quinoto-spec/schema.yaml
 bridge:
-  discovery: stack-discovery  # consolida 01-stack-profile.md de cada repo
-  specs: federated            # specs/<domain>/spec.md por repo, índice federado
+  discovery: stack-discovery  # consolidates 01-stack-profile.md from each repo
+  specs: federated            # specs/<domain>/spec.md per repo, federated index
   changelog: aggregated       # changelog-view --federated
 ```
 
-Bifrost no copia `specs/` — genera `federation/index.md` con links y valida que no haya `REQUIREMENT` duplicado cross-repo (via Valkyrie scoring si conflicto).
+Bifrost does not copy `specs/` — it generates `federation/index.md` with links and validates there are no cross-repo duplicate `REQUIREMENT`s (via Valkyrie scoring if conflict).
 
 ### 2. Sync
 
-- Usa `git notes --ref=refs/notes/quinotospec-events` (ya usado por claim-task) + `git push origin refs/notes/quinotospec-events`
-- `quinotospec-sync` delegado para estado, Bifrost añade validacion:
-  - `jormungandr --federated` detecta ciclo cross-repo `auth requires payments requires auth`
-  - `huginn-muninn --federated` reporta S_final por repo + agregado
+- Uses `git notes --ref=refs/notes/quinotospec-events` (already used by claim-task) + `git push origin refs/notes/quinotospec-events`
+- `quinotospec-sync` delegated for state, Bifrost adds validation:
+  - `jormungandr --federated` detects cross-repo cycle `auth requires payments requires auth`
+  - `huginn-muninn --federated` reports S_final per repo + aggregated
 
-### 3. Status federado
+### 3. Federated status
 
 ```
-Repo      | S_final | Propuestas | Drift | Bridge
-auth      | 0.42    | 2 activas  | OK    | synced 2m ago
-payments  | 0.67    | 1 bloqueada| WARN contract drift v2/auth | sync needed
+Repo      | S_final | Proposals  | Drift | Bridge
+auth      | 0.42    | 2 active   | OK    | synced 2m ago
+payments  | 0.67    | 1 blocked  | WARN contract drift v2/auth | sync needed
 ```
 
-## Reglas
+## Rules
 
-- Nunca rompe Asgard (repo central) — si un repo no tiene `.quinoto-spec/`, Bifrost lo inicializa via `specs-init` en modo federado, no overwrite
-- Requiere `federation.yaml` versionado; cambios requieren `valkyrie` rank si hay conflicto de dominio
+- Never breaks Asgard (central repo) — if a repo doesn't have `.quinoto-spec/`, Bifrost initializes it via `specs-init` in federated mode, no overwrite
+- Requires versioned `federation.yaml`; changes require `valkyrie` rank if there is a domain conflict

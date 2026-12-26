@@ -1,5 +1,5 @@
 ---
-description: Genera un Panel de Control (Dashboard) del estado del proyecto
+description: Generates a project status Dashboard
 ---
 
 # Command: status

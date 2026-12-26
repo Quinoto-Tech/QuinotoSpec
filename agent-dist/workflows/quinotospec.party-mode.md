@@ -1,5 +1,5 @@
 ---
-description: Mesa redonda multi-agente — los agentes discuten, debaten y colaboran en caracter sobre un tema
+description: Multi-agent roundtable — agents discuss, debate and collaborate in character on a topic
 ---
 
 # Command: party-mode

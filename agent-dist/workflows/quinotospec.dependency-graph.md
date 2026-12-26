@@ -1,5 +1,5 @@
 ---
-description: Genera un mapa de dependencias inter-servicio y detecta contract drift entre los componentes del sistema distribuido
+description: Generates an inter-service dependency map and detects contract drift between distributed system components
 ---
 
 # Command: dependency-graph

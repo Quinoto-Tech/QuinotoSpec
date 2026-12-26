@@ -1,4 +1,4 @@
-# Ejemplo TDD — Python
+# TDD Example — Python
 
 ## RED
 
@@ -16,7 +16,7 @@ def test_calculate_total_applies_discount():
 pytest -q tests/test_billing.py::test_calculate_total_applies_discount
 ```
 
-Resultado esperado: falla porque `calculate_total` no está definido o no aplica el descuento.
+Expected result: fails because `calculate_total` is not defined or does not apply the discount.
 
 ## GREEN
 
@@ -29,7 +29,7 @@ def calculate_total(subtotal: int, discount: int = 0) -> int:
 pytest -q tests/test_billing.py::test_calculate_total_applies_discount
 ```
 
-Resultado esperado: pasa.
+Expected result: passes.
 
 ## REFACTOR
 
@@ -45,4 +45,4 @@ pytest -q tests/test_billing.py
 pytest -q
 ```
 
-La nueva validación también debe tener un test que observe `ValueError` antes de declarar la refactorización terminada.
+The new validation should also have a test that observes `ValueError` before declaring the refactoring complete.

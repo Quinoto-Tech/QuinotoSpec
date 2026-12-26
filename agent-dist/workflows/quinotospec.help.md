@@ -1,5 +1,5 @@
 ---
-description: Navegacion contextual global — inspecciona .quinoto-spec/ y guia al usuario con el siguiente comando exacto.
+description: Global contextual navigation — inspects .quinoto-spec/ and guides the user to the exact next command.
 ---
 
 # Command: help

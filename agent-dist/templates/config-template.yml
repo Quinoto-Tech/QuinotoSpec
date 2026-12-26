@@ -3,6 +3,7 @@ project:
   name: "{{PROJECT_NAME}}"
   stack: "{{STACK}}"
   language: "{{LANGUAGE}}"
+output_language: "{{OUTPUT_LANGUAGE}}"
 context:
   tech_stack: "{{TECH_STACK}}"
   conventions: "{{CONVENTIONS}}"

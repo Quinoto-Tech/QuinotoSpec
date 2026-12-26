@@ -1,5 +1,5 @@
 ---
-description: Flujo para generar una Propuesta de Refactor "Mjolnir" que reescribe módulos enteros bajo demanda.
+description: Workflow to generate a "Mjolnir" Refactor Proposal that rewrites entire modules on demand.
 ---
 
 # Command: mjolnir-refactor

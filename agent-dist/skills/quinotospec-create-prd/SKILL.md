@@ -1,33 +1,37 @@
 ---
 name: quinotospec-create-prd
-description: Crear un Product Requirements Document (PRD) para validar ideas de producto antes de comprometer recursos de desarrollo
+description: Create a Product Requirements Document (PRD) to validate product ideas before committing development resources
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.create-prd` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.create-prd` command delegates here by file.
 
 # Skill: Create Prd
 
-Este workflow te guía en la creación de un Product Requirements Document (PRD) estructurado para validar ideas de producto antes de comprometer recursos de desarrollo. El PRD es un documento vivo que evoluciona durante la sesión de trabajo.
+This workflow guides you through creating a structured Product Requirements Document (PRD) to validate product ideas before committing development resources. The PRD is a living document that evolves during the work session.
 
-**Inputs obligatorios:**
-- `PRD_TOPIC`: El tema, problema o oportunidad de producto a documentar.
-- `PRD_AUDIENCE`: Audience principal del producto (ej. "desarrolladores B2B", "usuarios finales", "equipos internos").
+## Output language
 
-**Flujo de Trabajo:**
+All PRD content (sections, descriptions, user personas, metrics, tables) must be written in the language configured in `.quinoto-spec/config.yaml` → `output_language`. If the field is missing or the file does not exist, use English.
 
-1. **Contextualización**
-   - Revisa `.quinoto-spec/discovery/` para entender el contexto del proyecto
-   - Especialmente `08-product-and-agreements.md` para visión de producto y acuerdos existentes
-   - Si no existe discovery, ejecuta `/quinotospec.discovery` primero
+**Required inputs:**
+- `PRD_TOPIC`: The topic, problem or product opportunity to document.
+- `PRD_AUDIENCE`: Main product audience (e.g. "B2B developers", "end users", "internal teams").
 
-2. **Exploración del Topic**
-   - Investiga qué existe actualmente relacionado con `{{PRD_TOPIC}}`
-   - Identifica douleur points actuales del usuario
-   - Busca features o documentos relacionados en `.quinoto-spec/proposals/`
+**Workflow:**
 
-3. **Generación del PRD**
-   - Crea directorio `.quinoto-spec/prd/{{SLUG}}/`
-   - Genera `prd.md` con la siguiente estructura:
+1. **Contextualization**
+   - Review `.quinoto-spec/discovery/` to understand the project context
+   - Especially `08-product-and-agreements.md` for product vision and existing agreements
+   - If no discovery exists, run `/quinotospec.discovery` first
+
+2. **Topic Exploration**
+   - Investigate what currently exists related to `{{PRD_TOPIC}}`
+   - Identify current user pain points
+   - Search for related features or documents in `.quinoto-spec/proposals/`
+
+3. **PRD Generation**
+   - Create directory `.quinoto-spec/prd/{{SLUG}}/`
+   - Generate `prd.md` with the following structure:
 
 ## PRD.md Structure
 
@@ -43,62 +47,62 @@ version: 0.1
 
 # Product Requirements Document: {{PRD_NAME}}
 
-## 1. Resumen Ejecutivo
-- Problema/Oportunidad identificados
-- Propuesta de valor concise
-- Impacto esperado (cuantificado si posible)
+## 1. Executive Summary
+- Problem/Opportunity identified
+- Concise value proposition
+- Expected impact (quantified if possible)
 
 ## 2. User Personas
-| Persona | Descripción | Necesidades | Pain Points |
-|---------|-------------|-------------|-------------|
-|         |             |             |             |
+| Persona | Description | Needs | Pain Points |
+|---------|-------------|-------|-------------|
+|         |             |       |             |
 
 ## 3. Problem Statement
-- **Declaración del Problema**: Descripción clara del problema
-- **Contexto**: Cuándo, dónde, cómo ocurre
-- **Impacto**: Cuantificación del dolor (tiempo, dinero, conversión)
+- **Problem Statement**: Clear description of the problem
+- **Context**: When, where, how it occurs
+- **Impact**: Quantification of pain (time, money, conversion)
 
 ## 4. Goals & Objectives
-| Objetivo | Métrica | Target | Timeline |
-|----------|---------|--------|----------|
-|          |         |        |          |
+| Objective | Metric | Target | Timeline |
+|-----------|--------|--------|----------|
+|           |        |        |          |
 
 ## 5. Feature Requirements
 
 ### 5.1 Core Features
-| Feature | Descripción | Prioridad | Estimación |
-|---------|-------------|-----------|------------|
+| Feature | Description | Priority | Estimation |
+|---------|-------------|----------|------------|
 |         |             | P0/P1/P2  |            |
 
 ### 5.2 Secondary Features
-| Feature | Descripción | Prioridad | Estimación |
-|---------|-------------|-----------|------------|
+| Feature | Description | Priority | Estimation |
+|---------|-------------|----------|------------|
 |         |             | P0/P1/P2  |            |
 
 ### 5.3 Out of Scope
-- Lista de features explícitamente excluidas
+- List of explicitly excluded features
 
 ## 6. User Stories
 
 ### Must Have
-- **COMO** [persona]
-- **QUIERO** [funcionalidad]
-- **PARA** [beneficio]
-- **CRITERIOS DE ACEPTACIÓN**:
+- **AS** [persona]
+- **I WANT** [functionality]
+- **SO THAT** [benefit]
+- **ACCEPTANCE CRITERIA**:
   - [ ] Given... When... Then...
 
 ### Should Have
 - ...
 
 ## 7. User Flows
-- Diagramas de flujo en Mermaid mostrando flujos principales
-- Happy path y edge cases
+- Mermaid flow diagrams showing main flows
+- Happy path and edge cases
 
 ## 8. Technical Considerations
-- Constraints técnicos identificados
-- Integraciones necesarias
-- Dependencias externas
-- Consideraciones de compliance/seguridad
+- Identified technical constraints
+- Required integrations
+- External dependencies
+- Compliance/security considerations
 
 ## 9. Metrics & Success Criteria
 | KPI | Baseline | Target | Measurement |
@@ -106,13 +110,13 @@ version: 0.1
 |     |          |        |             |
 
 ## 10. Risks & Open Questions
-| Riesgo/Pregunta | Impacto | Status |
-|-----------------|---------|--------|
-|                 |         | 🔴 Open |
+| Risk/Question | Impact | Status |
+|---------------|--------|--------|
+|               |        | 🔴 Open |
 
-## 11. Competitive Analysis (opcional)
-- Productos competidores
-- Diferenciadores propuestos
+## 11. Competitive Analysis (optional)
+- Competing products
+- Proposed differentiators
 
 ## 12. Appendices
 - Research links
@@ -122,28 +126,28 @@ version: 0.1
 ---
 
 ## 13. Validation Checklist
-- [ ] Al menos 3 user personas definidas
-- [ ] Al menos 5 user stories (2 Must Have, 2 Should Have, 1 Could Have)
-- [ ] KPIs con baseline y target
-- [ ] User flow diagramado
-- [ ] Review interno completado
+- [ ] At least 3 user personas defined
+- [ ] At least 5 user stories (2 Must Have, 2 Should Have, 1 Could Have)
+- [ ] KPIs with baseline and target
+- [ ] User flow diagrammed
+- [ ] Internal review completed
 ```
 
-4. **Iteración y Refinamiento**
-   - Presenta el draft al usuario
-   - Recoge feedback y ajusta
-   - Actualiza version a 0.2, 0.3, etc.
+4. **Iteration and Refinement**
+   - Present the draft to the user
+   - Collect feedback and adjust
+   - Update version to 0.2, 0.3, etc.
 
 5. **Mark Done**
-   - Cuando el PRD está validado, cambia status a 🟢 Validado
-   - Usa skill `quinotospec-mark-done` si aplique
+   - When the PRD is validated, change status to 🟢 Validated
+   - Use skill `quinotospec-mark-done` if applicable
 
-**Gestión de Prefijos:**
-- Registra el PRD en `.quinoto-spec/prefix-registry.md` con prefijo `PRD-{código}` (ej. `PRD-0001`)
+**Prefix Management:**
+- Register the PRD in `.quinoto-spec/prefix-registry.md` with prefix `PRD-{code}` (e.g. `PRD-0001`)
 
-**Nota:** A diferencia de una Proposal Técnica, el PRD se enfoca en el "qué" y el "por qué", no en el "cómo". La implementación técnica viene después vía `/quinotospec.create-proposal`.
+**Note:** Unlike a Technical Proposal, the PRD focuses on the "what" and "why", not the "how". Technical implementation comes later via `/quinotospec.create-proposal`.
 
-**Instrucción Final OBLIGATORIA (Changelog):**
-Una vez completado el PRD, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: PRD Generated: {{PRD_NAME}}
-- **Resumen**: Se generó el Product Requirements Document '{{PRD_NAME}}' en `.quinoto-spec/prd/{{SLUG}}/prd.md`. Audience: {{PRD_AUDIENCE}}.
+**MANDATORY Final Instruction (Changelog):**
+Once the PRD is completed, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: PRD Generated: {{PRD_NAME}}
+- **Summary**: Generated the Product Requirements Document '{{PRD_NAME}}' in `.quinoto-spec/prd/{{SLUG}}/prd.md`. Audience: {{PRD_AUDIENCE}}.

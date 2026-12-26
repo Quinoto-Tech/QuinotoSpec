@@ -1,24 +1,24 @@
 ---
 name: quinotospec-help
-description: Navegacion contextual global — inspecciona .quinoto-spec/ desde cero y recomienda el siguiente comando exacto segun el estado real del proyecto.
+description: Global contextual navigation — inspects .quinoto-spec/ from scratch and recommends the exact next command based on the real project state.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.help` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.help` command delegates here by file.
 
 # Skill: Help
 
-[INSTRUCCIÓN MAESTRA]
-Debes inspeccionar el estado completo de `.quinoto-spec/` y responder con el siguiente paso accionable del ciclo Proposal First. No escribes archivos del proyecto: solo diagnosticas y guias.
+[MASTER INSTRUCTION]
+You must inspect the complete state of `.quinoto-spec/` and respond with the next actionable step of the Proposal First cycle. You do not write project files: you only diagnose and guide.
 
-**Parámetros:**
+**Parameters:**
 
-| Parámetro | Requerido | Descripción |
-|-----------|-----------|-------------|
-| `--json` | No | Emite el diagnóstico estructurado en lugar del resumen legible |
-| `--root` `PATH` | No | Raíz del proyecto (por defecto `.`) |
-| `--stale-days` `N` | No | Umbral de obsolescencia del discovery (por defecto `30`) |
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `--json` | No | Emit structured diagnosis instead of a readable summary |
+| `--root` `PATH` | No | Project root (default `.`) |
+| `--stale-days` `N` | No | Discovery obsolescence threshold (default `30`) |
 
-**Invocación:**
+**Invocation:**
 
 ```bash
 @quinotospec.help
@@ -28,55 +28,55 @@ Debes inspeccionar el estado completo de `.quinoto-spec/` y responder con el sig
 
 ---
 
-## Paso 1 — Ejecutar el recomendador
+## Step 1 — Run the recommender
 
 ```bash
 python3 -B agent-dist/skills/quinotospec-help/help.py --root . --json
 ```
 
-- Si el proyecto consumidor no tiene el script (instalación mínima), inspecciona manualmente:
-  1. `.quinoto-spec/` existe.
-  2. `.quinoto-spec/discovery/*.md` existe y su fecha.
-  3. `.quinoto-spec/proposals/*/proposal.md`, `user-stories.md` y `*_tasks.md`.
-  4. Checkboxes `- [ ]` / `- [x]` en los archivos de tareas.
+- If the consumer project does not have the script (minimal install), inspect manually:
+  1. `.quinoto-spec/` exists.
+  2. `.quinoto-spec/discovery/*.md` exists and its date.
+  3. `.quinoto-spec/proposals/*/proposal.md`, `user-stories.md`, and `*_tasks.md`.
+  4. Checkboxes `- [ ]` / `- [x]` in the task files.
 
-## Paso 2 — Interpretar el estado
+## Step 2 — Interpret the state
 
-| Estado detectado | Recomendación |
-|------------------|---------------|
-| Sin `.quinoto-spec/` | `/quinotospec.init` y luego `/quinotospec.discovery` |
-| Sin discovery | `/quinotospec.discovery` |
+| Detected state | Recommendation |
+|----------------|---------------|
+| No `.quinoto-spec/` | `/quinotospec.init` and then `/quinotospec.discovery` |
+| No discovery | `/quinotospec.discovery` |
 | Discovery > `stale-days` | `/quinotospec.refresh-discovery` |
-| Sin propuestas activas | `/quinotospec.create-proposal` |
-| Propuesta sin `user-stories.md` | `/quinotospec.create-user-stories {slug}` |
-| Propuesta sin `*_tasks.md` | `/quinotospec.create-tasks {slug}` |
-| Tareas pendientes | `/quinotospec.apply {TASK_ID}` |
-| Todas las tareas completadas | `/quinotospec-mark-done {slug}` y `/quinotospec.archive {slug}` |
-| Sin acciones pendientes | `/quinotospec.status` |
+| No active proposals | `/quinotospec.create-proposal` |
+| Proposal without `user-stories.md` | `/quinotospec.create-user-stories {slug}` |
+| Proposal without `*_tasks.md` | `/quinotospec.create-tasks {slug}` |
+| Pending tasks | `/quinotospec.apply {TASK_ID}` |
+| All tasks completed | `/quinotospec-mark-done {slug}` and `/quinotospec.archive {slug}` |
+| No pending actions | `/quinotospec.status` |
 
-## Paso 3 — Responder al usuario
+## Step 3 — Respond to the user
 
-1. Presenta un resumen de 3-5 líneas: inicialización, discovery (vigente/obsoleto), propuestas activas y tareas pendientes.
-2. Muestra el comando exacto recomendado en un bloque de código.
-3. Si hay varias propuestas activas, lista el siguiente comando por cada una y marca cuál tiene prioridad.
-4. Ofrece ejecutar el comando recomendado si el usuario lo confirma.
+1. Present a 3-5 line summary: initialization, discovery (current/outdated), active proposals, and pending tasks.
+2. Show the exact recommended command in a code block.
+3. If there are multiple active proposals, list the next command for each and mark which has priority.
+4. Offer to run the recommended command if the user confirms.
 
-## Reglas
+## Rules
 
-- Solo lectura. No modifiques artefactos ni estados.
-- No inventes IDs: usa los que devuelva `help.py` o los que aparezcan literalmente en los archivos de tareas.
-- Si `help.py` falla, degrada a inspección manual y reporta el error sin bloquear al usuario.
-- No reemplaza `/quinotospec.status`: `help` responde "qué hago ahora", `status` muestra el dashboard completo.
+- Read-only. Do not modify artifacts or states.
+- Do not invent IDs: use those returned by `help.py` or those that appear literally in the task files.
+- If `help.py` fails, degrade to manual inspection and report the error without blocking the user.
+- Does not replace `/quinotospec.status`: `help` answers "what do I do now", `status` shows the full dashboard.
 
 
-## Cuando usar
+## When to use
 
-- Al retomar un proyecto despues de dias o semanas
-- Cuando no sabes si toca discovery, propuesta, stories, tareas o archivo
-- Antes de `/quinotospec.status` si solo quieres el siguiente paso accionable
-- En CI o scripts para verificar que el proyecto no quedo en un estado incompleto
+- When resuming a project after days or weeks
+- When you are not sure if the next step is discovery, proposal, stories, tasks, or archive
+- Before `/quinotospec.status` if you only want the next actionable step
+- In CI or scripts to verify the project did not end up in an incomplete state
 
-## Invocacion
+## Invocation
 
 ```bash
 /quinotospec.help
@@ -84,22 +84,22 @@ python3 -B agent-dist/skills/quinotospec-help/help.py --root . --json
 python3 -B agent-dist/skills/quinotospec-help/help.py --root . --json
 ```
 
-## Comportamiento
+## Behavior
 
-`help.py` inspecciona, sin escribir nada:
+`help.py` inspects without writing anything:
 
-| Senal | Fuente | Efecto |
-|-------|--------|--------|
-| Proyecto inicializado | `.quinoto-spec/` | Si falta, recomienda `init` + `discovery` |
-| Discovery presente | `.quinoto-spec/discovery/*.md` | Si falta, recomienda `discovery` |
-| Discovery obsoleto | mtime mas reciente > `--stale-days` (30 por defecto) | Recomienda `refresh-discovery` |
-| Propuestas activas | `.quinoto-spec/proposals/*/proposal.md` | Si no hay, recomienda `create-proposal` |
-| User stories | `proposals/{slug}/user-stories.md` | Si faltan, recomienda `create-user-stories` |
-| Tareas | `proposals/{slug}/*_tasks.md` | Si faltan, recomienda `create-tasks` |
-| Tareas pendientes | checkboxes `- [ ]` / `| [ ] |` con `TSK-*` | Recomienda `apply <TASK_ID>` |
-| Tareas completadas | checkboxes `- [x]` | Recomienda `mark-done` y `archive` |
+| Signal | Source | Effect |
+|--------|--------|--------|
+| Project initialized | `.quinoto-spec/` | If missing, recommends `init` + `discovery` |
+| Discovery present | `.quinoto-spec/discovery/*.md` | If missing, recommends `discovery` |
+| Discovery outdated | Most recent mtime > `--stale-days` (30 by default) | Recommends `refresh-discovery` |
+| Active proposals | `.quinoto-spec/proposals/*/proposal.md` | If none, recommends `create-proposal` |
+| User stories | `proposals/{slug}/user-stories.md` | If missing, recommends `create-user-stories` |
+| Tasks | `proposals/{slug}/*_tasks.md` | If missing, recommends `create-tasks` |
+| Pending tasks | Checkboxes `- [ ]` / `| [ ] |` with `TSK-*` | Recommends `apply <TASK_ID>` |
+| Completed tasks | Checkboxes `- [x]` | Recommends `mark-done` and `archive` |
 
-## Salida `--json`
+## `--json` output
 
 ```json
 {
@@ -114,4 +114,4 @@ python3 -B agent-dist/skills/quinotospec-help/help.py --root . --json
 }
 ```
 
-Las recomendaciones se ordenan por prioridad (`high`, `medium`, `low`) y `next_command` es siempre la primera.
+Recommendations are sorted by priority (`high`, `medium`, `low`) and `next_command` is always the first one.

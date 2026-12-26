@@ -1,86 +1,86 @@
 ---
 name: quinotospec-blood-bond-analyzer
-description: Analiza patrones históricos del desarrollador para Blood-Bond
+description: Analyzes developer's historical patterns for Blood-Bond
 ---
 
-# Skill: Quinotospec Blood-Bond Analyzer
+# Skill: QuinotoSpec Blood-Bond Analyzer
 
-Recolecta y procesa datos históricos del proyecto para extraer patrones de trabajo del desarrollador.
+Collects and processes historical project data to extract developer work patterns.
 
-## Fuentes de Datos
+## Data Sources
 
-Lee los siguientes archivos para construir el análisis:
+Reads the following files to build the analysis:
 
-| Fuente | Ubicación |
-|--------|-----------|
-| Changelog | `.quinoto-spec/changelog/` (v2) o `.quinoto-spec/quinoto-spec-changelog.md` (v1 legacy) |
+| Source | Location |
+|--------|----------|
+| Changelog | `.quinoto-spec/changelog/` (v2) or `.quinoto-spec/quinoto-spec-changelog.md` (v1 legacy) |
 | Prefix Registry | `.quinoto-spec/prefix-registry.md` |
 | Proposals | `.quinoto-spec/proposals/*/proposal.md` |
 | User Stories | `.quinoto-spec/proposals/*/user-stories.md` |
 | Tasks | `.quinoto-spec/proposals/*/*_tasks.md` |
 | Discovery | `.quinoto-spec/discovery/01-stack-profile.md` |
 
-## Patrones a Detectar
+## Patterns to Detect
 
-### 1. PATRON TEMPORAL
-- Día de semana más activo
-- Hora del día (si disponible)
-- Frecuencia de trabajo (diario, semanal, sprint-based)
-- Días desde última actividad
+### 1. TEMPORAL PATTERN
+- Most active day of the week
+- Time of day (if available)
+- Work frequency (daily, weekly, sprint-based)
+- Days since last activity
 
-### 2. PATRON DE CATEGORÍA
-- Top prefixes más usados (AUTH, API, DB, etc.)
-- Distribución porcentual de trabajo por área
-- Tasa de context switch
+### 2. CATEGORY PATTERN
+- Top most-used prefixes (AUTH, API, DB, etc.)
+- Percentage distribution of work by area
+- Context switch rate
 
-### 3. PATRON SECUENCIAL
-- Secuencias comunes de prefixes (ej: AUTH → REWA → INTE)
-- Dependencias detectadas entre áreas
-- Orden natural de implementación
+### 3. SEQUENTIAL PATTERN
+- Common prefix sequences (e.g.: AUTH → REWA → INTE)
+- Detected dependencies between areas
+- Natural implementation order
 
-### 4. PATRON DE PROGRESO
-- Tareas completadas por sesión (velocidad)
-- Propuestas estancadas (>14 días sin avance)
-- Historias con trabajo iniciado pero incompleto
-- Tiempo promedio de completitud de tarea
+### 4. PROGRESS PATTERN
+- Tasks completed per session (velocity)
+- Stagnant proposals (>14 days without progress)
+- Stories with started but incomplete work
+- Average task completion time
 
-### 5. PATRON DE SPRINT
-- Duración típica de sprints
-- Ritmo de completitud
-- Capacidad estimada (tasks por sprint)
+### 5. SPRINT PATTERN
+- Typical sprint duration
+- Completion pace
+- Estimated capacity (tasks per sprint)
 
-## Algoritmo de Análisis
+## Analysis Algorithm
 
-### Paso 1 — Recolección de Changelog
-1. Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json`.
-2. Usa la salida normalizada para fecha, título, IDs canónicos y resumen.
-3. Calcula días desde última actividad.
+### Step 1 — Changelog Collection
+1. Run `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json`.
+2. Use the normalized output for date, title, canonical IDs and summary.
+3. Calculate days since last activity.
 
-### Paso 2 — Análisis de Prefix
-1. Lee `.quinoto-spec/prefix-registry.md`
-2. Cuenta frecuencia de cada prefijo usado
-3. Ordena por frecuencia descendente
+### Step 2 — Prefix Analysis
+1. Read `.quinoto-spec/prefix-registry.md`
+2. Count frequency of each used prefix
+3. Sort by descending frequency
 
-### Paso 3 — Detección de Secuencias
-1. Para cada entrada del changelog, extrae el prefijo del TASK_ID (ej: TSK-AUTH-a1b2-001 → AUTH-a1b2)
-2. Construye secuencias de 2-3 prefixes consecutivos
-3. Detecta si hay patrones repetidos
+### Step 3 — Sequence Detection
+1. For each changelog entry, extract the prefix from the TASK_ID (e.g.: TSK-AUTH-a1b2-001 → AUTH-a1b2)
+2. Build sequences of 2-3 consecutive prefixes
+3. Detect if there are repeated patterns
 
-### Paso 4 — Análisis de Progreso
-1. Escanea archivos de tareas para contar:
+### Step 4 — Progress Analysis
+1. Scan task files to count:
    - Total tasks
-   - Tasks completadas (`[x]`)
-   - Tasks pendientes (`[ ]`)
-2. Calcula porcentaje de completitud por propuesta
-3. Identifica propuestas sin avance reciente
+   - Completed tasks (`[x]`)
+   - Pending tasks (`[ ]`)
+2. Calculate completion percentage per proposal
+3. Identify proposals without recent progress
 
-### Paso 5 — Validación de Cold Start
-- Si changelog tiene menos de 5 entradas → modo cold start
-- Genera `cold_start: true` en output
+### Step 5 — Cold Start Validation
+- If changelog has fewer than 5 entries → cold start mode
+- Generate `cold_start: true` in output
 
 ## Output
 
-Genera `.quinoto-spec/blood-bond/analysis.json`:
+Generates `.quinoto-spec/blood-bond/analysis.json`:
 
 ```json
 {
@@ -88,14 +88,14 @@ Genera `.quinoto-spec/blood-bond/analysis.json`:
   "cold_start": false,
   "days_since_last_activity": 3,
   "temporal_pattern": {
-    "most_active_day": "martes",
-    "typical_session_duration": "2-3 horas",
-    "work_frequency": "semanal"
+    "most_active_day": "Tuesday",
+    "typical_session_duration": "2-3 hours",
+    "work_frequency": "weekly"
   },
   "category_pattern": {
     "top_prefixes": ["AUTH", "API", "DB"],
     "distribution": { "AUTH": 45, "API": 30, "DB": 15, "OTHER": 10 },
-    "context_switch_rate": "bajo"
+    "context_switch_rate": "low"
   },
   "sequential_pattern": {
     "common_sequences": [["AUTH", "REWA"], ["API", "INTE"]],
@@ -113,20 +113,20 @@ Genera `.quinoto-spec/blood-bond/analysis.json`:
   "sprint_pattern": {
     "typical_duration_weeks": 2,
     "capacity_tasks_per_sprint": 15,
-    "current_velocity": "alta"
+    "current_velocity": "high"
   }
 }
 ```
 
-## Manejo de Errores
+## Error Handling
 
-- Si `.quinoto-spec/` no existe → crear directorio
-- Si changelog está vacío → cold_start: true
-- Si no hay prefix registry → usar solo prefijos inferidos de TASK_IDs
+- If `.quinoto-spec/` does not exist → create directory
+- If changelog is empty → cold_start: true
+- If no prefix registry → use only prefixes inferred from TASK_IDs
 
 ## Flags
 
-| Flag | Descripción |
+| Flag | Description |
 |------|-------------|
-| `--force` | Forzar re-análisis incluso si analysis.json existe |
-| `--output` | Path custom para output (default: `.quinoto-spec/blood-bond/analysis.json`) |
+| `--force` | Force re-analysis even if analysis.json exists |
+| `--output` | Custom output path (default: `.quinoto-spec/blood-bond/analysis.json`) |

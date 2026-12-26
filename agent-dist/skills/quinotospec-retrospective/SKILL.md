@@ -1,136 +1,140 @@
 ---
 name: quinotospec-retrospective
-description: Genera una retrospectiva del proyecto analizando propuestas completadas, métricas de tiempo y patrones de trabajo. Identifica qué funcionó bien y qué mejorar del flujo QuinotoSpec.
+description: Generates a project retrospective by analyzing completed proposals, time metrics, and work patterns. Identifies what worked well and what to improve in the QuinotoSpec workflow.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.retrospective` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.retrospective` command delegates here by file.
 
-Objetivo: aprender de las propuestas completadas para mejorar la adopción de la metodología, la precisión de estimaciones y la calidad del proceso.
+Objective: learn from completed proposals to improve methodology adoption, estimation accuracy, and process quality.
 
-## Precondiciones
+## Output language
 
-- `.quinoto-spec/proposals/_archived/` debe contener al menos 1 propuesta archivada.
-- Debe existir changelog (v1 en `.quinoto-spec/quinoto-spec-changelog.md` o v2 en `.quinoto-spec/changelog/`).
-- Si no hay propuestas archivadas, el workflow muestra un mensaje y sugiere completar una propuesta primero.
+All retrospective content (findings, metrics analysis, recommendations, patterns) must be written in the language configured in `.quinoto-spec/config.yaml` → `output_language`. If the field is missing or the file does not exist, use English.
+
+## Preconditions
+
+- `.quinoto-spec/proposals/_archived/` must contain at least 1 archived proposal.
+- Changelog must exist (v1 in `.quinoto-spec/quinoto-spec-changelog.md` or v2 in `.quinoto-spec/changelog/`).
+- If there are no archived proposals, the workflow shows a message and suggests completing a proposal first.
 
 ---
 
-### Paso 1 — Recolectar datos de propuestas completadas
+### Step 1 — Collect data from completed proposals
 
-1. Listar todas las carpetas en `.quinoto-spec/proposals/_archived/`.
-2. Para cada propuesta archivada, leer `proposal.md` y extraer:
-   - **Título**, **Prioridad**, **Complejidad**
-   - **Servicios Afectados**
-   - **Estado** (debe ser `✅ Completada` o `🔴 Archivada`)
-3. Contar el total de propuestas completadas en el período.
+1. List all folders in `.quinoto-spec/proposals/_archived/`.
+2. For each archived proposal, read `proposal.md` and extract:
+   - **Title**, **Priority**, **Complexity**
+   - **Affected Services**
+   - **Status** (must be `✅ Completed` or `🔴 Archived`)
+3. Count the total completed proposals in the period.
 
-### Paso 2 — Extraer métricas del changelog
+### Step 2 — Extract metrics from changelog
 
-1. Ejecutar `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` para obtener entradas normalizadas de v1/v2.
-2. Para cada propuesta archivada, filtrar sus entradas del JSON resultante.
-3. Extraer de cada entrada:
-   - `**Tiempo Ahorrado**: ~{Tiempo Humano} (IA: {Tiempo IA} vs Humano: {Tiempo Humano})`
-4. Calcular métricas agregadas:
+1. Run `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` to get normalized v1/v2 entries.
+2. For each archived proposal, filter its entries from the resulting JSON.
+3. Extract from each entry:
+   - `**Time Saved**: ~{Human Time} (AI: {AI Time} vs Human: {Human Time})`
+4. Calculate aggregated metrics:
 
-| Métrica | Cálculo |
-|---------|---------|
-| Tiempo total ahorrado | Suma de todos los `Tiempo Humano` |
-| Velocidad promedio | Tareas completadas / días del período |
-| Precisión de estimaciones | % de tareas donde estimado ≈ real |
-| Propuestas por mes | Conteo absoluto |
+| Metric | Calculation |
+|---------|-------------|
+| Total time saved | Sum of all `Human Time` |
+| Average velocity | Completed tasks / days in period |
+| Estimation accuracy | % of tasks where estimated ≈ actual |
+| Proposals per month | Absolute count |
 
-### Paso 3 — Identificar patrones
+### Step 3 — Identify patterns
 
-1. **Archivos más modificados**: agrupar por archivo, contar frecuencia.
-2. **Servicios más impactados**: agrupar por servicio, contar frecuencia.
-3. **Tipos de cambio más frecuentes**: feature vs bugfix vs refactor.
-4. **Tareas con rollback**: buscar entradas de changelog que mencionen "rollback" o "revertir".
-5. **Tareas con mayor tiempo ahorrado**: top 3 por `Tiempo Humano`.
+1. **Most modified files**: group by file, count frequency.
+2. **Most impacted services**: group by service, count frequency.
+3. **Most frequent change types**: feature vs bugfix vs refactor.
+4. **Tasks with rollback**: search changelog entries mentioning "rollback" or "revert".
+5. **Tasks with highest time saved**: top 3 by `Human Time`.
 
-### Paso 4 — Solicitar input cualitativo (opcional)
+### Step 4 — Request qualitative input (optional)
 
-Si NO se usa `--quick`, hacer 3 preguntas al usuario:
+If NOT using `--quick`, ask the user 3 questions:
 
-1. *"¿Qué funcionó bien en este ciclo?"*
-2. *"¿Qué mejorarías del flujo de trabajo QuinotoSpec?"*
-3. *"¿Qué obstáculos encontraste?"*
+1. *"What worked well in this cycle?"*
+2. *"What would you improve about the QuinotoSpec workflow?"*
+3. *"What obstacles did you encounter?"*
 
-### Paso 5 — Generar documento de retrospectiva
+### Step 5 — Generate retrospective document
 
-Crear `.quinoto-spec/retrospective-{{YYYY-MM-DD}}.md` con la siguiente estructura:
+Create `.quinoto-spec/retrospective-{{YYYY-MM-DD}}.md` with the following structure:
 
 ```markdown
-# Retrospectiva — {{YYYY-MM-DD}}
+# Retrospective — {{YYYY-MM-DD}}
 
-## 📊 Métricas del Período
+## 📊 Period Metrics
 
-| Métrica | Valor |
+| Metric | Value |
 |---------|-------|
-| Propuestas completadas | {{N}} |
-| Tiempo total ahorrado por IA | {{TOTAL}} |
-| Velocidad promedio (tareas/semana) | {{VEL}} |
-| Precisión de estimaciones | {{PREC}}% |
+| Completed proposals | {{N}} |
+| Total time saved by AI | {{TOTAL}} |
+| Average velocity (tasks/week) | {{VEL}} |
+| Estimation accuracy | {{PREC}}% |
 
-## ✅ Qué Funcionó Bien
+## ✅ What Worked Well
 
-{{INPUT_USUARIO}}
+{{USER_INPUT}}
 
-## 🔧 Qué Mejorar
+## 🔧 What to Improve
 
-{{INPUT_USUARIO}}
+{{USER_INPUT}}
 
-## 🚧 Obstáculos
+## 🚧 Obstacles
 
-{{INPUT_USUARIO}}
+{{USER_INPUT}}
 
-## 📈 Patrones Detectados
+## 📈 Detected Patterns
 
-### Archivos más modificados
-| Archivo | Frecuencia |
+### Most modified files
+| File | Frequency |
 |---------|------------|
 
-### Servicios más impactados
-| Servicio | Frecuencia |
+### Most impacted services
+| Service | Frequency |
 |----------|------------|
 
-### Tipos de cambio
-| Tipo | Cantidad |
+### Change types
+| Type | Count |
 |------|----------|
 
-### Top 3 — Mayor tiempo ahorrado
-| Propuesta | Tiempo Humano | Tiempo IA |
+### Top 3 — Highest time saved
+| Proposal | Human Time | AI Time |
 |-----------|--------------|-----------|
 
 ## 🎯 Action Items
 
-- [ ] Acción 1
-- [ ] Acción 2
-- [ ] Acción 3
+- [ ] Action 1
+- [ ] Action 2
+- [ ] Action 3
 ```
 
-### Paso 6 — Sugerir action items
+### Step 6 — Suggest action items
 
-Basado en los patrones detectados, sugerir 3-5 acciones concretas. Ejemplos:
-- "El servicio `auth-service` fue modificado en el 60% de las propuestas → considerar refactor preventivo."
-- "La estimación fue inexacta en el 40% de los casos → revisar criterios de `quinotospec-estimate`."
-- "3 tareas requirieron rollback → reforzar tests pre-merge."
+Based on detected patterns, suggest 3-5 concrete actions. Examples:
+- "The `auth-service` service was modified in 60% of proposals → consider preventive refactor."
+- "Estimation was inaccurate in 40% of cases → review `quinotospec-estimate` criteria."
+- "3 tasks required rollback → reinforce pre-merge tests."
 
-### Paso 7 — Changelog (OBLIGATORIO)
+### Step 7 — Changelog (MANDATORY)
 
-Ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Retrospective Generated: {{YYYY-MM-DD}}
-- **Resumen**: Se generó retrospectiva con {{N}} propuestas analizadas. Tiempo total ahorrado: {{TOTAL}}.
+Run the `quinotospec-update-changelog` skill.
+- **Action Title**: Retrospective Generated: {{YYYY-MM-DD}}
+- **Summary**: Generated retrospective with {{N}} proposals analyzed. Total time saved: {{TOTAL}}.
 
-## Modos y Flags
+## Modes and Flags
 
-| Flag | Descripción |
+| Flag | Description |
 |------|-------------|
-| `--period 7d` | Últimos 7 días |
-| `--period 30d` | Últimos 30 días |
-| `--period sprint` | Desde el último sprint creado |
-| `--quick` | Solo métricas, sin input cualitativo del usuario |
+| `--period 7d` | Last 7 days |
+| `--period 30d` | Last 30 days |
+| `--period sprint` | Since the last created sprint |
+| `--quick` | Metrics only, no qualitative user input |
 
-## Ejemplos
+## Examples
 
 ```
 @quinotospec.retrospective

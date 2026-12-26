@@ -1,211 +1,215 @@
 ---
 name: quinotospec-review-handoff
-description: Genera una guia de code review para el revisor humano cuando una propuesta esta completada, consolidando propuesta, historias, tareas, evidencia, changelog y cambios en git en un solo archivo
+description: Generates a code review guide for the human reviewer when a proposal is completed, consolidating proposal, stories, tasks, evidence, changelog, and git changes into a single file
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.review-handoff` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.review-handoff` command delegates here by file.
 
 # Skill: Review Handoff
 
-Este workflow se ejecuta cuando una propuesta esta completada (todas sus tareas corrieron) y **antes** de `/quinotospec.archive`. Genera un archivo autonomo — `CODE_REVIEW_GUIDE.md` — que sirve de guia a la persona que hara el code review, consolidando en un solo documento todo el contexto disperso de `.quinoto-spec/` y del historial git.
+This workflow runs when a proposal is completed (all its tasks have run) and **before** `/quinotospec.archive`. It generates a self-contained file — `CODE_REVIEW_GUIDE.md` — that serves as a guide for the person doing the code review, consolidating all the scattered context from `.quinoto-spec/` and git history into a single document.
 
-> ⚠️ Orden del ciclo: `apply` → `mark-done` → **`review-handoff`** (este workflow) → code review humano (feedback via `quinotospec-receive-review`) → `archive`.
+## Output language
 
-Diferencia con `/quinotospec.review`: ese workflow hace que **el agente** revise **una tarea/branch** contra sus criterios. Este workflow no revisa codigo: **prepara el terreno** para que **un humano** revise **la propuesta completa** con todo el contexto necesario.
+All review handoff content must be written in the language configured in `.quinoto-spec/config.yaml` → `output_language`. If the field is missing or the file does not exist, use English.
+
+> ⚠️ Cycle order: `apply` → `mark-done` → **`review-handoff`** (this workflow) → human code review (feedback via `quinotospec-receive-review`) → `archive`.
+
+Difference from `/quinotospec.review`: that workflow has **the agent** review **a task/branch** against its criteria. This workflow doesn't review code: it **prepares the ground** for **a human** to review **the complete proposal** with all necessary context.
 
 ## Extension hooks
 
-Consulta `before_review_handoff` y `after_review_handoff` con `extension_manager.py hooks --point <point> --json`. Ejecuta hooks automaticos solo con `--run --yes` y adjunta sus resultados a la guia.
+Check `before_review_handoff` and `after_review_handoff` with `extension_manager.py hooks --point <point> --json`. Run automatic hooks only with `--run --yes` and attach their results to the guide.
 
-**Parametros Requeridos:**
-- `PROPOSAL_SLUG`: El slug de la propuesta completada (ej. `2026-09-24-add-login`).
+**Required Parameters:**
+- `PROPOSAL_SLUG`: The slug of the completed proposal (e.g., `2026-09-24-add-login`).
 
 **Flags:**
 
-| Flag | Descripcion |
+| Flag | Description |
 |------|-------------|
-| `--force` | Genera la guia aunque queden tareas pendientes; el gap queda documentado en la seccion de completitud |
-| `--full-diff` | Incluye el diff completo inline en la seccion de git (por defecto solo `--stat` y `--name-status`) |
-| `--output PATH` | Escribe una copia adicional de la guia en PATH (ej. raiz del repo para entregarsela al reviewer) |
-| `--archived` | Busca la propuesta en `.quinoto-spec/proposals/_archived/{{PROPOSAL_SLUG}}/` |
+| `--force` | Generates the guide even if there are pending tasks; the gap is documented in the completeness section |
+| `--full-diff` | Includes the full diff inline in the git section (default: only `--stat` and `--name-status`) |
+| `--output PATH` | Writes an additional copy of the guide at PATH (e.g., repo root to hand to the reviewer) |
+| `--archived` | Looks for the proposal in `.quinoto-spec/proposals/_archived/{{PROPOSAL_SLUG}}/` |
 
-## Instrucciones de Ejecucion
+## Execution Instructions
 
-### Paso 1 — Localizar la propuesta y validar completitud (OBLIGATORIO)
+### Step 1 — Locate the proposal and validate completeness (MANDATORY)
 
-1. Localiza la propuesta en `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/`; si no existe y se paso `--archived`, busca en `.quinoto-spec/proposals/_archived/{{PROPOSAL_SLUG}}/`. Si no existe en ninguna ubicacion, notifica al usuario y detente.
-2. Recupera el **Prefijo** y la **Fecha de Creacion** desde `proposal.md`.
-3. Ejecuta `python3 -B agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json` y filtra las tareas de la propuesta por prefijo.
-4. **Gate de completitud**:
-   - Si hay tareas `pending`, `blocked` o `in_progress` → muestra el conteo y la lista de pendientes. Genera la guia **solo con `--force`**, documentando el gap en la seccion 1 de la guia; sin `--force`, detente y sugiere `/quinotospec.apply {{NEXT_TASK_ID}}`.
-5. **Evidencia por tarea**: verifica `.quinoto-spec/evidence/{{TASK_ID}}/` para cada tarea. Una tarea sin evidencia genera `⚠️` en la guia (advertencia, no bloqueo).
-6. **Advertencias de contexto** (se registran en la guia, no bloquean):
-   - Discovery obsoleto: `01-stack-profile.md` con mas de 30 dias.
-   - `.quinoto-spec/constitution.md` con estado `active` → lee sus principios para el checklist de revision; si esta ausente → advertencia de compatibilidad.
+1. Locate the proposal at `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/`; if it doesn't exist and `--archived` was passed, look in `.quinoto-spec/proposals/_archived/{{PROPOSAL_SLUG}}/`. If it doesn't exist in any location, notify the user and stop.
+2. Retrieve the **Prefix** and **Creation Date** from `proposal.md`.
+3. Run `python3 -B agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json` and filter the proposal's tasks by prefix.
+4. **Completeness gate**:
+   - If there are `pending`, `blocked`, or `in_progress` tasks → show the count and list of pending ones. Generate the guide **only with `--force`**, documenting the gap in section 1 of the guide; without `--force`, stop and suggest `/quinotospec.apply {{NEXT_TASK_ID}}`.
+5. **Evidence per task**: verify `.quinoto-spec/evidence/{{TASK_ID}}/` for each task. A task without evidence generates `⚠️` in the guide (warning, not blocking).
+6. **Context warnings** (recorded in the guide, don't block):
+   - Stale discovery: `01-stack-profile.md` older than 30 days.
+   - `.quinoto-spec/constitution.md` with `active` status → read its principles for the review checklist; if absent → compatibility warning.
 
-### Paso 2 — Recolectar contexto
+### Step 2 — Collect context
 
-Lee los artefactos de la propuesta (en su carpeta **y en su subcarpeta `_archived/`** — `mark-done` mueve ahi los archivos completados):
+Read the proposal artifacts (in its folder **and in its `_archived/` subfolder** — `mark-done` moves completed files there):
 
-- `proposal.md` → titulo, estado, prioridad, complejidad, servicios afectados, resumen ejecutivo, alcance (incluye / no incluye), riesgos, criterios de exito.
-- `user-stories.md` → stories con sus criterios de aceptacion.
-- `*_tasks.md` → tabla de tareas: ID, titulo, **Archivos a Modificar** declarados, dependencias, estado.
-- `.quinoto-spec/evidence/{{TASK_ID}}/` → que se verifico por tarea (verify-before-done, tests, lint).
-- `delta-specs/*/spec.md` (si existe) → requerimientos ADDED / MODIFIED / REMOVED / RENAMED.
-- `.quinoto-spec/discovery/01-stack-profile.md` → comandos de tests / lint / typecheck del stack.
-- Changelog de la propuesta: `python3 -B agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` filtrado por el prefijo.
+- `proposal.md` → title, status, priority, complexity, affected services, executive summary, scope (includes / doesn't include), risks, success criteria.
+- `user-stories.md` → stories with their acceptance criteria.
+- `*_tasks.md` → task table: ID, title, **Declared Files to Modify**, dependencies, status.
+- `.quinoto-spec/evidence/{{TASK_ID}}/` → what was verified per task (verify-before-done, tests, lint).
+- `delta-specs/*/spec.md` (if exists) → ADDED / MODIFIED / REMOVED / RENAMED requirements.
+- `.quinoto-spec/discovery/01-stack-profile.md` → stack test / lint / typecheck commands.
+- Proposal changelog: `python3 -B agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` filtered by prefix.
 
-### Paso 3 — Analizar cambios en git
+### Step 3 — Analyze git changes
 
-1. Identifica los branches de la propuesta por convencion de nombrado:
+1. Identify proposal branches by naming convention:
    ```bash
    git branch --list '*{{PREFIX}}*'
    ```
-   (patrones `feature/TSK-{{PREFIX}}-*` y `bugfix/TSK-{{PREFIX}}-*`).
-2. Determina la rama base (`main` o la rama por defecto del repo).
-3. Por cada branch (o por el rango de commits si ya se mergeo):
+   (patterns `feature/TSK-{{PREFIX}}-*` and `bugfix/TSK-{{PREFIX}}-*`).
+2. Determine the base branch (`main` or the repo's default branch).
+3. For each branch (or commit range if already merged):
    ```bash
    git log --oneline {{BASE}}..{{HEAD}}
    git diff --name-status {{BASE}}..{{HEAD}}
    git diff --stat {{BASE}}..{{HEAD}}
    ```
-4. **Mapea tarea → commits**: asocia cada commit/branch a su `{{TASK_ID}}` (por el nombre del branch o por la mencion del ID en el mensaje). Las tareas sin commits identificables quedan `⚠️ sin mapeo` en la guia.
-5. Compara **archivos declarados vs reales**: los archivos de la columna "Archivos a Modificar" de cada tarea contra el `--name-status`. Declara `⚠️` cualquier archivo real que no estaba declarado.
-6. Fallback si no hay branches con el prefijo: `git log --since="{{FECHA_DE_CREACION}}" --oneline --name-only` filtrando por los archivos declarados en las tareas.
+4. **Map task → commits**: associate each commit/branch to its `{{TASK_ID}}` (by branch name or ID mention in the message). Tasks without identifiable commits are marked `⚠️ unmapped` in the guide.
+5. Compare **declared vs actual files**: the files in the "Files to Modify" column of each task against `--name-status`. Declare `⚠️` for any actual file that wasn't declared.
+6. Fallback if no branches with the prefix exist: `git log --since="{{CREATION_DATE}}" --oneline --name-only` filtered by files declared in tasks.
 
-### Paso 4 — Generar la guia
+### Step 4 — Generate the guide
 
-Escribe `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/CODE_REVIEW_GUIDE.md` con la estructura del Paso 5. Si se paso `--output {{PATH}}`, escribe una copia adicional alli.
+Write `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/CODE_REVIEW_GUIDE.md` with the structure from Step 5. If `--output {{PATH}}` was passed, write an additional copy there.
 
-**Reglas de generacion:**
-- La guia es **autonoma**: el reviewer entiende el cambio sin abrir `.quinoto-spec/` (los paths fuente se citan para profundizar).
-- Cita paths exactos (`archivo` y `archivo:linea` cuando aplique); nunca parrafos genericos.
-- Marca cada item verificable como ✅ verificado / ⚠️ advertido / ❌ faltante; **nunca inventes estado**.
-- Con `--full-diff` incrusta el `git diff` completo; por defecto solo estadisticas + los comandos exactos para reproducir la inspeccion.
+**Generation rules:**
+- The guide is **self-contained**: the reviewer understands the change without opening `.quinoto-spec/` (source paths are cited for deeper dives).
+- Cite exact paths (`file` and `file:line` when applicable); never generic paragraphs.
+- Mark each verifiable item as ✅ verified / ⚠️ warned / ❌ missing; **never invent status**.
+- With `--full-diff` embed the full `git diff`; by default only statistics + the exact commands to reproduce the inspection.
 
-### Paso 5 — Estructura de la guia (template)
+### Step 5 — Guide structure (template)
 
 ````markdown
 # Code Review Guide — {{PROPOSAL_TITLE}}
 
-> Generado por `quinotospec.review-handoff` el {{DATE}}.
-> Propuesta: `{{PROPOSAL_SLUG}}` | Prefijo: `{{PREFIX}}` | Estado: {{ESTADO}} | Prioridad: {{PRIORIDAD}} | Complejidad: {{COMPLEJIDAD}}
+> Generated by `quinotospec.review-handoff` on {{DATE}}.
+> Proposal: `{{PROPOSAL_SLUG}}` | Prefix: `{{PREFIX}}` | Status: {{STATUS}} | Priority: {{PRIORITY}} | Complexity: {{COMPLEXITY}}
 
-## 1. Resumen para el reviewer
+## 1. Summary for the reviewer
 
-- **Problema**: {{1-2 lineas del problema que motiva la propuesta}}
-- **Solucion implementada**: {{1-2 lineas del enfoque}}
-- **Servicios/Dominios afectados**: {{lista de servicios}}
-- **Alcance**: incluye {{...}} — no incluye {{...}}
-- **Completitud**: {{N}}/{{TOTAL}} tareas completadas.{{ Si se genero con --force: " Generada con --force: faltan {{PENDIENTES}} tareas — revisar con cuidado extra: {{lista}}."}}
+- **Problem**: {{1-2 lines on the problem motivating the proposal}}
+- **Implemented solution**: {{1-2 lines on the approach}}
+- **Affected Services/Domains**: {{service list}}
+- **Scope**: includes {{...}} — doesn't include {{...}}
+- **Completeness**: {{N}}/{{TOTAL}} tasks completed.{{ If generated with --force: " Generated with --force: {{PENDING}} tasks missing — review with extra care: {{list}}."}}
 
-{{Advertencias detectadas: discovery obsoleto, constitucion ausente, evidencia faltante por tarea, branches sin mapear.}}
+{{Detected warnings: stale discovery, absent constitution, missing evidence per task, unmapped branches.}}
 
-## 2. User Stories y criterios de aceptacion
+## 2. User Stories and acceptance criteria
 
-| Story | Criterio de aceptacion | Como verificarlo |
+| Story | Acceptance Criterion | How to verify |
 |-------|------------------------|------------------|
-| {{US_ID}} — {{titulo}} | {{criterio}} | {{comando / archivo / escenario concreto}} |
+| {{US_ID}} — {{title}} | {{criterion}} | {{command / file / concrete scenario}} |
 
-## 3. Tareas ejecutadas
+## 3. Executed tasks
 
-| Tarea | Titulo | Archivos declarados | Deps | Estado | Evidencia |
+| Task | Title | Declared files | Deps | Status | Evidence |
 |-------|--------|--------------------|------|--------|-----------|
-| {{TSK_ID}} | {{titulo}} | {{archivos}} | {{dependencias}} | {{estado}} | `.quinoto-spec/evidence/{{TSK_ID}}/` |
+| {{TSK_ID}} | {{title}} | {{files}} | {{dependencies}} | {{status}} | `.quinoto-spec/evidence/{{TSK_ID}}/` |
 
-## 4. Cambios en Git
+## 4. Git Changes
 
-**Rama base**: {{BASE}} | **Branches**: {{lista de branches}}
+**Base branch**: {{BASE}} | **Branches**: {{branch list}}
 
 **Commits ({{N}})**:
 {{git log --oneline base..head}}
 
-**Archivos**: {{N}} modificados, {{N}} nuevos, {{N}} eliminados
+**Files**: {{N}} modified, {{N}} new, {{N}} deleted
 {{git diff --stat base..head}}
 
-**Mapeo tarea → commits**:
+**Task → commits mapping**:
 
-| Tarea | Commits | Archivos reales vs declarados |
+| Task | Commits | Actual vs declared files |
 |-------|---------|-------------------------------|
-| {{TSK_ID}} | {{commits o "sin mapeo"}} | {{coinciden / extra: {{lista}}}} |
+| {{TSK_ID}} | {{commits or "unmapped"}} | {{match / extra: {{list}}}} |
 
-**Comandos para reproducir la inspeccion**:
+**Commands to reproduce the inspection**:
 ```bash
 git diff --stat {{BASE}}..{{HEAD}}
-git diff {{BASE}}..{{HEAD}} -- {{ARCHIVO}}
+git diff {{BASE}}..{{HEAD}} -- {{FILE}}
 ```
 
-## 5. Historial del changelog (prefijo {{PREFIX}})
+## 5. Changelog history (prefix {{PREFIX}})
 
-| Fecha | Entrada | Tiempo ahorrado |
+| Date | Entry | Time saved |
 |-------|---------|-----------------|
-| {{fecha}} | {{titulo de la entrada}} | {{tiempo}} |
+| {{date}} | {{entry title}} | {{time}} |
 
-## 6. Evidencia de verificacion
+## 6. Verification evidence
 
-| Tarea | Evidencia registrada | Verificado |
+| Task | Registered evidence | Verified |
 |-------|----------------------|------------|
-| {{TSK_ID}} | {{kinds de evidencia}} | ✅ / ⚠️ sin evidencia |
+| {{TSK_ID}} | {{evidence kinds}} | ✅ / ⚠️ no evidence |
 
-## 7. Delta de requerimientos (si aplica)
+## 7. Requirements delta (if applicable)
 
-{{Por dominio: N ADDED, M MODIFIED, R REMOVED en delta-specs/{{dominio}}/spec.md — citar los nombres de los requerimientos.}}
+{{By domain: N ADDED, M MODIFIED, R REMOVED in delta-specs/{{domain}}/spec.md — cite requirement names.}}
 
-## 8. Como verificar el cambio
+## 8. How to verify the change
 
-{{Comandos del stack desde 01-stack-profile.md: suite completa de tests, tests focalizados por archivo, lint, typecheck.}}
+{{Stack commands from 01-stack-profile.md: full test suite, focused tests by file, lint, typecheck.}}
 
-## 9. Checklist de revision (marca el resultado)
+## 9. Review checklist (mark the result)
 
-- [ ] **Criterios de aceptacion**: cada criterio de las stories esta cubierto por el codigo
-- [ ] **Tests**: hay tests para la logica nueva y pasan
-- [ ] **Convenciones del stack**: el codigo sigue los patrones de `01-stack-profile.md`
-- [ ] **Archivos declarados vs reales**: sin archivos extra ni declarados sin tocar
-- [ ] **Sin regresiones**: la suite completa pasa
-- [ ] **Compliance constitucional**: {{si la constitucion esta activa: cada principio aplicable tiene evidencia o excepcion aprobada}}
-- [ ] **Sin deuda tecnica obvia**: sin TODOs sin resolver, logs de debug ni codigo comentado que no deberia estar
-- [ ] **Seguridad basica**: inputs validados, sin secretos hardcodeados, endpoints nuevos con auth
-- [ ] **Performance**: rutas criticas tocadas no degradan (si aplica)
+- [ ] **Acceptance criteria**: each story criterion is covered by the code
+- [ ] **Tests**: there are tests for the new logic and they pass
+- [ ] **Stack conventions**: the code follows patterns from `01-stack-profile.md`
+- [ ] **Declared vs actual files**: no extra files or declared files untouched
+- [ ] **No regressions**: the full suite passes
+- [ ] **Constitutional compliance**: {{if constitution is active: each applicable principle has evidence or approved exception}}
+- [ ] **No obvious technical debt**: no unresolved TODOs, debug logs, or commented code that shouldn't be there
+- [ ] **Basic security**: inputs validated, no hardcoded secrets, new endpoints with auth
+- [ ] **Performance**: touched critical paths don't degrade (if applicable)
 
-## 10. Riesgos y areas sensibles
+## 10. Risks and sensitive areas
 
-- **Servicios criticos tocados**: {{lista}}
-- **Breaking changes**: {{schema / API / contratos}}
-- **Archivos mas modificados**: {{top 3 por frecuencia de cambio}}
-- **Riesgos declarados en la propuesta**: {{tabla riesgo/probabilidad/impacto/mitigacion}}
+- **Critical services touched**: {{list}}
+- **Breaking changes**: {{schema / API / contracts}}
+- **Most modified files**: {{top 3 by change frequency}}
+- **Risks declared in the proposal**: {{risk/probability/impact/mitigation table}}
 
-## 11. Como reportar feedback
+## 11. How to report feedback
 
-- Formato sugerido: `{{TSK_ID}} — hallazgo — severidad (bloqueante / menor / pregunta)`.
-- El agente procesa el feedback con `quinotospec-receive-review` (READ → UNDERSTAND → VERIFY → EVALUATE → RESPOND → IMPLEMENT): verifica antes de implementar, sin acuerdo performativo, y aplica los cambios via `quinotospec-apply` conservando sus gates.
-- Si un hallazgo viola YAGNI, falta contexto o rompe funcionalidad, se responde con push back tecnico.
+- Suggested format: `{{TSK_ID}} — finding — severity (blocking / minor / question)`.
+- The agent processes feedback with `quinotospec-receive-review` (READ → UNDERSTAND → VERIFY → EVALUATE → RESPOND → IMPLEMENT): verifies before implementing, without performative agreement, and applies changes via `quinotospec-apply` preserving its gates.
+- If a finding violates YAGNI, lacks context, or breaks functionality, respond with technical push back.
 
 ---
-*Fuentes: proposal.md, user-stories.md, *_tasks.md, `.quinoto-spec/evidence/`, `.quinoto-spec/changelog/`, git.*
+*Sources: proposal.md, user-stories.md, *_tasks.md, `.quinoto-spec/evidence/`, `.quinoto-spec/changelog/`, git.*
 ````
 
-### Paso 6 — Cierre
+### Step 6 — Closure
 
-1. Reporta al usuario: path de la guia, secciones generadas, advertencias detectadas (⚠️) y pendientes de mapeo.
-2. Pasos siguientes sugeridos:
-   - Entregar `CODE_REVIEW_GUIDE.md` (o la copia en `--output`) al reviewer humano.
-   - Al recibir su feedback → `quinotospec-receive-review`.
-   - Tras resolver el feedback → `/quinotospec.archive {{PROPOSAL_SLUG}}`.
+1. Report to the user: guide path, generated sections, detected warnings (⚠️), and mapping pending items.
+2. Suggested next steps:
+   - Hand `CODE_REVIEW_GUIDE.md` (or the `--output` copy) to the human reviewer.
+   - Upon receiving their feedback → `quinotospec-receive-review`.
+   - After resolving feedback → `/quinotospec.archive {{PROPOSAL_SLUG}}`.
 
-**Instruccion Final OBLIGATORIA (Changelog):**
-Una vez completada la accion, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Titulo de la Accion**: Review Handoff Generated: {{PROPOSAL_SLUG}}
-- **Resumen**: Se genero la guia de code review para la propuesta '{{PROPOSAL_SLUG}}' en `CODE_REVIEW_GUIDE.md`. Completitud: {{N}}/{{TOTAL}} tareas. Advertencias: [lista si aplica].
+**MANDATORY Final Instruction (Changelog):**
+Once the action is completed, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: Review Handoff Generated: {{PROPOSAL_SLUG}}
+- **Summary**: Generated code review guide for proposal '{{PROPOSAL_SLUG}}' in `CODE_REVIEW_GUIDE.md`. Completeness: {{N}}/{{TOTAL}} tasks. Warnings: [list if applicable].
 
-## Manejo de Errores
+## Error Handling
 
-- Propuesta inexistente → notificar y listar slugs disponibles (`ls .quinoto-spec/proposals/`).
-- Tareas pendientes sin `--force` → detener y sugerir `/quinotospec.apply {{NEXT_TASK_ID}}`.
-- Repo sin historial git o sin branches del prefijo → generar la guia con fallback por fecha y marcar la seccion 4 como `⚠️ inspeccion git limitada`.
-- Tarea sin evidencia → `⚠️` en secciones 3 y 6; no bloquea la generacion.
-- `CODE_REVIEW_GUIDE.md` ya existente → sobreescribe y notifica (regenerable por diseno).
+- Non-existent proposal → notify and list available slugs (`ls .quinoto-spec/proposals/`).
+- Pending tasks without `--force` → stop and suggest `/quinotospec.apply {{NEXT_TASK_ID}}`.
+- Repo without git history or prefix branches → generate the guide with date-based fallback and mark section 4 as `⚠️ limited git inspection`.
+- Task without evidence → `⚠️` in sections 3 and 6; doesn't block generation.
+- Existing `CODE_REVIEW_GUIDE.md` → overwrite and notify (regenerable by design).
 
-## Ejemplos
+## Examples
 
 ```
 @quinotospec.review-handoff 2026-09-24-add-login
@@ -216,58 +220,58 @@ Una vez completada la accion, DEBES ejecutar la skill `quinotospec-update-change
 ```
 
 
-## Parametros Requeridos
+## Required Parameters
 
-- `PROPOSAL_SLUG`: El slug de la propuesta completada (ej. `2026-09-24-add-login`).
+- `PROPOSAL_SLUG`: The slug of the completed proposal (e.g., `2026-09-24-add-login`).
 
 **Flags:**
 
-| Flag | Descripcion |
+| Flag | Description |
 |------|-------------|
-| `--force` | Genera la guia aunque queden tareas pendientes; el gap queda documentado en la seccion de completitud |
-| `--full-diff` | Incluye el diff completo inline en la seccion de git (por defecto solo `--stat` y `--name-status`) |
-| `--output PATH` | Escribe una copia adicional de la guia en PATH (ej. raiz del repo para entregarsela al reviewer) |
-| `--archived` | Busca la propuesta en `.quinoto-spec/proposals/_archived/{{PROPOSAL_SLUG}}/` |
+| `--force` | Generates the guide even if there are pending tasks; the gap is documented in the completeness section |
+| `--full-diff` | Includes the full diff inline in the git section (default: only `--stat` and `--name-status`) |
+| `--output PATH` | Writes an additional copy of the guide at PATH (e.g., repo root to hand to the reviewer) |
+| `--archived` | Looks for the proposal in `.quinoto-spec/proposals/_archived/{{PROPOSAL_SLUG}}/` |
 
-**Instrucciones:**
+**Instructions:**
 
-1. **Localizar la propuesta y validar completitud (OBLIGATORIO)**:
-    - Localiza la propuesta en `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/`; si no existe y se paso `--archived`, busca en `.quinoto-spec/proposals/_archived/{{PROPOSAL_SLUG}}/`. Si no existe, notifica al usuario y detente.
-    - Recupera el **Prefijo** y la **Fecha de Creacion** desde `proposal.md`.
-    - Ejecuta `python3 -B agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json` y filtra las tareas de la propuesta por prefijo.
-    - **Gate de completitud**: si hay tareas `pending`, `blocked` o `in_progress` → muestra el conteo y la lista; genera la guia **solo con `--force`** (documentando el gap); sin `--force`, detente y sugiere `/quinotospec.apply {{NEXT_TASK_ID}}`.
-    - **Evidencia por tarea**: verifica `.quinoto-spec/evidence/{{TASK_ID}}/`; una tarea sin evidencia genera `⚠️` en la guia (advertencia, no bloqueo).
-    - **Advertencias de contexto** (se registran en la guia, no bloquean): discovery obsoleto (>30 dias), constitucion ausente (si esta `active`, lee sus principios para el checklist).
+1. **Locate the proposal and validate completeness (MANDATORY)**:
+    - Locate the proposal at `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/`; if it doesn't exist and `--archived` was passed, look in `.quinoto-spec/proposals/_archived/{{PROPOSAL_SLUG}}/`. If it doesn't exist, notify the user and stop.
+    - Retrieve the **Prefix** and **Creation Date** from `proposal.md`.
+    - Run `python3 -B agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json` and filter the proposal's tasks by prefix.
+    - **Completeness gate**: if there are `pending`, `blocked`, or `in_progress` tasks → show the count and list; generate the guide **only with `--force`** (documenting the gap); without `--force`, stop and suggest `/quinotospec.apply {{NEXT_TASK_ID}}`.
+    - **Evidence per task**: verify `.quinoto-spec/evidence/{{TASK_ID}}/`; a task without evidence generates `⚠️` in the guide (warning, not blocking).
+    - **Context warnings** (recorded in the guide, don't block): stale discovery (>30 days), absent constitution (if `active`, read its principles for the checklist).
 
-2. **Recolectar contexto** (en la carpeta de la propuesta **y en su `_archived/`** — `mark-done` mueve alli los completados):
-    - `proposal.md` → titulo, estado, prioridad, complejidad, servicios afectados, resumen, alcance, riesgos, criterios de exito.
-    - `user-stories.md` → stories con sus criterios de aceptacion.
-    - `*_tasks.md` → tabla de tareas: ID, titulo, **Archivos a Modificar**, dependencias, estado.
-    - `.quinoto-spec/evidence/{{TASK_ID}}/` → que se verifico por tarea.
-    - `delta-specs/*/spec.md` (si existe) → requerimientos ADDED / MODIFIED / REMOVED / RENAMED.
-    - `.quinoto-spec/discovery/01-stack-profile.md` → comandos de tests / lint / typecheck.
-    - Changelog de la propuesta: `python3 -B agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` filtrado por el prefijo.
+2. **Collect context** (in the proposal folder **and in its `_archived/`** — `mark-done` moves completed files there):
+    - `proposal.md` → title, status, priority, complexity, affected services, summary, scope, risks, success criteria.
+    - `user-stories.md` → stories with their acceptance criteria.
+    - `*_tasks.md` → task table: ID, title, **Files to Modify**, dependencies, status.
+    - `.quinoto-spec/evidence/{{TASK_ID}}/` → what was verified per task.
+    - `delta-specs/*/spec.md` (if exists) → ADDED / MODIFIED / REMOVED / RENAMED requirements.
+    - `.quinoto-spec/discovery/01-stack-profile.md` → test / lint / typecheck commands.
+    - Proposal changelog: `python3 -B agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` filtered by prefix.
 
-3. **Analizar cambios en git**:
-    - Identifica branches por convencion (`git branch --list '*{{PREFIX}}*'`; patrones `feature/TSK-{{PREFIX}}-*` / `bugfix/TSK-{{PREFIX}}-*`).
-    - Determina la rama base (`main` o la rama por defecto).
-    - Por branch: `git log --oneline`, `git diff --name-status`, `git diff --stat` (rango `{{BASE}}..{{HEAD}}`).
-    - **Mapea tarea → commits** por nombre de branch o mencion del ID en el mensaje; sin mapeo → `⚠️`.
-    - Compara **archivos declarados vs reales**; marca `⚠️` cualquier archivo real no declarado.
-    - Fallback sin branches del prefijo: `git log --since="{{FECHA_DE_CREACION}}" --oneline --name-only` filtrando por archivos declarados.
+3. **Analyze git changes**:
+    - Identify branches by convention (`git branch --list '*{{PREFIX}}*'`; patterns `feature/TSK-{{PREFIX}}-*` / `bugfix/TSK-{{PREFIX}}-*`).
+    - Determine the base branch (`main` or default branch).
+    - Per branch: `git log --oneline`, `git diff --name-status`, `git diff --stat` (range `{{BASE}}..{{HEAD}}`).
+    - **Map task → commits** by branch name or ID mention in the message; no mapping → `⚠️`.
+    - Compare **declared vs actual files**; mark `⚠️` any undeclared actual file.
+    - Fallback without prefix branches: `git log --since="{{CREATION_DATE}}" --oneline --name-only` filtered by declared files.
 
-4. **Generar la guia** `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/CODE_REVIEW_GUIDE.md` (copia extra si `--output`):
-    - Autonoma: el reviewer entiende el cambio sin abrir `.quinoto-spec/`.
-    - Cita paths exactos; nunca parrafos genericos.
-    - Marca cada item verificable como ✅ verificado / ⚠️ advertido / ❌ faltante; **nunca inventes estado**.
-    - Estructura (11 secciones): resumen para el reviewer · user stories y criterios · tabla de tareas ejecutadas · cambios en git (commits, archivos, mapeo tarea→commits, comandos para reproducir) · historial del changelog · evidencia de verificacion · delta de requerimientos · como verificar el cambio · **checklist de revision** (criterios, tests, convenciones, archivos declarados vs reales, regresiones, constitucion, deuda tecnica, seguridad, performance) · riesgos y areas sensibles · como reportar feedback (flujo `quinotospec-receive-review`).
-    - `--full-diff` incrusta el diff completo; por defecto estadisticas + comandos.
+4. **Generate the guide** `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/CODE_REVIEW_GUIDE.md` (extra copy if `--output`):
+    - Self-contained: the reviewer understands the change without opening `.quinoto-spec/`.
+    - Cite exact paths; never generic paragraphs.
+    - Mark each verifiable item as ✅ verified / ⚠️ warned / ❌ missing; **never invent status**.
+    - Structure (11 sections): summary for the reviewer · user stories and criteria · executed tasks table · git changes (commits, files, task→commits mapping, commands to reproduce) · changelog history · verification evidence · requirements delta · how to verify the change · **review checklist** (criteria, tests, conventions, declared vs actual files, regressions, constitution, technical debt, security, performance) · risks and sensitive areas · how to report feedback (`quinotospec-receive-review` flow).
+    - `--full-diff` embeds the full diff; by default statistics + commands.
 
-5. **Cierre**:
-    - Reporta: path de la guia, secciones, advertencias ⚠️ y pendientes de mapeo.
-    - Pasos siguientes: entregar la guia al reviewer → feedback via `quinotospec-receive-review` → `/quinotospec.archive {{PROPOSAL_SLUG}}`.
+5. **Closure**:
+    - Report: guide path, sections, ⚠️ warnings, and mapping pending items.
+    - Next steps: hand the guide to the reviewer → feedback via `quinotospec-receive-review` → `/quinotospec.archive {{PROPOSAL_SLUG}}`.
 
-**Instruccion Final OBLIGATORIA (Changelog):**
-Una vez completada la accion, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Titulo de la Accion**: Review Handoff Generated: {{PROPOSAL_SLUG}}
-- **Resumen**: Se genero la guia de code review para la propuesta '{{PROPOSAL_SLUG}}' en `CODE_REVIEW_GUIDE.md`. Completitud: {{N}}/{{TOTAL}} tareas. Advertencias: [lista si aplica].
+**MANDATORY Final Instruction (Changelog):**
+Once the action is completed, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: Review Handoff Generated: {{PROPOSAL_SLUG}}
+- **Summary**: Generated code review guide for proposal '{{PROPOSAL_SLUG}}' in `CODE_REVIEW_GUIDE.md`. Completeness: {{N}}/{{TOTAL}} tasks. Warnings: [list if applicable].

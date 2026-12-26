@@ -1,4 +1,4 @@
-# Ejemplo TDD — Rust
+# TDD Example — Rust
 
 ## RED
 
@@ -13,7 +13,7 @@ fn slugifies_a_title() {
 cargo test slugifies_a_title
 ```
 
-Resultado esperado: falla porque `slugify` todavía no existe o produce un valor incorrecto.
+Expected result: fails because `slugify` doesn't exist yet or produces an incorrect value.
 
 ## GREEN
 
@@ -27,7 +27,7 @@ pub fn slugify(value: &str) -> String {
 cargo test slugifies_a_title
 ```
 
-Resultado esperado: pasa.
+Expected result: passes.
 
 ## REFACTOR
 
@@ -51,4 +51,4 @@ cargo test slugifies_a_title
 cargo test
 ```
 
-Añade casos para acentos, guiones y entradas vacías antes de cambiar el comportamiento.
+Add cases for accents, hyphens and empty inputs before changing the behavior.

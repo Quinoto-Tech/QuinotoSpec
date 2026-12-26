@@ -1,22 +1,22 @@
 # Discovery — python-fastapi (playground)
 
-Este directorio es el resultado real de `/quinotospec.discovery` sobre el codigo
-de este ejemplo. Sirve como muestra de que genera el comando y que nivel de
-detalle se espera.
+This directory is the real output of `/quinotospec.discovery` on the example
+code. It serves as a sample of what the command generates and what level of
+detail is expected.
 
-## Contenido
+## Contents
 
-1. `01-stack-profile.md` — Stack, comandos y test runner
-2. `02-overview.md` — Resumen ejecutivo y estructura de carpetas
-3. `03-architecture.md` — Capas (routes → models) y decisiones
-4. `04-endpoints-and-openapi.md` — Endpoints, contratos y errores
-5. `05-data-and-services.md` — Modelos, persistencia y dependencias reales
-6. `06-devops-ci-security.md` — Ejecucion, CI, seguridad
-7. `07-findings-and-recommendations.md` — Deuda tecnica y proximos pasos
-8. `08-product-and-agreements.md` — Vision, alcance, DoR/DoD
+1. `01-stack-profile.md` — Stack, commands and test runner
+2. `02-overview.md` — Executive summary and folder structure
+3. `03-architecture.md` — Layers (routes → models) and decisions
+4. `04-endpoints-and-openapi.md` — Endpoints, contracts and errors
+5. `05-data-and-services.md` — Models, persistence and real dependencies
+6. `06-devops-ci-security.md` — Execution, CI, security
+7. `07-findings-and-recommendations.md` — Technical debt and next steps
+8. `08-product-and-agreements.md` — Vision, scope, DoR/DoD
 
-El resto del pipeline vive en `.quinoto-spec/proposals/users-api/` (propuesta,
-historias y tareas) y `.quinoto-spec/changelog/`.
+The rest of the pipeline lives in `.quinoto-spec/proposals/users-api/` (proposal,
+stories and tasks) and `.quinoto-spec/changelog/`.
 
-Nota: en un proyecto grande estos archivos son mas extensos. La forma y las
-secciones son las mismas; cambia la profundidad.
+Note: in a large project these files are more extensive. The shape and sections
+are the same; only the depth changes.

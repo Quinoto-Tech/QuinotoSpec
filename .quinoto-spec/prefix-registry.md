@@ -9,3 +9,5 @@ Cada propuesta debe registrar aquí su prefijo único: mnemónico de 4 letras + 
 | VPAT-k4m7 | Validator Path Resolution | 2026-11-17 |
 | SKDP-m2q8 | Command-to-Skill Delegation | 2026-11-18 |
 | GRIL-c9f2 | Grill-Informed Proposal Workflow | 2026-12-02 |
+| VSCE-sxyw | VS Code Extension Phase 0 MVP | 2026-12-26 |
+| TRAN-en01 | Translation to English + output language config | 2026-12-26 |

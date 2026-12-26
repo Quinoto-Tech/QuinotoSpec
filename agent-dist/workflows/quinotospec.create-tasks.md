@@ -1,5 +1,5 @@
 ---
-description: crea tareas a partir de user stories o desde un RFC (create-rfc)
+description: Create tasks from user stories or from an RFC (create-rfc)
 ---
 
 # Command: create-tasks

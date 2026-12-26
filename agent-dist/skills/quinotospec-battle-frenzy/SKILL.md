@@ -1,79 +1,79 @@
 ---
 name: quinotospec-battle-frenzy
-description: Ejecución paralela de múltiples agentes para tareas masivas
+description: Parallel execution of multiple agents for massive tasks
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.battle-frenzy` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.battle-frenzy` command delegates here by file.
 
 # Skill: Battle Frenzy
 
-Ejecuta múltiples subagentes en paralelo para tareas masivas.
+Executes multiple subagents in parallel for massive tasks.
 
 ---
 
-## Concepto
+## Concept
 
-Battle Frenzy divide tareas grandes en chunks independientes y los ejecuta en paralelo:
-- Analiza la tarea y determina si es paralelizable
-- Divide en chunks de hasta 5 trabajadores simultáneos
-- Ejecuta usando subagentes en paralelo
-- Consolida resultados
+Battle Frenzy divides large tasks into independent chunks and executes them in parallel:
+- Analyzes the task and determines if it is parallelizable
+- Divides into chunks of up to 5 simultaneous workers
+- Executes using subagents in parallel
+- Consolidates results
 
 ---
 
-## Comandos
+## Commands
 
-| Comando | Descripción |
+| Command | Description |
 |---------|-------------|
-| `@quinotospec.battle-frenzy` | Ejecución completa |
-| `@quinotospec.battle-frenzy --dry-run` | Solo mostrar división |
-| `@quinotospec.battle-frenzy --limit N` | Limitar a N agentes |
+| `@quinotospec.battle-frenzy` | Full execution |
+| `@quinotospec.battle-frenzy --dry-run` | Show division only |
+| `@quinotospec.battle-frenzy --limit N` | Limit to N agents |
 
 ---
 
-## Flujo de Ejecución
+## Execution Flow
 
-### Paso 1 — Task Splitter
-Ejecutar skill `quinotospec-swarm-task-splitter`:
-- Analiza la tarea masiva
-- Determina si es paralelizable
-- Genera `chunks.json` con chunks independientes
+### Step 1 — Task Splitter
+Run skill `quinotospec-swarm-task-splitter`:
+- Analyzes the massive task
+- Determines if it is parallelizable
+- Generates `chunks.json` with independent chunks
 
-### Paso 2 — Validación
-Si `--dry-run`: mostrar chunks y preguntar confirmar
+### Step 2 — Validation
+If `--dry-run`: show chunks and ask for confirmation
 
-### Paso 3 — Swarm Executor
-Ejecutar skill `quinotospec-swarm-executor`:
-- Lee `chunks.json`
-- Agrupa chunks por dependencias (waves)
-- Ejecuta en paralelo (max 5)
-- Recolecta resultados
+### Step 3 — Swarm Executor
+Run skill `quinotospec-swarm-executor`:
+- Reads `chunks.json`
+- Groups chunks by dependencies (waves)
+- Executes in parallel (max 5)
+- Collects results
 
-### Paso 4 — Consolidación
-Combinar resultados y generar reporte:
-- Mostrar summary
-- Detallar éxitos y fallos
-- Ofrecer siguiente acción
+### Step 4 — Consolidation
+Combine results and generate report:
+- Show summary
+- Detail successes and failures
+- Offer next action
 
-### Paso 5 — Changelog (OBLIGATORIO, salvo `--dry-run`)
-Si NO se ejecutó con `--dry-run` (es decir, si hubo ejecución real de chunks), DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Battle Frenzy Ejecutado: {{TAREA_ORIGINAL}}
-- **Resumen**: Se ejecutaron {{N}} chunks en paralelo ({{WAVES}} waves). Resultado: {{EXITOSOS}}/{{N}} exitosos. Reporte en `.quinoto-spec/swarm/results.json`.
+### Step 5 — Changelog (MANDATORY, unless `--dry-run`)
+If NOT executed with `--dry-run` (i.e., if there was actual chunk execution), you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: Battle Frenzy Executed: {{ORIGINAL_TASK}}
+- **Summary**: Executed {{N}} chunks in parallel ({{WAVES}} waves). Result: {{SUCCESSFUL}}/{{N}} successful. Report at `.quinoto-spec/swarm/results.json`.
 
-Si se ejecutó con `--dry-run`, omite este paso — no hubo cambios reales.
+If executed with `--dry-run`, skip this step — there were no real changes.
 
 ---
 
-## Ejemplo de Sesión
+## Session Example
 
 ```
-👤: @quinotospec.battle-frenzy Migrar 10 endpoints a v2
-🤖: 🪓 **Battle Frenzy: Análisis**
+👤: @quinotospec.battle-frenzy Migrate 10 endpoints to v2
+🤖: 🪓 **Battle Frenzy: Analysis**
 
-    Analizando tarea: Migrar 10 endpoints a v2
-    ¿Es paralelizable? ✅ Sí (independientes)
+    Analyzing task: Migrate 10 endpoints to v2
+    Is it parallelizable? ✅ Yes (independent)
 
-    Dividiendo en chunks...
+    Dividing into chunks...
     → SWARM-001: /users
     → SWARM-002: /products
     → SWARM-003: /orders
@@ -85,44 +85,44 @@ Si se ejecutó con `--dry-run`, omite este paso — no hubo cambios reales.
     → SWARM-009: /reports
     → SWARM-010: /webhooks
 
-    Total: 10 chunks, 5 paralelos, 2 waves
+    Total: 10 chunks, 5 parallel, 2 waves
 
-    ⚡ Ejecutando en paralelo...
-    Wave 1: [SWARM-001 al SWARM-005] → ✅✅✅✅✅
-    Wave 2: [SWARM-006 al SWARM-010] → ✅✅✅✅✅
+    ⚡ Executing in parallel...
+    Wave 1: [SWARM-001 to SWARM-005] → ✅✅✅✅✅
+    Wave 2: [SWARM-006 to SWARM-010] → ✅✅✅✅✅
 
-🪓 **Battle Frenzy: Completado**
-    ✅ 10/10 exitosos (45s)
-    📊 Reporte: .quinoto-spec/swarm/results.json
+🪓 **Battle Frenzy: Completed**
+    ✅ 10/10 successful (45s)
+    📊 Report: .quinoto-spec/swarm/results.json
 
 👤: @quinotospec.battle-frenzy --dry-run
 🤖: 🪓 **Battle Frenzy: Dry Run**
 
-    Chunks generados (no ejecutados):
+    Generated chunks (not executed):
     ├── SWARM-001: /users
     ├── SWARM-002: /products
     └── ...
 
-    Para ejecutar: @quinotospec.battle-frenzy
+    To execute: @quinotospec.battle-frenzy
 ```
 
 ---
 
-## Manejo de Errores
+## Error Handling
 
-| Error | Acción |
+| Error | Action |
 |-------|--------|
-| No paralelizable | Recomendar `@quinotospec.apply` |
-| Algunos chunks fallan | Partial results (continúa) |
-| Timeout | Marcar chunk como timeout |
+| Not parallelizable | Recommend `@quinotospec.apply` |
+| Some chunks fail | Partial results (continues) |
+| Timeout | Mark chunk as timeout |
 
 ---
 
-## Archivos Generados
+## Generated Files
 
 ```
 .quinoto-spec/swarm/
-├── chunks.json     # División de tareas
-├── results.json   # Resultados consolidados
-└── errors.json    # Errores si los hay
+├── chunks.json     # Task division
+├── results.json    # Consolidated results
+└── errors.json     # Errors if any
 ```

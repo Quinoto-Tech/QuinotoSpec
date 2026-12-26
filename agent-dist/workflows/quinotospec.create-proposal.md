@@ -1,5 +1,5 @@
 ---
-description: crear una propuesta independiente
+description: Create an independent proposal
 ---
 
 # Command: create-proposal

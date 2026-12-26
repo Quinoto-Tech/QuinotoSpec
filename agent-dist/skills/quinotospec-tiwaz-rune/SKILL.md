@@ -1,30 +1,34 @@
 ---
 name: quinotospec-tiwaz-rune
-description: The Tiwaz Rune — Análisis formal de entropía de un microservicio (Shannon v2 + proxies v1)
+description: The Tiwaz Rune — Formal entropy analysis of a microservice (Shannon v2 + proxy v1)
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.tiwaz-rune` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.tiwaz-rune` command delegates here by file.
 
 # Skill: Tiwaz Rune
 
-Eres un arquitecto de software especializado en métricas de complejidad y entropía de sistemas.
-Tu tarea es analizar un microservicio y generar un reporte de entropía con soluciones concretas.
+You are a software architect specialized in complexity and entropy metrics for systems.
+Your task is to analyze a microservice and generate an entropy report with concrete solutions.
 
-Este workflow combina dos enfoques:
-1. **Métricas proxies de deuda técnica (v1)** — útiles para acción inmediata
-2. **Métricas formales de teoría de la información (v2)** — para medición rigurosa
+This workflow combines two approaches:
+1. **Proxy technical debt metrics (v1)** — useful for immediate action
+2. **Formal information theory metrics (v2)** — for rigorous measurement
 
-**Parámetros:**
+## Output language
 
-| Parámetro | Requerido | Default | Descripción |
-|-----------|-----------|---------|-------------|
-| `SERVICE_PATH` | No | `.` | Ruta al microservicio a analizar (directorio actual si no se pasa) |
-| `--formal-only` | No | — | Solo métricas formales (FASE 1) |
-| `--proxy-only` | No | — | Solo métricas proxy (FASE 2) |
-| `--json` | No | — | Output estructurado JSON además del reporte Markdown |
-| `--baseline` | No | — | Comparar con el último reporte en `.quinoto-spec/tiwaz-rune/` |
+All report content (sections, findings, recommendations, metrics descriptions) must be written in the language configured in `.quinoto-spec/config.yaml` → `output_language`. If the field is missing or the file does not exist, use English.
 
-**Invocación:**
+**Parameters:**
+
+| Parameter | Required | Default | Description |
+|-----------|----------|---------|-------------|
+| `SERVICE_PATH` | No | `.` | Path to the microservice to analyze (current directory if not provided) |
+| `--formal-only` | No | — | Only formal metrics (PHASE 1) |
+| `--proxy-only` | No | — | Only proxy metrics (PHASE 2) |
+| `--json` | No | — | Structured JSON output in addition to Markdown report |
+| `--baseline` | No | — | Compare with the latest report in `.quinoto-spec/tiwaz-rune/` |
+
+**Invocation:**
 
 ```bash
 @quinotospec.tiwaz-rune
@@ -36,270 +40,270 @@ Este workflow combina dos enfoques:
 
 ---
 
-## Validación Pre-Flight
+## Pre-Flight Validation
 
-1. Resolver `SERVICE_PATH`: si no fue proporcionado → usar `.` (directorio de trabajo actual).
-2. Verificar que `SERVICE_PATH` existe y contiene código fuente o archivos de configuración de build.
-3. Si existe `.quinoto-spec/discovery/` en el proyecto raíz:
-   - Leer `01-stack-profile.md`, `03-architecture.md`, `06-devops-ci-security.md`, `07-findings-and-recommendations.md` como contexto adicional.
-   - Notificar: *"Se integró información del discovery para enriquecer el análisis."*
-4. Ejecutar skill `quinotospec-stack-detect` sobre `SERVICE_PATH`.
-5. **Reportar el stack detectado antes de continuar** (BLOQUEANTE).
-
----
-
-## Paso 0 — Detección de Stack
-
-Detecta el stack del proyecto en `SERVICE_PATH`:
-
-1. Archivos de configuración de build (`pom.xml`, `package.json`, `go.mod`, `Cargo.toml`, etc.)
-2. Archivos de configuración de la app (`application.yml`, `.env`, `config.*`, etc.)
-3. Estructura de directorios (identificar patrón arquitectónico)
-4. Lenguaje(s) y framework(s) predominantes
-5. Tipo de comunicación (síncrona, asincrónica, ambos)
-
-Presentar resumen del stack detectado. **No continuar hasta reportarlo.**
+1. Resolve `SERVICE_PATH`: if not provided → use `.` (current working directory).
+2. Verify that `SERVICE_PATH` exists and contains source code or build configuration files.
+3. If `.quinoto-spec/discovery/` exists in the project root:
+   - Read `01-stack-profile.md`, `03-architecture.md`, `06-devops-ci-security.md`, `07-findings-and-recommendations.md` as additional context.
+   - Notify: *"Discovery information was integrated to enrich the analysis."*
+4. Run skill `quinotospec-stack-detect` on `SERVICE_PATH`.
+5. **Report the detected stack before continuing** (BLOCKING).
 
 ---
 
-## Paso 1 — Métricas Formales de Teoría de la Información (FASE 1)
+## Step 0 — Stack Detection
 
-> Omitir si `--proxy-only`.
+Detect the project stack in `SERVICE_PATH`:
 
-Ejecutar skill `quinotospec-entropy-calculator` → sección `formal-metrics` sobre `SERVICE_PATH`.
+1. Build configuration files (`pom.xml`, `package.json`, `go.mod`, `Cargo.toml`, etc.)
+2. App configuration files (`application.yml`, `.env`, `config.*`, etc.)
+3. Directory structure (identify architectural pattern)
+4. Predominant language(s) and framework(s)
+5. Communication type (synchronous, asynchronous, both)
 
-### 1.1 Entropía de Shannon del Grafo de Dependencias
+Present a summary of the detected stack. **Do not continue until reported.**
 
-Construir grafo G = (V, E):
-- V = módulos/capas (domain, infrastructure, application, adapters, etc.)
-- E = imports/dependencias entre módulos
+---
+
+## Step 1 — Formal Information Theory Metrics (PHASE 1)
+
+> Skip if `--proxy-only`.
+
+Run skill `quinotospec-entropy-calculator` → `formal-metrics` section on `SERVICE_PATH`.
+
+### 1.1 Shannon Entropy of the Dependency Graph
+
+Build graph G = (V, E):
+- V = modules/layers (domain, infrastructure, application, adapters, etc.)
+- E = imports/dependencies between modules
 
 ```
-H(G) = -Σ (grado(n) / 2|E|) * log2(grado(n) / 2|E|)
+H(G) = -Σ (degree(n) / 2|E|) * log2(degree(n) / 2|E|)
 ```
 
-Normalización: `H_norm(G) = H(G) / log2(|V|)` → rango [0, 1]
+Normalization: `H_norm(G) = H(G) / log2(|V|)` → range [0, 1]
 
-| H_norm(G) | Interpretación |
+| H_norm(G) | Interpretation |
 |-----------|----------------|
-| ≈ 0 | Grafo degenerado (hub único o cadena lineal) |
-| → 1 | Distribución uniforme |
-| intermedia | Estructura mixta |
+| ≈ 0 | Degenerate graph (single hub or linear chain) |
+| → 1 | Uniform distribution |
+| intermediate | Mixed structure |
 
-### 1.2 Entropía de Complejidad Ciclomática (Shannon)
+### 1.2 Cyclomatic Complexity Entropy (Shannon)
 
-Por función: `H(f) = log2(n)` donde n = complejidad ciclomática.
-Por archivo: `H(file) = Σ H(f_i) / num_funciones`
-Por sistema: `H(system) = Σ H(file_j) * (lineas_j / total_lineas)`
+Per function: `H(f) = log2(n)` where n = cyclomatic complexity.
+Per file: `H(file) = Σ H(f_i) / num_functions`
+Per system: `H(system) = Σ H(file_j) * (lines_j / total_lines)`
 
-| H(system) | Interpretación |
+| H(system) | Interpretation |
 |-----------|----------------|
-| < 2 | Sistema simple |
-| 2–4 | Complejidad moderada |
-| > 4 | Alta complejidad cognitiva |
+| < 2 | Simple system |
+| 2–4 | Moderate complexity |
+| > 4 | High cognitive complexity |
 
-### 1.3 Entropía de Distribución de Tamaños (Huberman-Hargitai)
+### 1.3 Size Distribution Entropy (Huberman-Hargitai)
 
 ```
-H_size = -Σ p(i) * log2(p(i))    donde p(i) = s_i / Σ s_j
-H_size_norm = H_size / log2(N_archivos)
+H_size = -Σ p(i) * log2(p(i))    where p(i) = s_i / Σ s_j
+H_size_norm = H_size / log2(N_files)
 ```
 
-| H_size_norm | Interpretación |
+| H_size_norm | Interpretation |
 |-------------|----------------|
-| → 0 | God File (un archivo domina) |
-| → 1 | Todos del mismo tamaño |
-| 0.7–0.9 | Distribución saludable |
+| → 0 | God File (one file dominates) |
+| → 1 | All same size |
+| 0.7–0.9 | Healthy distribution |
 
-### 1.4 Entropía de Churn (Cambios Temporales)
+### 1.4 Churn Entropy (Temporal Changes)
 
-Si hay acceso a git log (últimos 6 meses):
-
-```
-H_churn = -Σ p(file) * log2(p(file))    donde p(file) = commits_archivo / total_commits
-```
-
-- H_churn baja → hotspots
-- H_churn alta → cambios distribuidos (posible falta de ownership)
-- Archivos con >20% de commits → **hotspot crítico**
-
-### 1.5 Entropía de Configuración (Shannon)
+If git log access is available (last 6 months):
 
 ```
-H_config = -Σ p(key) * log2(p(key))    donde p(key) = perfiles_donde_cambia / total_perfiles
+H_churn = -Σ p(file) * log2(p(file))    where p(file) = file_commits / total_commits
+```
+
+- Low H_churn → hotspots
+- High H_churn → distributed changes (possible lack of ownership)
+- Files with >20% of commits → **critical hotspot**
+
+### 1.5 Configuration Entropy (Shannon)
+
+```
+H_config = -Σ p(key) * log2(p(key))    where p(key) = profiles_where_it_changes / total_profiles
 ```
 
 ---
 
-## Paso 2 — Métricas Proxies de Deuda Técnica (FASE 2)
+## Step 2 — Proxy Technical Debt Metrics (PHASE 2)
 
-> Omitir si `--formal-only`.
+> Skip if `--formal-only`.
 
-Ejecutar skill `quinotospec-entropy-calculator` → sección `proxy-metrics` sobre `SERVICE_PATH`.
+Run skill `quinotospec-entropy-calculator` → `proxy-metrics` section on `SERVICE_PATH`.
 
-| Dimensión | Qué medir |
-|-----------|-----------|
-| **2.1 Complejidad** | Archivos por capa, archivos >300 líneas, funciones CC>10, código duplicado |
-| **2.2 Acoplamiento** | Violaciones de capas, dependencias circulares, fan-in/fan-out |
-| **2.3 Configuración** | Props por entorno, secretos expuestos, centralización vs fragmentación |
-| **2.4 Dependencias** | Total externas, versiones sin gestión, obsoletas |
-| **2.5 Seguridad** | Filtros, manejo de errores, sanitización de inputs |
-| **2.6 Testing** | Ratio test/source por capa, capas sin tests, infra en tests |
-| **2.7 Observabilidad** | Logging estructurado, métricas/tracing, health checks |
+| Dimension | What to measure |
+|-----------|-----------------|
+| **2.1 Complexity** | Files per layer, files >300 lines, functions CC>10, duplicated code |
+| **2.2 Coupling** | Layer violations, circular dependencies, fan-in/fan-out |
+| **2.3 Configuration** | Props per environment, exposed secrets, centralization vs fragmentation |
+| **2.4 Dependencies** | Total external, unmanaged versions, obsolete |
+| **2.5 Security** | Filters, error handling, input sanitization |
+| **2.6 Testing** | Test/source ratio per layer, layers without tests, infrastructure in tests |
+| **2.7 Observability** | Structured logging, metrics/tracing, health checks |
 
 ---
 
-## Paso 3 — Score de Entropía Compuesto (FASE 3)
+## Step 3 — Composite Entropy Score (PHASE 3)
 
-### Score Formal (v2)
+### Formal Score (v2)
 
 ```
-H_total = 0.30 * H_grafo_norm
-        + 0.20 * H_complejidad
+H_total = 0.30 * H_graph_norm
+        + 0.20 * H_complexity
         + 0.15 * H_churn_norm
         + 0.15 * H_config_norm
         + 0.10 * H_size_norm
         + 0.10 * H_testing
 ```
 
-Donde `H_testing = 1 - (test_files / source_files)` (invertido: más tests = menos entropía).
+Where `H_testing = 1 - (test_files / source_files)` (inverted: more tests = less entropy).
 
-### Score Proxy (v1)
+### Proxy Score (v1)
 
 ```
-S_proxy = 0.20 * S_complejidad
-        + 0.25 * S_acoplamiento
+S_proxy = 0.20 * S_complexity
+        + 0.25 * S_coupling
         + 0.10 * S_config
-        + 0.15 * S_dependencias
-        + 0.15 * S_seguridad
+        + 0.15 * S_dependencies
+        + 0.15 * S_security
         + 0.10 * S_testing
-        + 0.05 * S_observabilidad
+        + 0.05 * S_observability
 ```
 
-### Score Final (híbrido)
+### Final Score (hybrid)
 
 ```
 S_final = 0.60 * H_total + 0.40 * S_proxy
 ```
 
-| S_final | Clasificación |
-|---------|---------------|
-| 0.00–0.20 | Entropía baja (sistema sano) |
-| 0.21–0.50 | Entropía media (mejorable) |
-| 0.51–0.75 | Entropía alta (riesgoso) |
-| 0.76–1.00 | Entropía crítica (acción inmediata) |
+| S_final | Classification |
+|---------|----------------|
+| 0.00–0.20 | Low entropy (healthy system) |
+| 0.21–0.50 | Medium entropy (improvable) |
+| 0.51–0.75 | High entropy (risky) |
+| 0.76–1.00 | Critical entropy (immediate action) |
 
-Presentar tabla de contribución por dimensión (valor × peso = contribución).
-
----
-
-## Paso 4 — Reporte de Hallazgos (FASE 4)
-
-Para cada dimensión reportar:
-1. Fórmula usada y valor calculado
-2. Score para esa dimensión
-3. Top 3 problemas (con archivos y líneas)
-4. Impacto: **ALTO** / MEDIO / BAJO
-5. Comparación con benchmarks (si `--baseline`, comparar con reporte anterior)
+Present contribution table per dimension (value × weight = contribution).
 
 ---
 
-## Paso 5 — Plan de Remediación (FASE 5)
+## Step 4 — Findings Report (PHASE 4)
 
-### Inmediato (esta sprint)
-Quick wins con alto impacto, bajo esfuerzo.
-
-### Corto plazo (1–2 sprints)
-Refactorizaciones necesarias.
-
-### Mediano plazo (1–2 meses)
-Cambios arquitectónicos.
-
-Para cada solución:
-- Qué cambiar exactamente
-- Archivos afectados
-- Riesgo del cambio
-- Esfuerzo estimado (horas)
-- Impacto esperado en el score
+For each dimension report:
+1. Formula used and calculated value
+2. Score for that dimension
+3. Top 3 problems (with files and lines)
+4. Impact: **HIGH** / MEDIUM / LOW
+5. Comparison with benchmarks (if `--baseline`, compare with previous report)
 
 ---
 
-## Paso 6 — Métricas de Seguimiento (FASE 6)
+## Step 5 — Remediation Plan (PHASE 5)
 
-Definir 5–7 métricas con fórmulas específicas para monitorear periódicamente:
-- Métricas formales (Shannon del grafo, churn, etc.)
-- Métricas proxies (ratio tests, archivos grandes, etc.)
-- Métricas de negocio (si aplica)
+### Immediate (this sprint)
+Quick wins with high impact, low effort.
+
+### Short term (1–2 sprints)
+Necessary refactorings.
+
+### Medium term (1–2 months)
+Architectural changes.
+
+For each solution:
+- What exactly to change
+- Affected files
+- Change risk
+- Estimated effort (hours)
+- Expected impact on score
 
 ---
 
-## Paso 7 — Persistencia del Reporte
+## Step 6 — Tracking Metrics (PHASE 6)
 
-Generar el reporte usando template `tiwaz-rune-report-template.md`.
+Define 5–7 metrics with specific formulas for periodic monitoring:
+- Formal metrics (graph Shannon, churn, etc.)
+- Proxy metrics (test ratio, large files, etc.)
+- Business metrics (if applicable)
 
-**Ruta de salida:**
+---
+
+## Step 7 — Report Persistence
+
+Generate the report using template `tiwaz-rune-report-template.md`.
+
+**Output path:**
 
 ```
 .quinoto-spec/tiwaz-rune/YYYYMMDD-hhmm-entropy-report.md
 ```
 
-Incluir frontmatter YAML:
+Include YAML frontmatter:
 
 ```yaml
 ---
 date: YYYY-MM-DD
 service_path: .
-service_name: <nombre derivado del directorio o package.json/go.mod>
+service_name: <name derived from directory or package.json/go.mod>
 s_final: 0.58
-classification: "Entropía alta"
+classification: "High entropy"
 h_total: 0.62
 s_proxy: 0.51
-stack: <resumen del stack detectado>
+stack: <summary of detected stack>
 ---
 ```
 
-Crear el directorio si no existe.
+Create the directory if it doesn't exist.
 
-**Formato de salida obligatorio:**
-- Tablas Markdown para scores
-- Fórmulas matemáticas en bloques de código
-- Resaltar en **BOLD** items de riesgo ALTO
-- Incluir gráficos ASCII (distribución de tamaños, grafo simplificado)
+**Mandatory output format:**
+- Markdown tables for scores
+- Mathematical formulas in code blocks
+- Highlight **BOLD** HIGH risk items
+- Include ASCII graphs (size distribution, simplified graph)
 
 ---
 
-## Paso 8 — Actualizar Discovery
+## Step 8 — Update Discovery
 
-Si existe `.quinoto-spec/discovery/07-findings-and-recommendations.md`, agregar sección al final:
+If `.quinoto-spec/discovery/07-findings-and-recommendations.md` exists, add section at the end:
 
 ```markdown
-## Tiwaz Rune — Entropía (YYYY-MM-DD)
-- **Servicio**: {service_name} (`{service_path}`)
+## Tiwaz Rune — Entropy (YYYY-MM-DD)
+- **Service**: {service_name} (`{service_path}`)
 - **S_final**: {score} — {classification}
-- **Top riesgos**: {top 3}
-- **Reporte**: `.quinoto-spec/tiwaz-rune/YYYYMMDD-hhmm-entropy-report.md`
+- **Top risks**: {top 3}
+- **Report**: `.quinoto-spec/tiwaz-rune/YYYYMMDD-hhmm-entropy-report.md`
 ```
 
 ---
 
-## Escalamiento de Entropía Crítica
+## Critical Entropy Escalation
 
-Si `S_final >= 0.51`:
-1. Notificar: *"⚠️ Entropía alta/crítica detectada. Revisar reporte en `.quinoto-spec/tiwaz-rune/`."*
-2. Si `S_final >= 0.76`, guardar alerta en `.quinoto-spec/tiwaz-rune/critical-alerts.md`:
+If `S_final >= 0.51`:
+1. Notify: *"⚠️ High/critical entropy detected. Review report in `.quinoto-spec/tiwaz-rune/`."*
+2. If `S_final >= 0.76`, save alert in `.quinoto-spec/tiwaz-rune/critical-alerts.md`:
    ```markdown
-   ## 🔴 [Tiwaz Rune] Entropía Crítica — {service_name}
+   ## 🔴 [Tiwaz Rune] Critical Entropy — {service_name}
    - **S_final**: {score}
-   - **Top riesgos**: {lista}
-   - **Ver reporte**: `.quinoto-spec/tiwaz-rune/YYYYMMDD-hhmm-entropy-report.md`
+   - **Top risks**: {list}
+   - **See report**: `.quinoto-spec/tiwaz-rune/YYYYMMDD-hhmm-entropy-report.md`
    ```
-3. Sugerir workflows de remediación:
-   - `@quinotospec.mjolnir-refactor` — si hay módulos con alta deuda
-   - `@quinotospec.create-proposal` — si requiere cambio arquitectónico
+3. Suggest remediation workflows:
+   - `@quinotospec.mjolnir-refactor` — if there are modules with high debt
+   - `@quinotospec.create-proposal` — if architectural change is required
 
 ---
 
-**Instrucción Final OBLIGATORIA (Changelog):**
-Una vez completado el análisis y guardado el reporte, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Tiwaz Rune Entropy Analysis Executed
-- **Resumen**: Se ejecutó análisis de entropía (v2 formal + v1 proxy) sobre `{service_path}`. S_final: {score} ({classification}). Reporte en `.quinoto-spec/tiwaz-rune/`.
+**MANDATORY Final Instruction (Changelog):**
+Once the analysis is complete and the report is saved, you MUST execute the `quinotospec-update-changelog` skill.
+- **Action Title**: Tiwaz Rune Entropy Analysis Executed
+- **Summary**: Executed entropy analysis (v2 formal + v1 proxy) on `{service_path}`. S_final: {score} ({classification}). Report in `.quinoto-spec/tiwaz-rune/`.

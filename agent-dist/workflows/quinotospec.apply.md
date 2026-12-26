@@ -1,5 +1,5 @@
 ---
-description: aplicar la tarea correspondiente
+description: Apply the corresponding task
 ---
 
 # Command: apply

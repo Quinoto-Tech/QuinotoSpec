@@ -1,25 +1,25 @@
 ---
 name: quinotospec-agent-config
-description: Configuracion 3-layer de agentes — merge de agent-defaults.toml, agent-team.toml y agent-personal.toml con hot-reload sin editar archivos del paquete.
+description: 3-layer agent configuration — merge of agent-defaults.toml, agent-team.toml and agent-personal.toml with hot-reload without editing package files.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.agent-config` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.agent-config` command delegates here by file.
 
 # Skill: Agent Config
 
-[INSTRUCCIÓN MAESTRA]
-Debes ayudar al usuario a personalizar la personalidad y el comportamiento de los agentes de QuinotoSpec mediante las capas `agent-team.toml` y `agent-personal.toml`, sin modificar `agent-dist/config/agent-defaults.toml`.
+[MASTER INSTRUCTION]
+You must help the user customize the personality and behavior of QuinotoSpec agents using the `agent-team.toml` and `agent-personal.toml` layers, without modifying `agent-dist/config/agent-defaults.toml`.
 
-**Parámetros:**
+**Parameters:**
 
-| Parámetro | Requerido | Descripción |
-|-----------|-----------|-------------|
-| `--agent` `NAME` | No | Configurar un agente especifico |
-| `--team` | No | Escribir en `.quinoto-spec/agent-team.toml` (versionado) |
-| `--personal` | No | Escribir en `.quinoto-spec/agent-personal.toml` (.gitignored) |
-| `--show` | No | Mostrar la configuracion efectiva sin modificar nada |
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `--agent` `NAME` | No | Configure a specific agent |
+| `--team` | No | Write to `.quinoto-spec/agent-team.toml` (versioned) |
+| `--personal` | No | Write to `.quinoto-spec/agent-personal.toml` (.gitignored) |
+| `--show` | No | Show effective configuration without modifying anything |
 
-**Invocación:**
+**Invocation:**
 
 ```bash
 @quinotospec.agent-config --show
@@ -29,32 +29,32 @@ Debes ayudar al usuario a personalizar la personalidad y el comportamiento de lo
 
 ---
 
-## Paso 1 — Mostrar la configuracion actual
+## Step 1 — Show current configuration
 
 ```bash
 python3 -B agent-dist/skills/quinotospec-agent-config/agent_config.py --root . --list
 python3 -B agent-dist/skills/quinotospec-agent-config/agent_config.py --root . --agent {NAME} --json
 ```
 
-Presenta al usuario:
+Present to the user:
 
-- Capas cargadas (defaults, team, personal).
-- Personalidad, principios y estilo de comunicacion efectivos.
-- Que claves provienen de cada capa (si el usuario pregunta).
+- Loaded layers (defaults, team, personal).
+- Effective personality, principles and communication style.
+- Which keys come from each layer (if the user asks).
 
-## Paso 2 — Determinar la capa destino
+## Step 2 — Determine the target layer
 
-| Situacion | Capa | Archivo |
-|-----------|------|---------|
-| Convencion del equipo (debe versionarse) | 2 | `.quinoto-spec/agent-team.toml` |
-| Preferencia individual (no se commitea) | 3 | `.quinoto-spec/agent-personal.toml` |
+| Situation | Layer | File |
+|-----------|-------|------|
+| Team convention (must be versioned) | 2 | `.quinoto-spec/agent-team.toml` |
+| Individual preference (not committed) | 3 | `.quinoto-spec/agent-personal.toml` |
 
-Si el usuario no lo especifica, pregunta una vez. Nunca escribas en `agent-dist/config/agent-defaults.toml`.
+If the user does not specify, ask once. Never write to `agent-dist/config/agent-defaults.toml`.
 
-## Paso 3 — Escribir el override
+## Step 3 — Write the override
 
-1. Verifica que `.quinoto-spec/` exista; si no, sugiere `/quinotospec.init`.
-2. Crea el archivo con cabecera y solo las claves que el usuario pidio:
+1. Verify that `.quinoto-spec/` exists; if not, suggest `/quinotospec.init`.
+2. Create the file with header and only the keys the user requested:
 
    ```toml
    # .quinoto-spec/agent-team.toml
@@ -62,52 +62,52 @@ Si el usuario no lo especifica, pregunta una vez. Nunca escribas en `agent-dist/
    principles = ["...", "..."]
    ```
 
-3. Si el archivo ya existe, fusiona preservando las claves previas (no lo reescribas completo).
-4. Si la capa es personal, garantiza que `.quinoto-spec/agent-personal.toml` figure en `.gitignore`.
+3. If the file already exists, merge preserving previous keys (do not rewrite the whole file).
+4. If the layer is personal, ensure `.quinoto-spec/agent-personal.toml` is listed in `.gitignore`.
 
-## Paso 4 — Verificar el merge
+## Step 4 — Verify the merge
 
 ```bash
 python3 -B agent-dist/skills/quinotospec-agent-config/agent_config.py --root . --agent {NAME} --json
 ```
 
-- Confirma que `layers` incluye la capa nueva.
-- Confirma que `config` refleja el override.
-- Si el TOML es invalido, corrige antes de terminar: un archivo invalido no se aplica parcialmente.
+- Confirm that `layers` includes the new layer.
+- Confirm that `config` reflects the override.
+- If the TOML is invalid, fix it before finishing: an invalid file must not be partially applied.
 
-## Paso 5 — Dejar rastro
+## Step 5 — Leave a trace
 
-1. Si la capa es de equipo, registrar la decision con `/quinotospec.update-changelog`.
-2. Recordar al usuario que la configuracion se relee en cada activacion (hot-reload).
+1. If the layer is team-level, register the decision with `/quinotospec.update-changelog`.
+2. Remind the user that configuration is reloaded on each activation (hot-reload).
 
-## Reglas
+## Rules
 
-- No modificar nunca `agent-dist/config/agent-defaults.toml`.
-- No commitear `agent-personal.toml`.
-- No aplicar configuraciones parciales si el TOML falla al parsear.
-- Describir el efecto observable del override (tono, verbosidad, principios extra), no solo el TOML.
+- Never modify `agent-dist/config/agent-defaults.toml`.
+- Do not commit `agent-personal.toml`.
+- Do not apply partial configurations if the TOML fails to parse.
+- Describe the observable effect of the override (tone, verbosity, extra principles), not just the TOML.
 
 
-## Cuando usar
+## When to use
 
-- Al incorporarte a un proyecto: definir el tono y las reglas del equipo
-- Antes de `/quinotospec.party-mode` o `/quinotospec.battle-frenzy` para alinear voces
-- Cuando un agente debe reforzar un principio local (por ejemplo, "siempre TypeScript estricto")
-- Para auditar que configuracion efectiva tiene un agente
+- When joining a project: define the team's tone and rules
+- Before `/quinotospec.party-mode` or `/quinotospec.battle-frenzy` to align voices
+- When an agent should reinforce a local principle (e.g., "always strict TypeScript")
+- To audit what effective configuration an agent has
 
-## Capas
+## Layers
 
-| Capa | Archivo | Versionado | Proposito |
-|------|---------|------------|-----------|
-| 1. Defaults | `agent-dist/config/agent-defaults.toml` | Si (paquete) | Personalidad base de los 9 agentes. **No editar.** |
-| 2. Equipo | `.quinoto-spec/agent-team.toml` | Si | Convenciones del equipo |
-| 3. Personal | `.quinoto-spec/agent-personal.toml` | No (`.gitignore`) | Preferencias locales |
+| Layer | File | Versioned | Purpose |
+|-------|------|-----------|---------|
+| 1. Defaults | `agent-dist/config/agent-defaults.toml` | Yes (package) | Base personality of the 9 agents. **Do not edit.** |
+| 2. Team | `.quinoto-spec/agent-team.toml` | Yes | Team conventions |
+| 3. Personal | `.quinoto-spec/agent-personal.toml` | No (`.gitignore`) | Local preferences |
 
-Merge: `defaults -> team -> personal`. La ultima capa que define una clave gana; las tablas se fusionan en profundidad.
+Merge: `defaults -> team -> personal`. The last layer that defines a key wins; tables are deep-merged.
 
-Rutas legacy soportadas: `.quinoto-spec/_config/agent-team.toml` y `.quinoto-spec/_config/agent-personal.toml`.
+Legacy paths supported: `.quinoto-spec/_config/agent-team.toml` and `.quinoto-spec/_config/agent-personal.toml`.
 
-## Invocacion
+## Invocation
 
 ```bash
 python3 -B agent-dist/skills/quinotospec-agent-config/agent_config.py --root . --list
@@ -115,27 +115,27 @@ python3 -B agent-dist/skills/quinotospec-agent-config/agent_config.py --root . -
 python3 -B agent-dist/skills/quinotospec-agent-config/agent_config.py --root . --agent architect --json
 ```
 
-## Ejemplo de override de equipo
+## Team override example
 
 ```toml
 # .quinoto-spec/agent-team.toml
 [defaults.all.communication_style]
-language = "espanol"
-verbosity = "bajo"
+language = "english"
+verbosity = "low"
 
 [agents.code-reviewer]
-principles = ["Bloquear cualquier PR sin tests", "Toda observacion debe venir con evidencia"]
+principles = ["Block any PR without tests", "Every observation must come with evidence"]
 ```
 
-## Ejemplo de override personal
+## Personal override example
 
 ```toml
 # .quinoto-spec/agent-personal.toml  (.gitignored)
 [agents.doc-writer.communication_style]
-verbosity = "alto"
+verbosity = "high"
 ```
 
-## Salida `--json`
+## `--json` output
 
 ```json
 {
@@ -145,6 +145,6 @@ verbosity = "alto"
     {"layer": "defaults", "path": ".../agent-defaults.toml"},
     {"layer": "team", "path": ".../.quinoto-spec/agent-team.toml"}
   ],
-  "config": {"display_name": "Alba", "title": "Arquitecta de Sistemas"}
+  "config": {"display_name": "Alba", "title": "Systems Architect"}
 }
 ```

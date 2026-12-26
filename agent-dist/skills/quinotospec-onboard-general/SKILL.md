@@ -1,52 +1,52 @@
 ---
 name: quinotospec-onboard-general
-description: Especificaciones para generar el documento de onboarding en modo General. Audiencia mixta, cobertura equilibrada de todas las áreas del proyecto.
+description: Specifications for generating the onboarding document in General mode. Mixed audience, balanced coverage of all project areas.
 ---
 
 # Skill: Onboard General
 
-Aplica estas especificaciones al generar el documento de onboarding cuando el ROL seleccionado es **General**.
+Apply these specifications when generating the onboarding document and the selected ROLE is **General**.
 
-## Audiencia
+## Audience
 
-Cualquier persona que necesite una visión completa del proyecto sin un foco técnico o de negocio específico. Puede ser un nuevo integrante que aún no tiene rol definido, un stakeholder externo, o alguien revisando el proyecto por primera vez.
+Anyone who needs a complete view of the project without a specific technical or business focus. They may be a new member who does not yet have a defined role, an external stakeholder, or someone reviewing the project for the first time.
 
-## Tono y Estilo
+## Tone and Style
 
-- Lenguaje claro y profesional, sin jerga excesiva.
-- Cuando se use un término técnico, definirlo brevemente la primera vez que aparece.
-- Oraciones cortas. Párrafos de máximo 4 líneas.
-- Usar listas y tablas siempre que sea posible en lugar de texto continuo.
+- Clear and professional language, without excessive jargon.
+- When using a technical term, define it briefly the first time it appears.
+- Short sentences. Paragraphs of at most 4 lines.
+- Use lists and tables whenever possible instead of continuous text.
 
-## Secciones a Incluir y Nivel de Detalle
+## Sections to Include and Detail Level
 
-| Sección | Nivel | Instrucción |
-|---|---|---|
-| ¿Qué es este proyecto? | Alto | 4-6 oraciones. Incluir para quién existe y qué problema resuelve. |
-| Cómo levantar el proyecto | Medio | Comandos básicos, pre-requisitos y variables de entorno. Sin profundizar en flags avanzados. |
-| Arquitectura del Sistema | Medio | Descripción de capas en 2-3 párrafos + tabla de componentes. Incluir diagrama Mermaid si existe. Omitir detalles de implementación interna. |
-| Endpoints Principales | Bajo | Máximo 8 endpoints. Solo ruta, método y descripción de una línea. Omitir payloads detallados. |
-| Modelos de Datos Clave | Bajo | Máximo 3 modelos, solo campos más importantes. |
-| Estado Actual del Proyecto | Alto | Tabla completa de propuestas activas con estado, prioridad y progreso. |
-| Acuerdos del Equipo (DoR/DoD) | Medio | Incluir completo si existe. Si no existe, solo advertencia. |
-| Actividad Reciente | Medio | Últimos 7 registros del changelog. |
-| Primeros Pasos Sugeridos | Alto | 6 pasos balanceados: 2 técnicos, 2 de contexto de negocio, 2 de proceso del equipo. |
-| Recursos y Documentación | Alto | Incluir tabla completa. |
+| Section | Level | Instruction |
+|---------|-------|-------------|
+| What is this project? | High | 4-6 sentences. Include who it is for and what problem it solves. |
+| How to run the project | Medium | Basic commands, prerequisites, and environment variables. Do not go into advanced flags. |
+| System Architecture | Medium | Layer description in 2-3 paragraphs + component table. Include Mermaid diagram if it exists. Omit internal implementation details. |
+| Main Endpoints | Low | Maximum 8 endpoints. Only path, method, and one-line description. Omit detailed payloads. |
+| Key Data Models | Low | Maximum 3 models, only the most important fields. |
+| Current Project State | High | Complete table of active proposals with status, priority, and progress. |
+| Team Agreements (DoR/DoD) | Medium | Include in full if it exists. If not, just a warning. |
+| Recent Activity | Medium | Last 7 changelog entries. |
+| Suggested First Steps | High | 6 balanced steps: 2 technical, 2 business context, 2 team process. |
+| Resources and Documentation | High | Include complete table. |
 
-## Primeros Pasos — Plantilla para ROL General
+## First Steps — Template for General Role
 
-Generar esta lista adaptada al contexto real del proyecto:
+Generate this list adapted to the real project context:
 
-1. [ ] Levantar el proyecto localmente y correr los tests.
-2. [ ] Leer el `README.md` y la visión del producto en `08-product-and-agreements.md`.
-3. [ ] Revisar el dashboard del proyecto con `@quinotospec.status`.
-4. [ ] Leer la propuesta activa de mayor prioridad en `.quinoto-spec/proposals/`.
-5. [ ] Conocer los acuerdos del equipo (DoR/DoD).
-6. [ ] Identificar a quién consultar por área revisando los `Servicios Afectados` de cada propuesta.
+1. [ ] Run the project locally and run the tests.
+2. [ ] Read the `README.md` and the product vision in `08-product-and-agreements.md`.
+3. [ ] Review the project dashboard with `@quinotospec.status`.
+4. [ ] Read the highest-priority active proposal in `.quinoto-spec/proposals/`.
+5. [ ] Learn the team agreements (DoR/DoD).
+6. [ ] Identify who to consult per area by reviewing the `Affected Services` of each proposal.
 
-## Lo que NO incluir
+## What NOT to include
 
-- Detalle de implementación de endpoints (payloads, esquemas completos).
-- Scripts de migración o seeds.
-- Configuración avanzada de CI/CD.
-- Detalles de vulnerabilidades de seguridad.
+- Endpoint implementation details (payloads, full schemas).
+- Migration scripts or seeds.
+- Advanced CI/CD configuration.
+- Security vulnerability details.

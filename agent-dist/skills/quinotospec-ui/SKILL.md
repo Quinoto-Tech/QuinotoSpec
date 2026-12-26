@@ -1,120 +1,120 @@
 ---
 name: quinotospec-ui
-description: Dashboard web local read-only sobre .quinoto-spec/ — discovery, propuestas, tareas, changelog y constitución sin modificar archivos. (En desarrollo)
+description: Local read-only web dashboard over .quinoto-spec/ — discovery, proposals, tasks, changelog and constitution without modifying files. (In development)
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.ui` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.ui` command delegates here by file.
 
 # Skill: Ui
 
-Dashboard web local que presenta el estado de `.quinoto-spec/` en el navegador. Es un companion de observabilidad: **no ejecuta workflows ni modifica archivos**.
+Local web dashboard that presents the state of `.quinoto-spec/` in the browser. It is an observability companion: **it does not run workflows or modify files**.
 
-**Cuándo usar:**
+**When to use:**
 
-- Revisar el estado global antes de retomar trabajo
-- Compartir el estado del proyecto con alguien que no conoce el flujo
-- Verificar evidencia y gates pendientes de forma visual
+- Review overall state before resuming work
+- Share project state with someone unfamiliar with the workflow
+- Verify evidence and pending gates visually
 
-**Cuándo NO usar:**
+**When NOT to use:**
 
-- Para implementar o aplicar tareas -> usar `@quinotospec.apply`
-- Para editar propuestas o tareas -> editar los artefactos vía los workflows propietarios
+- To implement or apply tasks -> use `@quinotospec.apply`
+- To edit proposals or tasks -> edit the artifacts through the owning workflows
 
-## Parámetros
+## Parameters
 
-| Parámetro | Requerido | Descripción |
-|-----------|-----------|-------------|
-| `--root PATH` | No | Raíz del proyecto con `.quinoto-spec/` (default: `.`) |
-| `--roots LIST` | No | Lista de raíces separadas por coma para el panel central multi-proyecto |
-| `--host HOST` | No | Host de escucha (default: `127.0.0.1`) |
-| `--port N` | No | Puerto (default: `8765`; `0` = efímero) |
-| `--no-browser` | No | No abrir el navegador automáticamente |
-| `--stop` | No | Detener instancias en ejecución del servidor UI y salir |
-| `--json` | No | Imprimir el resumen JSON y salir |
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `--root PATH` | No | Project root with `.quinoto-spec/` (default: `.`) |
+| `--roots LIST` | No | Comma-separated list of roots for the central multi-project panel |
+| `--host HOST` | No | Listen host (default: `127.0.0.1`) |
+| `--port N` | No | Port (default: `8765`; `0` = ephemeral) |
+| `--no-browser` | No | Do not open the browser automatically |
+| `--stop` | No | Stop running UI server instances and exit |
+| `--json` | No | Print JSON summary and exit |
 
-## Paso 1 — Verificar el proyecto
+## Step 1 — Verify the project
 
-1. Comprobar que existe `agent-dist/ui/server.py`.
-2. Si no existe `.quinoto-spec/`, advertir que la UI mostrará un proyecto vacío (no es un error).
-3. Si el proyecto tiene varios repositorios (Bifrost), usa `--roots "r1,r2"` para el panel central multi-proyecto (o una instancia por `--root`).
+1. Check that `agent-dist/ui/server.py` exists.
+2. If `.quinoto-spec/` doesn't exist, warn that the UI will show an empty project (not an error).
+3. If the project has multiple repositories (Bifrost), use `--roots "r1,r2"` for the central multi-project panel (or one instance per `--root`).
 
-## Paso 2 — Lanzar el servidor
+## Step 2 — Launch the server
 
 ```bash
 python3 -B agent-dist/ui/server.py --root . --port 8765
 ```
 
-El comando imprime la URL y abre el navegador salvo `--no-browser`. Se detiene con `Ctrl+C`.
+The command prints the URL and opens the browser unless `--no-browser`. Stop with `Ctrl+C`.
 
-## Paso 3 — Navegar
+## Step 3 — Navigate
 
-Páginas: `/` (panel), `/projects` (panel multi-proyecto), `/proposals`, `/proposals/<slug>`, `/tasks`, `/changelog`, `/discovery`, `/constitution`. El resumen completo está en `/api/summary`.
+Pages: `/` (panel), `/projects` (multi-project panel), `/proposals`, `/proposals/<slug>`, `/tasks`, `/changelog`, `/discovery`, `/constitution`. Full summary is at `/api/summary`.
 
-Para varios repositorios (Bifrost) usa `--roots "ruta1,ruta2"` (o varias instancias con `--root`); el selector de proyecto en el header filtra las vistas por `?project=`.
+For multiple repositories (Bifrost) use `--roots "path1,path2"` (or multiple instances with `--root`); the project selector in the header filters views by `?project=`.
 
-## Paso 4 — Cierre
+## Step 4 — Shutdown
 
-1. Detener el servidor (Ctrl+C) o `python3 -B agent-dist/ui/server.py --stop`.
-2. No registrar cambios en el changelog: la UI es read-only y no produce modificaciones.
+1. Stop the server (Ctrl+C) or `python3 -B agent-dist/ui/server.py --stop`.
+2. Do not record changes in the changelog: the UI is read-only and produces no modifications.
 
-## Reglas
+## Rules
 
-- La UI nunca escribe en `.quinoto-spec/`; si necesitas modificar estado, usa el workflow propietario.
-- No agregar dependencias externas (pip/npm/CDN): el paquete es stdlib-only.
-- Si agregas una página, extiende `readers.py` (datos) y `templates.py` (HTML), no lógica de negocio.
-- Ejecutar `tests/test-ui.sh` antes de cerrar cambios en la UI.
+- The UI never writes to `.quinoto-spec/`; if you need to modify state, use the owning workflow.
+- Do not add external dependencies (pip/npm/CDN): the package is stdlib-only.
+- If you add a page, extend `readers.py` (data) and `templates.py` (HTML), not business logic.
+- Run `tests/test-ui.sh` before closing UI changes.
 
 
-## Cuando usar
+## When to use
 
-- Ver de un vistazo el estado de discovery, propuestas, stories, tareas y changelog
-- Revisar evidencia y gates pendientes sin abrir archivos Markdown
-- Onboarding de alguien nuevo en el proyecto
+- Get an overview of discovery, proposals, stories, tasks and changelog state
+- Review evidence and pending gates without opening Markdown files
+- Onboarding someone new to the project
 
-## Invocacion
+## Invocation
 
 ```bash
 python3 -B agent-dist/ui/server.py --root . --port 8765
-python3 -B agent-dist/ui/server.py --root . --port 0 --no-browser   # puerto efimero (tests)
-python3 -B agent-dist/ui/server.py --root . --json                   # resumen JSON y salir
+python3 -B agent-dist/ui/server.py --root . --port 0 --no-browser   # ephemeral port (tests)
+python3 -B agent-dist/ui/server.py --root . --json                   # JSON summary and exit
 ```
 
-Abre `http://127.0.0.1:8765` (o el puerto indicado).
+Opens `http://127.0.0.1:8765` (or the indicated port).
 
-## Paginas
+## Pages
 
-| Ruta | Contenido |
+| Route | Content |
 |------|-----------|
-| `/` | Panel: alertas, contadores y tabla de propuestas |
-| `/proposals` | Listado completo (activas y archivadas) |
-| `/proposals/<slug>` | Detalle: user stories, tareas, evidencia y metadatos |
-| `/tasks` | Kanban multi-propuesta (pendientes, en curso, bloqueadas, completadas) |
-| `/changelog` | Timeline v1/v2 con resumen y tiempo ahorrado |
-| `/discovery` | Archivos de discovery y frescura (limite 30 dias) |
-| `/constitution` | Estado, principios y documento completo |
-| `/api/summary` | Estado completo en JSON (`schema_version` implicito por estructura estable) |
+| `/` | Panel: alerts, counters and proposals table |
+| `/proposals` | Full listing (active and archived) |
+| `/proposals/<slug>` | Detail: user stories, tasks, evidence and metadata |
+| `/tasks` | Multi-proposal Kanban (pending, in progress, blocked, completed) |
+| `/changelog` | v1/v2 timeline with summary and time saved |
+| `/discovery` | Discovery files and freshness (30-day limit) |
+| `/constitution` | State, principles and full document |
+| `/api/summary` | Full state in JSON (`schema_version` implicit by stable structure) |
 | `/health` | Healthcheck |
 
-## Garantias
+## Guarantees
 
-- **Read-only**: el servidor nunca escribe en `.quinoto-spec/` ni en el repositorio.
-- **Solo stdlib**: `http.server` + `urllib`; sin pip, sin bundler, sin CDN.
-- **Offline**: el CSS y el HTML se sirven desde `agent-dist/ui/templates.py`.
-- **Python 3.8+**: compatible con el minimo del paquete.
+- **Read-only**: the server never writes to `.quinoto-spec/` or the repository.
+- **Stdlib only**: `http.server` + `urllib`; no pip, no bundler, no CDN.
+- **Offline**: CSS and HTML are served from `agent-dist/ui/templates.py`.
+- **Python 3.8+**: compatible with the package minimum.
 
-## Manejo de errores
+## Error handling
 
-- Proyecto sin `.quinoto-spec/`: muestra un proyecto vacio con aviso, no falla.
-- Archivo mal formado: la pagina responde 200 con lo que pudo leer; un error de lectura responde 500 con el mensaje, sin caer el servidor.
-- Puerto ocupado: `OSError` al iniciar; usa `--port 0` o cambia el numero.
+- Project without `.quinoto-spec/`: shows an empty project with notice, does not fail.
+- Malformed file: the page responds 200 with what it could read; a read error responds 500 with the message, without crashing the server.
+- Port occupied: `OSError` at startup; use `--port 0` or change the number.
 
 ## Tests
 
-`tests/test-ui.sh` valida readers sobre la fixture y ejercita todos los endpoints con un servidor efimero.
+`tests/test-ui.sh` validates readers against the fixture and exercises all endpoints with an ephemeral server.
 
-## Extender
+## Extending
 
-- Datos: `agent-dist/ui/readers.py` (funciones puras, JSON-serializables, sin escritura).
-- HTML: `agent-dist/ui/templates.py` (sin Jinja ni CDN; CSS en `STYLE`).
-- Rutas: `agent-dist/ui/server.py`.
-- Si agregas una pagina, agrega su enlace en `NAV` (templates.py) y una comprobacion en `tests/test-ui.sh`.
+- Data: `agent-dist/ui/readers.py` (pure functions, JSON-serializable, no writes).
+- HTML: `agent-dist/ui/templates.py` (no Jinja or CDN; CSS in `STYLE`).
+- Routes: `agent-dist/ui/server.py`.
+- If you add a page, add its link in `NAV` (templates.py) and a check in `tests/test-ui.sh`.

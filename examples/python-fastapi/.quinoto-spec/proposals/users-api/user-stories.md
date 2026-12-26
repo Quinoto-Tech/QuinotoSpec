@@ -1,31 +1,31 @@
-# User Stories — API de usuarios CRUD (USRS-9k1m)
+# User Stories — CRUD Users API (USRS-9k1m)
 
-## US-001 — Listar usuarios
+## US-001 — List users
 
-**Como** consumidor de la API
-**quiero** listar los usuarios registrados
-**para** ver el estado actual del sistema
+**As** an API consumer
+**I want** to list registered users
+**so that** I can see the current state of the system
 
-**Criterios de aceptacion**
-- [x] `GET /users/` responde 200 con lista JSON
-- [x] Lista vacia inicialmente
+**Acceptance criteria**
+- [x] `GET /users/` responds 200 with JSON list
+- [x] Empty list initially
 
-## US-002 — Crear usuario
+## US-002 — Create user
 
-**Como** consumidor de la API
-**quiero** crear un usuario con username y email
-**para** registrar cuentas nuevas
+**As** an API consumer
+**I want** to create a user with username and email
+**so that** I can register new accounts
 
-**Criterios de aceptacion**
-- [x] `POST /users/` responde 201 con el usuario creado (incluye `id`)
-- [x] Validacion de campos via pydantic
+**Acceptance criteria**
+- [x] `POST /users/` responds 201 with the created user (includes `id`)
+- [x] Field validation via pydantic
 
-## US-003 — Obtener usuario por id
+## US-003 — Get user by id
 
-**Como** consumidor de la API
-**quiero** consultar un usuario por su id
-**para** ver sus datos
+**As** an API consumer
+**I want** to query a user by their id
+**so that** I can see their data
 
-**Criterios de aceptacion**
-- [x] `GET /users/{id}` responde 200 si existe
-- [x] Responde 404 si no existe
+**Acceptance criteria**
+- [x] `GET /users/{id}` responds 200 if it exists
+- [x] Responds 404 if it doesn't exist

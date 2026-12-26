@@ -1,11 +1,11 @@
 ---
 name: quinotospec-validate
-description: Ejecuta checks de validación del estado QuinotoSpec y del contrato de artefactos antes de workflows críticos.
+description: Runs validation checks on QuinotoSpec state and artifact contract before critical workflows.
 ---
 
 # Skill: QuinotoSpec Validate
 
-Usa esta skill como precondición antes de crear o modificar artefactos.
+Use this skill as a precondition before creating or modifying artifacts.
 
 ## Preflight
 
@@ -13,37 +13,37 @@ Usa esta skill como precondición antes de crear o modificar artefactos.
 python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict
 ```
 
-El comando valida el contrato común de proposals, stories, tasks, IDs, estados y changelog. Debe ejecutarse antes de `create-proposal`, `create-user-stories`, `create-tasks`, `apply` y `archive`.
+This command validates the common contract for proposals, stories, tasks, IDs, states, and changelog. It must run before `create-proposal`, `create-user-stories`, `create-tasks`, `apply`, and `archive`.
 
-## Checks del proyecto
+## Project Checks
 
-1. `.quinoto-spec/discovery/` existe y contiene los ocho archivos esperados.
-2. `08-product-and-agreements.md` tiene contenido real de DoR/DoD.
-3. `.quinoto-spec/prefix-registry.md` existe y no contiene prefijos duplicados.
-4. Existe al menos una fuente de changelog: `.quinoto-spec/changelog/` (v2) o `.quinoto-spec/quinoto-spec-changelog.md` (v1 legacy). v2 es el formato canónico.
-5. Las proposals activas tienen proposal.md, prefijo registrado, fecha y estado válido.
-6. Cada task tiene una relación explícita con una story existente.
-7. Los archivos de `_archived/` no se modifican durante un workflow normal.
-8. El discovery no supera 30 días sin una alerta.
-9. Si `.quinoto-spec/constitution.md` existe, valida que no tenga placeholders sin resolver y registra si está `draft` o `active`; si está activa, sus gates son obligatorios.
+1. `.quinoto-spec/discovery/` exists and contains the eight expected files.
+2. `08-product-and-agreements.md` has real DoR/DoD content.
+3. `.quinoto-spec/prefix-registry.md` exists and does not contain duplicate prefixes.
+4. At least one changelog source exists: `.quinoto-spec/changelog/` (v2) or `.quinoto-spec/quinoto-spec-changelog.md` (v1 legacy). v2 is the canonical format.
+5. Active proposals have a proposal.md, registered prefix, date, and valid state.
+6. Each task has an explicit relationship with an existing story.
+7. Files in `_archived/` are not modified during a normal workflow.
+8. Discovery does not exceed 30 days without an alert.
+9. If `.quinoto-spec/constitution.md` exists, validate that it has no unresolved placeholders and register whether it is `draft` or `active`; if active, its gates are mandatory.
 
-## Comportamiento
+## Behavior
 
-- Errores del contrato o de los checks obligatorios: detener el workflow.
-- Warnings: informar y pedir confirmación en modo estricto.
-- Changelog: usar siempre `quinotospec-update-changelog`; nunca borrar entradas v2.
-- Artefactos archivados: solo lectura; cualquier restauración requiere aprobación explícita.
-- Decisiones humanas: cuando el gate sea aplicable, valida el registro estructurado con `rules_enforce.py --require-approval`; no acepta `--approved-critical` como sustituto.
+- Contract errors or mandatory check failures: stop the workflow.
+- Warnings: inform and request confirmation in strict mode.
+- Changelog: always use `quinotospec-update-changelog`; never delete v2 entries.
+- Archived artifacts: read-only; any restoration requires explicit approval.
+- Human decisions: when the gate is applicable, validate the structured record with `rules_enforce.py --require-approval`; does not accept `--approved-critical` as a substitute.
 
 ## Flags
 
-- `--quick`: discovery, prefijos y contrato básico.
-- `--full`: todos los checks del proyecto y del contrato.
-- `--strict`: convierte warnings en bloqueo.
-- `--json`: salida estable para CI.
-- `--fix`: solo corrige estructura segura; nunca reescribe contenido legacy sin confirmación.
+- `--quick`: discovery, prefixes, and basic contract.
+- `--full`: all project and contract checks.
+- `--strict`: turns warnings into blockers.
+- `--json`: stable output for CI.
+- `--fix`: only corrects safe structure; never rewrites legacy content without confirmation.
 
-## Salida
+## Output
 
 ```json
 {
@@ -57,4 +57,4 @@ El comando valida el contrato común de proposals, stories, tasks, IDs, estados 
 
 ## Checksums
 
-En modo full, los checksums son opcionales y deben generarse con un algoritmo seguro documentado. No se considera evidencia suficiente un checksum ausente; reportar el estado y continuar solo con confirmación cuando la política del proyecto lo permita.
+In full mode, checksums are optional and must be generated with a documented secure algorithm. A missing checksum is not considered sufficient evidence; report the status and proceed only with confirmation when the project policy allows it.

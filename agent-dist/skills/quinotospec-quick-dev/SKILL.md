@@ -1,156 +1,156 @@
 ---
 name: quinotospec-quick-dev
-description: Vía rápida para cambios Simple — tech-spec ligera, TDD RED-GREEN-REFACTOR y verificación antes de done, sin user stories.
+description: Fast track for Simple changes — lightweight tech-spec, TDD RED-GREEN-REFACTOR, and verification before done, without user stories.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.quick-dev` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.quick-dev` command delegates here by file.
 
 # Skill: Quick Dev
 
-[INSTRUCCIÓN MAESTRA]
-Debes implementar un cambio de complejidad **Simple** sin recorrer el ciclo completo de propuesta, user stories y tareas. El objetivo es velocidad con trazabilidad: una tech-spec corta, tests primero y evidencia antes de dar por terminado.
+[MASTER INSTRUCTION]
+You must implement a **Simple** complexity change without going through the full proposal, user stories, and tasks cycle. The goal is speed with traceability: a short tech-spec, tests first, and evidence before declaring done.
 
-**Cuándo usar este workflow:**
+**When to use this workflow:**
 
-- El `quinotospec-complexity-router` clasificó el cambio como `simple`
-- Cambio de 2-3 archivos en un solo servicio, sin DB, auth ni API pública
-- No hay propuesta activa que cubra el cambio y no se justifica crear una
+- The `quinotospec-complexity-router` classified the change as `simple`
+- 2-3 file change in a single service, no DB, auth, or public API
+- No active proposal covers the change and creating one isn't justified
 
-**Cuándo NO usar este workflow:**
+**When NOT to use this workflow:**
 
-- El router devuelve `complex` o `enterprise` -> usar `/quinotospec.create-proposal`
-- Cambios de esquema de datos, autenticación, API pública o compliance -> mínimo `complex`
+- The router returns `complex` or `enterprise` -> use `/quinotospec.create-proposal`
+- Data schema changes, authentication, public API, or compliance -> minimum `complex`
 
-**Parámetros:**
+**Parameters:**
 
-| Parámetro | Requerido | Descripción |
-|-----------|-----------|-------------|
-| Descripción del cambio | Sí | Qué hay que hacer y por qué |
-| `--files` `N` | No | Archivos estimados (para re-ejecutar el router) |
-| `--services` `N` | No | Servicios afectados |
-| `--override simple` | No | Fuerza el track cuando el usuario lo decide |
-| `--party` | No | Mesa redonda multi-agente sobre el enfoque (opcional) |
-| `--goldfish` | No | Revisión con subagentes aislados del cambio (opcional) |
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| Change description | Yes | What to do and why |
+| `--files` `N` | No | Estimated files (to re-run the router) |
+| `--services` `N` | No | Affected services |
+| `--override simple` | No | Forces the track when the user decides |
+| `--party` | No | Multi-agent round table on the approach (optional) |
+| `--goldfish` | No | Review with isolated subagents of the change (optional) |
 
-**Invocación:**
+**Invocation:**
 
 ```bash
-@quinotospec.quick-dev "Agregar validación de email en el formulario de contacto"
-@quinotospec.quick-dev --files 2 --services 1 "Cachear la respuesta de /health"
-@quinotospec.quick-dev --party "Elegir estrategia de cache para /health"
-@quinotospec.quick-dev --goldfish --files 3 "Refactor menor del parser"
-@quinotospec.quick-dev --party --goldfish "Cambio de contrato interno de utilidades"
+@quinotospec.quick-dev "Add email validation to the contact form"
+@quinotospec.quick-dev --files 2 --services 1 "Cache the /health response"
+@quinotospec.quick-dev --party "Choose caching strategy for /health"
+@quinotospec.quick-dev --goldfish --files 3 "Minor parser refactor"
+@quinotospec.quick-dev --party --goldfish "Internal utilities contract change"
 ```
 
 ---
 
-## Paso 0 — Routing y contexto
+## Step 0 — Routing and context
 
-1. Ejecutar el router:
+1. Run the router:
 
    ```bash
    python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files {N} --services {N} --json
    ```
 
-2. Si el track resultante es `complex` o `enterprise`, detener y proponer `/quinotospec.create-proposal`.
-3. Leer `.quinoto-spec/discovery/01-stack-profile.md` para obtener stack, comandos de test y convenciones.
-4. Leer `.quinoto-spec/constitution.md` si existe: sus principios aplican aunque no haya propuesta.
-5. **Party Mode (opcional, solo si `--party`)**: si hay dudas de enfoque o trade-offs, abre `@quinotospec.party-mode` sobre el cambio y guarda la transcripción en `.quinoto-spec/quick-dev/YYYYMMDD-hhmm-{slug}-party.md`; incorpora el consenso a la tech-spec. Sin el flag, omite.
+2. If the resulting track is `complex` or `enterprise`, stop and propose `/quinotospec.create-proposal`.
+3. Read `.quinoto-spec/discovery/01-stack-profile.md` to get the stack, test commands, and conventions.
+4. Read `.quinoto-spec/constitution.md` if it exists: its principles apply even without a proposal.
+5. **Party Mode (optional, only if `--party`)**: if there are approach doubts or trade-offs, open `@quinotospec.party-mode` on the change and save the transcript at `.quinoto-spec/quick-dev/YYYYMMDD-hhmm-{slug}-party.md`; incorporate the consensus into the tech-spec. Without the flag, skip.
 
-## Paso 1 — Tech-spec ligera
+## Step 1 — Lightweight tech-spec
 
-Crear `.quinoto-spec/quick-dev/YYYYMMDD-hhmm-{slug}.md`:
+Create `.quinoto-spec/quick-dev/YYYYMMDD-hhmm-{slug}.md`:
 
 ```markdown
 # Quick Dev: {slug}
-- **Fecha**: YYYY-MM-DD HH:MM
+- **Date**: YYYY-MM-DD HH:MM
 - **Track**: simple (router: {rationale})
-- **Objetivo**: {qué cambia y por qué}
-- **Archivos previstos**: {lista}
-- **Contrato**: {entradas/salidas o comportamiento esperado}
-- **Riesgos**: {qué puede romperse}
-- **Plan de test**: {tests a escribir}
-- **Evidencia esperada**: `.quinoto-spec/evidence/{ID}/`
+- **Objective**: {what changes and why}
+- **Planned files**: {list}
+- **Contract**: {inputs/outputs or expected behavior}
+- **Risks**: {what could break}
+- **Test plan**: {tests to write}
+- **Expected evidence**: `.quinoto-spec/evidence/{ID}/`
 ```
 
-La tech-spec no reemplaza a una propuesta: es un contrato mínimo y desechable para el cambio.
+The tech-spec doesn't replace a proposal: it's a minimal, disposable contract for the change.
 
-## Paso 2 — TDD
+## Step 2 — TDD
 
-1. Aplicar `quinotospec-tdd`: RED -> GREEN -> REFACTOR.
-2. Escribir primero el test que falla y registrar la salida.
-3. Implementar el mínimo cambio que lo hace pasar.
-4. Refactorizar con la red de seguridad del test.
+1. Apply `quinotospec-tdd`: RED -> GREEN -> REFACTOR.
+2. Write the failing test first and record the output.
+3. Implement the minimal change that makes it pass.
+4. Refactor with the test safety net.
 
-## Paso 3 — Verificación
+## Step 3 — Verification
 
-0. **Goldfish review (opcional, solo si `--goldfish`)**: revisores con contexto limpio (subagentes aislados) sobre el diff + tests del cambio: ¿cumple el contrato de la tech-spec? ¿introduce regresiones o casos borde? Escribe `.quinoto-spec/reviews/{{SLUG}}-goldfish.md` con severidad (BLOCKING / WARN / INFO). Si no hay subagentes frescos, omite solo esta capa. Sin el flag, omite el paso.
-1. Ejecutar la suite relevante del stack (`npm test`, `pytest`, `go test ./...`, etc.).
-2. Ejecutar `bash scripts/validate-all.sh --strict` si el repositorio usa QuinotoSpec como paquete.
-3. Registrar evidencia en `.quinoto-spec/evidence/{ID}/` cuando exista un ID de tarea o fix.
-4. Aplicar `quinotospec-verify-before-done` antes de declarar el cambio terminado.
+0. **Goldfish review (optional, only if `--goldfish`)**: reviewers with clean context (isolated subagents) on the diff + tests of the change: does it meet the tech-spec contract? Does it introduce regressions or edge cases? Writes `.quinoto-spec/reviews/{{SLUG}}-goldfish.md` with severity (BLOCKING / WARN / INFO). If no fresh subagents are available, skip only this layer. Without the flag, skip the step.
+1. Run the relevant stack suite (`npm test`, `pytest`, `go test ./...`, etc.).
+2. Run `bash scripts/validate-all.sh --strict` if the repository uses QuinotoSpec as a package.
+3. Register evidence in `.quinoto-spec/evidence/{ID}/` when a task or fix ID exists.
+4. Apply `quinotospec-verify-before-done` before declaring the change finished.
 
-## Paso 4 — Cierre
+## Step 4 — Closure
 
-1. Actualizar el changelog con `/quinotospec.update-changelog`.
-2. Si el cambio creció más allá de 3 archivos o tocó DB/auth/API, detener y escalar a propuesta formal.
-3. Reportar: archivos tocados, tests ejecutados, evidencia y riesgos residuales.
+1. Update the changelog with `/quinotospec.update-changelog`.
+2. If the change grew beyond 3 files or touched DB/auth/API, stop and escalate to a formal proposal.
+3. Report: files touched, tests run, evidence, and residual risks.
 
-## Reglas
+## Rules
 
-- No crear user stories ni archivos `*_tasks.md` para un track `simple`.
-- No omitir tests ni `verify-before-done`, aunque el cambio sea pequeño.
-- Si aparece una dependencia externa nueva o un cambio de contrato público, escalar a `complex`.
-- La tech-spec debe vivir en `.quinoto-spec/quick-dev/` y no mezclarse con `proposals/`.
+- Don't create user stories or `*_tasks.md` files for a `simple` track.
+- Don't skip tests or `verify-before-done`, even if the change is small.
+- If a new external dependency or public contract change appears, escalate to `complex`.
+- The tech-spec must live in `.quinoto-spec/quick-dev/` and not be mixed with `proposals/`.
 
 
-## Cuando usar
+## When to use
 
-- El `quinotospec-complexity-router` clasificó el cambio como `simple`
-- Cambio de 2-3 archivos en un solo servicio, sin DB, auth ni API pública
-- No hay propuesta activa que cubra el cambio y no se justifica crear una
+- The `quinotospec-complexity-router` classified the change as `simple`
+- 2-3 file change in a single service, no DB, auth, or public API
+- No active proposal covers the change and creating one isn't justified
 
-## Cuando NO usar
+## When NOT to use
 
-- El router devuelve `complex` o `enterprise` -> usar `/quinotospec.create-proposal` (o `/quinotospec.flow`)
-- Cambios de esquema de datos, autenticación, API pública o compliance -> mínimo `complex`
+- The router returns `complex` or `enterprise` -> use `/quinotospec.create-proposal` (or `/quinotospec.flow`)
+- Data schema changes, authentication, public API, or compliance -> minimum `complex`
 
-## Flags opcionales
+## Optional flags
 
-- `--party`: mesa redonda multi-agente sobre el enfoque (desactivado por defecto).
-- `--goldfish`: revisión con subagentes aislados del cambio (desactivado por defecto).
+- `--party`: multi-agent round table on the approach (disabled by default).
+- `--goldfish`: review with isolated subagents of the change (disabled by default).
 
-## Invocación
+## Invocation
 
 ```bash
-@quinotospec.quick-dev "Agregar validación de email en el formulario de contacto"
-@quinotospec.quick-dev --files 2 --services 1 "Cachear la respuesta de /health"
-@quinotospec.quick-dev --party "Elegir estrategia de cache para /health"
-@quinotospec.quick-dev --goldfish --files 3 "Refactor menor del parser"
-@quinotospec.quick-dev --party --goldfish "Cambio de contrato interno de utilidades"
+@quinotospec.quick-dev "Add email validation to the contact form"
+@quinotospec.quick-dev --files 2 --services 1 "Cache the /health response"
+@quinotospec.quick-dev --party "Choose caching strategy for /health"
+@quinotospec.quick-dev --goldfish --files 3 "Minor parser refactor"
+@quinotospec.quick-dev --party --goldfish "Internal utilities contract change"
 ```
 
-## Pasos de Ejecución
+## Execution Steps
 
-### 1. Routing y contexto
-- Ejecutar `python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files {N} --services {N} --json`.
-- Si el track es `complex` o `enterprise`, detener y proponer `/quinotospec.create-proposal`.
-- Leer `.quinoto-spec/discovery/01-stack-profile.md` (stack, comandos de test, convenciones) y `.quinoto-spec/constitution.md` si existe.
-- **Party Mode (opcional, solo si `--party`)**: mesa redonda sobre el enfoque; guarda `.quinoto-spec/quick-dev/...-party.md` e incorpora el consenso. Sin el flag, omite.
+### 1. Routing and context
+- Run `python3 -B agent-dist/skills/quinotospec-complexity-router/router.py --files {N} --services {N} --json`.
+- If the track is `complex` or `enterprise`, stop and propose `/quinotospec.create-proposal`.
+- Read `.quinoto-spec/discovery/01-stack-profile.md` (stack, test commands, conventions) and `.quinoto-spec/constitution.md` if it exists.
+- **Party Mode (optional, only if `--party`)**: round table on the approach; saves `.quinoto-spec/quick-dev/...-party.md` and incorporates consensus. Without the flag, skip.
 
-### 2. Tech-spec ligera
-Crear `.quinoto-spec/quick-dev/YYYYMMDD-hhmm-{slug}.md` con: objetivo, archivos previstos, contrato (entradas/salidas), riesgos, plan de test y evidencia esperada. No reemplaza a una propuesta: es un contrato mínimo y desechable.
+### 2. Lightweight tech-spec
+Create `.quinoto-spec/quick-dev/YYYYMMDD-hhmm-{slug}.md` with: objective, planned files, contract (inputs/outputs), risks, test plan, and expected evidence. It doesn't replace a proposal: it's a minimal, disposable contract.
 
 ### 3. TDD
-Aplicar `quinotospec-tdd`: RED -> GREEN -> REFACTOR, registrando comando y salida de cada fase.
+Apply `quinotospec-tdd`: RED -> GREEN -> REFACTOR, recording command and output for each phase.
 
-### 4. Verificación
-- **Goldfish review (opcional, solo si `--goldfish`)**: revisores con contexto limpio sobre el diff + tests; escribe `.quinoto-spec/reviews/{slug}-goldfish.md` con severidad. Sin el flag, omite.
-- Suite relevante del stack + `bash scripts/validate-all.sh --strict` si el repo usa QuinotoSpec como paquete.
-- Registrar evidencia en `.quinoto-spec/evidence/{ID}/` cuando exista un ID de tarea o fix.
-- Aplicar `quinotospec-verify-before-done` antes de declarar terminado.
+### 4. Verification
+- **Goldfish review (optional, only if `--goldfish`)**: reviewers with clean context on the diff + tests; writes `.quinoto-spec/reviews/{slug}-goldfish.md` with severity. Without the flag, skip.
+- Relevant stack suite + `bash scripts/validate-all.sh --strict` if the repo uses QuinotoSpec as a package.
+- Register evidence in `.quinoto-spec/evidence/{ID}/` when a task or fix ID exists.
+- Apply `quinotospec-verify-before-done` before declaring finished.
 
-### 5. Cierre
-- Actualizar changelog con `/quinotospec.update-changelog`.
-- Si el cambio creció a más de 3 archivos o tocó DB/auth/API, escalar a propuesta formal.
-- Reportar archivos tocados, tests ejecutados, evidencia y riesgos residuales.
+### 5. Closure
+- Update changelog with `/quinotospec.update-changelog`.
+- If the change grew beyond 3 files or touched DB/auth/API, escalate to a formal proposal.
+- Report files touched, tests run, evidence, and residual risks.

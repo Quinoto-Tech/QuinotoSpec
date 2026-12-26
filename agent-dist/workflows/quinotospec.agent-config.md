@@ -1,5 +1,5 @@
 ---
-description: Configuracion 3-layer de agentes — guia la creacion de overrides de equipo y personales sin editar el paquete.
+description: 3-layer agent configuration — guides creation of team and personal overrides without editing the package.
 ---
 
 # Command: agent-config

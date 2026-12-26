@@ -1,88 +1,88 @@
 ---
 name: quinotospec-sprint-plan
-description: Genera el plan de sprint óptimo basado en el estado actual, prioridades y estimaciones
+description: Generates the optimal sprint plan based on current state, priorities and estimates
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.sprint-plan` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.sprint-plan` command delegates here by file.
 
-Este workflow analiza el estado del proyecto y genera una propuesta de Sprint Plan para el equipo.
+This workflow analyzes the project state and generates a Sprint Plan proposal for the team.
 
-**Parámetros Requeridos:**
-- `SPRINT_ID`: Identificador del sprint (ej. `1`)
-
----
-
-## Paso 1 — Validar configuración
-
-1. Verifica que exista `.quinoto-spec/sprints/base-config.yml`. Si no existe → ejecuta `@quinotospec.sprints.init`.
-2. Verifica que exista `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-config.yml`. Si no existe → ejecuta `@quinotospec.sprint.create`.
-3. Lee ambos archivos de configuración.
+**Required Parameters:**
+- `SPRINT_ID`: Sprint identifier (e.g. `1`)
 
 ---
 
-## Paso 2 — Cálculo de capacidad real
+## Step 1 — Validate configuration
 
-Con base en la unión de `base-config.yml` y `sprint-config.yml`:
-
-1. Calcula la capacidad total del sprint:
-   - Si `velocidad_promedio_puntos` tiene valor → usarlo directamente.
-   - Si no → calcular: `sum(disponibilidad de cada miembro) × días hábiles del sprint × factor de carga` (asumir ~5 puntos/día por desarrollador a tiempo completo).
-2. Reporta: *"Capacidad calculada: [N] puntos para [N] semanas con [N] integrantes."*
+1. Verify that `.quinoto-spec/sprints/base-config.yml` exists. If not → run `@quinotospec.sprints.init`.
+2. Verify that `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-config.yml` exists. If not → run `@quinotospec.sprint.create`.
+3. Read both configuration files.
 
 ---
 
-## Paso 3 — Lectura del estado actual
+## Step 2 — Real capacity calculation
 
-- Lee `PROJECT_STATUS.md` si existe.
-- Escanea `.quinoto-spec/proposals/` para identificar todas las propuestas activas y su porcentaje de completitud.
-- Para cada propuesta activa, lista las user stories pendientes y sus tareas con prioridad y estimación.
+Based on the union of `base-config.yml` and `sprint-config.yml`:
 
----
-
-## Paso 4 — Selección de ítems para el sprint
-
-- Prioriza en este orden:
-    1. Tareas de propuestas listadas en `prioridad_propuestas` (en el orden especificado).
-    2. Tareas P1 de propuestas en estado 🟢 (En Curso) no listadas arriba.
-    3. Tareas P1 de propuestas en estado 🟡 (Propuesta) no listadas arriba.
-    4. Tareas P2 si queda capacidad.
-- Respeta las **Dependencias** declaradas en los archivos de tareas.
-- Al asignar tareas, considera el `rol`, `componentes_permitidos` y `componente_owner` de cada integrante del equipo.
-- No exceder la capacidad total calculada en el Paso 2.
+1. Calculate the total sprint capacity:
+   - If `average_velocity_points` has a value → use it directly.
+   - If not → calculate: `sum(each member's availability) × sprint business days × load factor` (assume ~5 points/day per full-time developer).
+2. Report: *"Calculated capacity: [N] points for [N] weeks with [N] team members."*
 
 ---
 
-## Paso 5 — Generación del Sprint Plan
+## Step 3 — Read current state
 
-Genera el archivo `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-plan.md` con el siguiente formato:
+- Read `PROJECT_STATUS.md` if it exists.
+- Scan `.quinoto-spec/proposals/` to identify all active proposals and their completion percentage.
+- For each active proposal, list pending user stories and their tasks with priority and estimate.
+
+---
+
+## Step 4 — Select items for the sprint
+
+- Prioritize in this order:
+    1. Tasks from proposals listed in `proposal_priority` (in the specified order).
+    2. P1 tasks from proposals in 🟢 (In Progress) state not listed above.
+    3. P1 tasks from proposals in 🟡 (Proposed) state not listed above.
+    4. P2 tasks if capacity remains.
+- Respect **Dependencies** declared in task files.
+- When assigning tasks, consider each team member's `role`, `allowed_components` and `component_owner`.
+- Do not exceed the total capacity calculated in Step 2.
+
+---
+
+## Step 5 — Generate Sprint Plan
+
+Generate the file `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-plan.md` with the following format:
 
 ```markdown
-# 🏃 Sprint Plan — {{id_sprint}}: {{nombre_sprint}} ([Fecha inicio] al [Fecha fin])
+# 🏃 Sprint Plan — {{sprint_id}}: {{sprint_name}} ([Start date] to [End date])
 
-**Equipo:** [N] integrantes | **Capacidad total:** [N] puntos | **Puntos comprometidos:** [N] puntos
+**Team:** [N] members | **Total capacity:** [N] points | **Committed points:** [N] points
 
-## 📋 Ítems del Sprint
+## 📋 Sprint Items
 
-| ID | Historia | Tarea | Tipo | Componente | Estimación | Puntos | Asignado a | Propuesta |
+| ID | Story | Task | Type | Component | Estimate | Points | Assigned to | Proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TSK-XXX-001 | US-XXX-001 | [Título] | Backend | [nombre_componente] | M | 3 | [nombre] | [slug] |
+| TSK-XXX-001 | US-XXX-001 | [Title] | Backend | [component_name] | M | 3 | [name] | [slug] |
 
-## 🎯 Objetivo del Sprint
-[Descripción en 1-2 oraciones de qué se espera lograr al finalizar el sprint]
+## 🎯 Sprint Goal
+[1-2 sentence description of what is expected to be achieved by the end of the sprint]
 
-## ⚠️ Riesgos Identificados
-- [Riesgo 1 y mitigación sugerida]
+## ⚠️ Identified Risks
+- [Risk 1 and suggested mitigation]
 ```
 
 ---
 
-## Paso 6 — Actualizar Changelog
+## Step 6 — Update Changelog
 
-Una vez generado el sprint plan, DEBES ejecutar la skill `quinotospec-update-changelog`.
+Once the sprint plan is generated, you MUST execute the `quinotospec-update-changelog` skill.
 
-- **Título de la Acción**: Sprint Plan Generated
-- **Resumen**: Se generó el plan de sprint en `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-plan.md` con [N] tareas, [N] puntos comprometidos de [N] disponibles. Equipo: [N] integrantes.
+- **Action Title**: Sprint Plan Generated
+- **Summary**: Generated sprint plan in `.quinoto-spec/sprints/sprint-{{SPRINT_ID}}/sprint-plan.md` with [N] tasks, [N] committed points out of [N] available. Team: [N] members.
 
 ---
 
-**Próximo paso (opcional):** Si hay propuestas multi-servicio, usar `@quinotospec.distribute` para distribuirlas a los sub-proyectos correspondientes.
+**Next step (optional):** If there are multi-service proposals, use `@quinotospec.distribute` to distribute them to the corresponding sub-projects.

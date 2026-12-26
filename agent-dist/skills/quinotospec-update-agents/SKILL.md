@@ -1,50 +1,50 @@
 ---
 name: quinotospec-update-agents
-description: Genera AGENTS.md dinámicamente desde config.yaml, inventario activo, extensiones y contexto de discovery.
+description: Dynamically generates AGENTS.md from config.yaml, active inventory, extensions and discovery context.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.update-agents` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.update-agents` command delegates here by file.
 
 # Skill: Update Agents
 
-Mantiene el archivo de referencia del proyecto alineado con su configuración real.
+Keeps the project reference file aligned with its actual configuration.
 
-## Pasos
+## Steps
 
-1. Verifica `.quinoto-spec/config.yaml`; si falta, crea uno desde `config-template.yml` y solicita completar los valores del stack.
-2. Lee el registro `.quinoto-spec/extensions/.registry` y el inventario de workflows/skills/rules.
-3. Ejecuta:
+1. Verify `.quinoto-spec/config.yaml`; if missing, create one from `config-template.yml` and request completing the stack values.
+2. Read the registry `.quinoto-spec/extensions/.registry` and the workflows/skills/rules inventory.
+3. Run:
 
 ```bash
 python3 agent-dist/skills/quinotospec-update-agents/update_agents.py \
   --root . --config .quinoto-spec/config.yaml --write
 ```
 
-4. Verifica el resultado:
+4. Verify the result:
 
 ```bash
 python3 agent-dist/skills/quinotospec-update-agents/update_agents.py \
   --root . --config .quinoto-spec/config.yaml --check --json
 ```
 
-5. No edites `AGENTS.md` manualmente; registra la regeneración con `quinotospec-update-changelog`.
+5. Do not edit `AGENTS.md` manually; record the regeneration with `quinotospec-update-changelog`.
 
-## Errores
+## Errors
 
-- Placeholder sin resolver: corrige `config.yaml` y vuelve a ejecutar.
-- Config ausente o inválida: no generes un archivo parcial.
-- Cambio en inventory/extensions: vuelve a ejecutar el comando.
+- Unresolved placeholder: fix `config.yaml` and re-run.
+- Missing or invalid config: do not generate a partial file.
+- Change in inventory/extensions: re-run the command.
 
 
-## Fuentes
+## Sources
 
 1. `.quinoto-spec/config.yaml`.
-2. Workflows y skills disponibles en el inventario.
+2. Available workflows and skills in the inventory.
 3. `.quinoto-spec/extensions/.registry`.
-4. Contexto de discovery, cuando exista.
+4. Discovery context, when available.
 5. `agent-dist/templates/AGENTS-template.md`.
 
-## Uso
+## Usage
 
 ```bash
 python3 agent-dist/skills/quinotospec-update-agents/update_agents.py \
@@ -54,12 +54,12 @@ python3 agent-dist/skills/quinotospec-update-agents/update_agents.py \
   --root . --config .quinoto-spec/config.yaml --check --json
 ```
 
-Usa `--inventory-root` cuando el inventario se encuentre en otro root y `--state-root` para leer extensiones del proyecto destino. El generador escribe atómicamente, conserva el archivo si no cambia y falla ante placeholders sin resolver.
+Use `--inventory-root` when the inventory is at a different root and `--state-root` to read extensions from the target project. The generator writes atomically, preserves the file if unchanged and fails on unresolved placeholders.
 
-## Reglas
+## Rules
 
-- No editar el `AGENTS.md` generado manualmente.
-- `config.yaml` es la fuente de proyecto; el template solo define estructura.
-- Las extensiones se incluyen desde el registro, no desde paths arbitrarios.
-- Regenerar después de init, cambiar stack, activar workflows o instalar/remover extensiones.
-- Verificar con `--check` antes de cerrar una tarea.
+- Do not edit the generated `AGENTS.md` manually.
+- `config.yaml` is the project source; the template only defines structure.
+- Extensions are included from the registry, not from arbitrary paths.
+- Regenerate after init, stack changes, activating workflows or installing/removing extensions.
+- Verify with `--check` before closing a task.

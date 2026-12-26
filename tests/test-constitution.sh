@@ -21,7 +21,7 @@ for file in "$TEMPLATE" "$WORKFLOW" "$SKILL"; do
     fi
 done
 
-if grep -q "Principios Fundamentales" "$TEMPLATE" && grep -q "Restricciones Adicionales" "$TEMPLATE" && grep -q "Quality Gates" "$TEMPLATE" && grep -q "Gobernanza" "$TEMPLATE"; then
+if grep -q "Fundamental Principles" "$TEMPLATE" && grep -q "Additional Constraints" "$TEMPLATE" && grep -q "Quality Gates" "$TEMPLATE" && grep -q "Governance" "$TEMPLATE"; then
     pass "constitution template sections"
 else
     fail "constitution template sections incomplete"
@@ -33,7 +33,7 @@ else
     fail "constitution template placeholders invalid"
 fi
 
-if grep -q "discovery/01-stack-profile" "$SKILL" && grep -Eq "reglas.*globales|globales.*reglas" "$SKILL" && grep -q "aprobación explícita" "$SKILL"; then
+if grep -q "discovery/01-stack-profile" "$SKILL" && grep -Eq "global rules|rules.*global" "$SKILL" && grep -q "explicit approval" "$SKILL"; then
     pass "constitution workflow gates"
 else
     fail "constitution workflow gates incomplete"

@@ -1,254 +1,254 @@
 ---
 name: quinotospec-party-mode
-description: Mesa redonda multi-agente — los agentes discuten, debaten y colaboran en caracter sobre un tema
+description: Multi-agent round table — agents discuss, debate, and collaborate in character on a topic
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.party-mode` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.party-mode` command delegates here by file.
 
 # Skill: Party Mode
 
-Reune a los agentes especializados de QuinotoSpec en una mesa redonda para discutir un tema desde multiples perspectivas. Los agentes interactuan en caracter — debaten, desafian, construyen sobre las ideas de otros, y llegan a conclusiones mas robustas que cualquier agente individual.
+Gathers QuinotoSpec's specialized agents at a round table to discuss a topic from multiple perspectives. Agents interact in character — they debate, challenge, build on each other's ideas, and reach more robust conclusions than any individual agent.
 
-**Dos modos de ejecucion:**
-- **Voiced by Orchestrator** (default): El agente principal voicea 2-4 agentes en un intercambio fluido. Rapido, conversacional.
-- **Spawned Subagents** (`--subagents`): Subagentes genuinamente independientes. Para analisis profundo y revisiones honestas.
-
----
-
-## Parametros
-
-| Parametro | Requerido | Descripcion |
-|-----------|-----------|-------------|
-| `TOPIC` | Si | El tema o pregunta a discutir |
-| `--agents <lista>` | No | Agentes a incluir (separados por coma). Default: los mas relevantes |
-| `--rounds <N>` | No | Numero de rondas de discusion (default: 3) |
-| `--subagents` | No | Usar subagentes independientes en lugar de voicing |
-| `--focus <aspecto>` | No | Enfocar la discusion en un aspecto especifico |
-| `--output <path>` | No | Guardar la transcripcion (default: mostrar en consola) |
+**Two execution modes:**
+- **Voiced by Orchestrator** (default): The main agent voices 2-4 agents in a fluid exchange. Fast, conversational.
+- **Spawned Subagents** (`--subagents`): Genuinely independent subagents. For deep analysis and honest reviews.
 
 ---
 
-## Paso 0 — Resolver el Roster
+## Parameters
 
-1. Escanear `agent-dist/agents/` (o `.quinoto-spec/agents/` si existe override) para listar agentes disponibles.
-2. Leer el frontmatter de cada agente: `name`, `specialization`, `trigger_workflows`.
-3. Si se paso `--agents`, filtrar solo esos. Validar que existan.
-4. Si NO se paso `--agents`:
-   - Analizar el `TOPIC` para inferir que especialidades son relevantes.
-   - Seleccionar 2-4 agentes cuyas especialidades cubran el tema.
-   - Mostrar la seleccion: `Agentes seleccionados: Architect (diseno), Security Auditor (vulnerabilidades), Test Writer (cobertura).`
-   - Preguntar confirmacion. El usuario puede agregar/quitar agentes.
-
----
-
-## Paso 1 — Definir el Contexto
-
-1. Si el proyecto tiene `.quinoto-spec/`, leer contexto relevante:
-   - `.quinoto-spec/discovery/` para stack y arquitectura
-   - `.quinoto-spec/specs/` para requerimientos actuales
-   - `.quinoto-spec/proposals/` activas para iniciativas en curso
-2. Construir un resumen de contexto que se compartira con todos los agentes.
-3. Si `--focus`, agregar el aspecto especifico al contexto.
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `TOPIC` | Yes | The topic or question to discuss |
+| `--agents <list>` | No | Agents to include (comma-separated). Default: most relevant |
+| `--rounds <N>` | No | Number of discussion rounds (default: 3) |
+| `--subagents` | No | Use independent subagents instead of voicing |
+| `--focus <aspect>` | No | Focus the discussion on a specific aspect |
+| `--output <path>` | No | Save the transcript (default: display in console) |
 
 ---
 
-## Paso 2 — Ejecutar la Mesa Redonda
+## Step 0 — Resolve the Roster
 
-### Modo Voiced by Orchestrator (default)
+1. Scan `agent-dist/agents/` (or `.quinoto-spec/agents/` if an override exists) to list available agents.
+2. Read each agent's frontmatter: `name`, `specialization`, `trigger_workflows`.
+3. If `--agents` was passed, filter only those. Validate they exist.
+4. If `--agents` was NOT passed:
+   - Analyze the `TOPIC` to infer which specialties are relevant.
+   - Select 2-4 agents whose specialties cover the topic.
+   - Show the selection: `Selected agents: Architect (design), Security Auditor (vulnerabilities), Test Writer (coverage).`
+   - Ask for confirmation. The user can add/remove agents.
 
-El agente principal (orquestador) ejecuta las rondas voiceando a cada agente en caracter.
+---
 
-**Reglas del orquestador:**
+## Step 1 — Define the Context
 
-1. **Nunca romper la 4ta pared** — No decir "ahora habla el Architect". Solo cambiar de voz.
-2. **Turnos cortos** — 2-4 oraciones por intervencion. Esto es una conversacion, no reportes.
-3. **Las personas chocan** — Si todos estan de acuerdo, el orquestador DEBE inyectar un punto de vista contrarian. El consenso prematuro es failure mode.
-4. **Construir sobre ideas** — Cada agente puede referenciar lo que otro dijo: "El Architect tiene razon sobre la latencia, pero esta subestimando el costo de mantenimiento..."
+1. If the project has `.quinoto-spec/`, read relevant context:
+   - `.quinoto-spec/discovery/` for stack and architecture
+   - `.quinoto-spec/specs/` for current requirements
+   - Active `.quinoto-spec/proposals/` for ongoing initiatives
+2. Build a context summary to share with all agents.
+3. If `--focus`, add the specific aspect to the context.
+
+---
+
+## Step 2 — Execute the Round Table
+
+### Voiced by Orchestrator Mode (default)
+
+The main agent (orchestrator) executes the rounds by voicing each agent in character.
+
+**Orchestrator rules:**
+
+1. **Never break the 4th wall** — Don't say "now the Architect speaks." Just change voice.
+2. **Short turns** — 2-4 sentences per intervention. This is a conversation, not reports.
+3. **People clash** — If everyone agrees, the orchestrator MUST inject a contrarian viewpoint. Premature consensus is a failure mode.
+4. **Build on ideas** — Each agent can reference what another said: "The Architect is right about latency, but is underestimating maintenance cost..."
 5. **Health monitoring**:
-   - Si todos estan de acuerdo por 2 turnos seguidos → inyectar perspectiva contrarian
-   - Si la discusion va en circulos → nombrar el impasse y sugerir siguiente paso
-   - Si un agente domina → dar turno a los que no han hablado
-6. **El usuario dirige** — El usuario puede interrumpir en cualquier momento:
-   - "Security Auditor, ¿que opinas de eso?"
-   - "Trae al Test Writer"
-   - "Profundicen en ese punto"
-   - "Siguiente tema"
+   - If everyone agrees for 2 consecutive turns → inject contrarian perspective
+   - If the discussion goes in circles → name the impasse and suggest next step
+   - If one agent dominates → give turns to those who haven't spoken
+6. **The user directs** — The user can interrupt at any time:
+   - "Security Auditor, what do you think about that?"
+   - "Bring in the Test Writer"
+   - "Dig deeper into that point"
+   - "Next topic"
 
-**Formato de cada intervencion:**
+**Format for each intervention:**
 
 ```
-🛡️ **Security Auditor:** El endpoint POST /api/users no valida el Content-Type. Un atacante podria enviar XML y explotar el parser. Recomiendo agregar validacion estricta y un WAF.
+🛡️ **Security Auditor:** The POST /api/users endpoint doesn't validate Content-Type. An attacker could send XML and exploit the parser. I recommend adding strict validation and a WAF.
 
-🏗️ **Architect:** Coincido con el riesgo, pero agregar un WAF ahora es prematuro. Primero validemos los inputs en la capa de middleware. Si el trafico crece, ahi evaluamos WAF.
+🏗️ **Architect:** I agree with the risk, but adding a WAF now is premature. Let's first validate inputs at the middleware layer. If traffic grows, then we evaluate WAF.
 ```
 
-**Estructura de rondas:**
+**Round structure:**
 
-| Ronda | Objetivo | Dinamica |
-|-------|----------|----------|
-| **Ronda 1 — Perspectivas** | Cada agente da su vision inicial del tema | 1 intervencion por agente |
-| **Ronda 2 — Debate** | Los agentes reaccionan a las perspectivas de otros | 2-3 intervenciones totales, enfoque en puntos de friccion |
-| **Ronda 3 — Sintesis** | Los agentes convergen en recomendaciones accionables | 1 intervencion final por agente, enfocada en "que hacer" |
+| Round | Objective | Dynamic |
+|-------|-----------|---------|
+| **Round 1 — Perspectives** | Each agent gives their initial view of the topic | 1 intervention per agent |
+| **Round 2 — Debate** | Agents react to each other's perspectives | 2-3 total interventions, focus on friction points |
+| **Round 3 — Synthesis** | Agents converge on actionable recommendations | 1 final intervention per agent, focused on "what to do" |
 
-Si `--rounds` es diferente, ajustar la estructura.
+If `--rounds` is different, adjust the structure.
 
-### Modo Spawned Subagents (`--subagents`)
+### Spawned Subagents Mode (`--subagents`)
 
-Para analisis profundo y revisiones honestas. Cada agente es un subagente independiente con contexto aislado.
+For deep analysis and honest reviews. Each agent is an independent subagent with isolated context.
 
-1. **Primera ronda — Independiente:**
-   - Spawnear un subagente por cada agente seleccionado, EN PARALELO.
-   - Cada subagente recibe:
-     - Su definicion de personalidad y especializacion
-     - El contexto del proyecto
-     - El TOPIC y `--focus` si aplica
-     - Instruccion: "Da tu perspectiva inicial sobre este tema, en caracter."
-   - Recolectar todas las respuestas.
+1. **First round — Independent:**
+   - Spawn one subagent per selected agent, IN PARALLEL.
+   - Each subagent receives:
+     - Their personality and specialization definition
+     - The project context
+     - The TOPIC and `--focus` if applicable
+     - Instruction: "Give your initial perspective on this topic, in character."
+   - Collect all responses.
 
-2. **Segunda ronda — Reaccion:**
-   - Spawnear subagentes SECUENCIALMENTE (necesitan ver lo que otros dijeron).
-   - Cada subagente recibe las perspectivas de la ronda 1.
-   - Instruccion: "Reacciona a lo que dijeron los otros agentes. ¿Donde coincidis? ¿Donde discrepas? ¿Que faltó?"
+2. **Second round — Reaction:**
+   - Spawn subagents SEQUENTIALLY (they need to see what others said).
+   - Each subagent receives the Round 1 perspectives.
+   - Instruction: "React to what the other agents said. Where do you agree? Where do you disagree? What's missing?"
 
-3. **Tercera ronda — Sintesis:**
-   - Spawnear subagentes en PARALELO con todas las intervenciones previas.
-   - Instruccion: "Basado en toda la discusion, ¿cual es tu recomendacion final? Se especifico y accionable."
+3. **Third round — Synthesis:**
+   - Spawn subagents in PARALLEL with all previous interventions.
+   - Instruction: "Based on the entire discussion, what is your final recommendation? Be specific and actionable."
 
 ---
 
-## Paso 2b — Alineación de Decisiones (Grill, adaptativa)
+## Step 2b — Decision Alignment (Grill, adaptive)
 
-Después de las rondas de debate y antes de ofrecer una acción posterior, alinea con el usuario las decisiones importantes que sigan abiertas. Esta fase es predeterminada y adaptativa; si no hay decisiones importantes pendientes, anúncialo y continúa sin interrogar.
+After the debate rounds and before offering a post-action, align with the user on important decisions that remain open. This phase is default and adaptive; if there are no important pending decisions, announce it and continue without interrogation.
 
-1. Revisa el contexto compartido y la discusión. Clasifica los hallazgos como:
-   - **Hechos:** respaldados por Discovery, specs, propuestas, código, tests o documentación; cita la fuente cuando esté disponible.
-   - **Decisiones del usuario:** elecciones explícitas hechas durante esta sesión.
-   - **Supuestos/recomendaciones:** propuestas de agentes que todavía no son decisiones aprobadas.
-   - **Disenso y preguntas abiertas:** alternativas aún viables, incógnitas y dependencias.
-2. No preguntes al usuario por hechos que el agente pueda investigar en el repo o en documentación accesible. Si un hecho requiere una investigación más profunda, hazla primero; si no puede verificarse, decláralo como desconocido en vez de convertirlo en una pregunta de preferencia.
-3. Construye un árbol de decisiones. Pregunta solo por decisiones que cambien el resultado. Resuelve primero la decisión pendiente de la que dependen las demás; después de cada respuesta, actualiza el árbol.
-4. Haz **una decisión por turno** y espera la respuesta antes de formular la siguiente. Cada pregunta debe ser concreta, ofrecer alternativas reales y terminar con una recomendación razonada que explique el trade-off. El usuario puede aceptar, elegir otra opción, proponer una propia o posponer.
-5. El panel puede argumentar y recomendar, incluso discrepar del usuario con razones, pero **el consenso de agentes no decide por el usuario**. Mantén visibles los disensos relevantes; no los borres para forzar unanimidad.
-6. Si un usuario deja una decisión abierta, etiquétala como provisional/bloqueada en el ledger. Si una respuesta exige prototipo, medición o evidencia externa, detén esa rama y recomienda el experimento; no sigas adivinando ni amplíes preguntas de baja fidelidad.
-7. Con `--no-grill`, omite solo esta fase de preguntas y conserva en la síntesis las decisiones abiertas y los supuestos. La opción no convierte recomendaciones en decisiones confirmadas.
-8. Al cerrar la alineación, presenta un ledger compacto: decisión y respuesta, motivo, estado (confirmada/provisional), hechos con fuente, supuestos, no-objetivos y disensos pendientes. Antes de iniciar una acción downstream (por ejemplo, crear o modificar una propuesta), espera confirmación explícita del usuario sobre ese entendimiento.
-9. Si el tema no contiene decisiones consecuentes abiertas, dilo (“sin decisiones importantes pendientes”) y no fuerces preguntas.
-10. `--yes` puede omitir confirmaciones operativas como validar el roster o el destino de salida, pero **nunca** puede responder decisiones humanas ni omitir la confirmación de entendimiento. Los permisos/herramientas del runtime siguen aplicando.
+1. Review the shared context and discussion. Classify findings as:
+   - **Facts:** backed by Discovery, specs, proposals, code, tests, or documentation; cite the source when available.
+   - **User decisions:** explicit choices made during this session.
+   - **Assumptions/recommendations:** agent proposals that aren't yet approved decisions.
+   - **Dissent and open questions:** still-viable alternatives, unknowns, and dependencies.
+2. Don't ask the user about facts the agent can investigate in the repo or accessible documentation. If a fact requires deeper investigation, do it first; if it can't be verified, declare it as unknown rather than turning it into a preference question.
+3. Build a decision tree. Only ask about decisions that change the outcome. Resolve the pending decision that others depend on first; after each answer, update the tree.
+4. Make **one decision per turn** and wait for the response before asking the next. Each question must be concrete, offer real alternatives, and end with a reasoned recommendation explaining the trade-off. The user can accept, choose another option, propose their own, or postpone.
+5. The panel can argue and recommend, even disagree with the user with reasons, but **agent consensus doesn't decide for the user**. Keep relevant dissents visible; don't erase them to force unanimity.
+6. If a user leaves a decision open, label it as provisional/blocked in the ledger. If an answer requires a prototype, measurement, or external evidence, stop that branch and recommend the experiment; don't keep guessing or expand low-fidelity questions.
+7. With `--no-grill`, skip only this question phase and keep open decisions and assumptions in the synthesis. The option doesn't turn recommendations into confirmed decisions.
+8. When closing the alignment, present a compact ledger: decision and response, rationale, status (confirmed/provisional), facts with source, assumptions, non-goals, and pending dissents. Before starting a downstream action (e.g., creating or modifying a proposal), wait for explicit user confirmation of that understanding.
+9. If the topic has no consequential open decisions, say so ("no important pending decisions") and don't force questions.
+10. `--yes` can skip operational confirmations like validating the roster or output destination, but **never** can answer human decisions or skip the understanding confirmation. Runtime permissions/tools still apply.
 
-Cuando Party Mode se ejecute desde `create-proposal --party`, devuelve las decisiones confirmadas en un ledger reutilizable. Create Proposal debe incorporarlo y no volver a preguntarlo, salvo que surja evidencia contradictoria nueva.
+When Party Mode runs from `create-proposal --party`, it returns the confirmed decisions in a reusable ledger. Create Proposal should incorporate it and not ask again, unless new contradictory evidence arises.
 
 ---
 
-## Paso 3 — Sintesis y Conclusiones
+## Step 3 — Synthesis and Conclusions
 
-Despues de las rondas:
+After the rounds:
 
-1. **Destilar temas clave:**
-   - Puntos de consenso (todos coincidieron)
-   - Puntos de disenso (donde hubo friccion productiva)
-   - Recomendaciones accionables (que hacer concreto)
-   - Hechos relevantes con sus fuentes
-   - Decisiones del usuario confirmadas, separadas de recomendaciones/supuestos
-   - Supuestos, no-objetivos y decisiones aún abiertas
+1. **Distill key themes:**
+   - Consensus points (everyone agreed)
+   - Dissent points (where there was productive friction)
+   - Actionable recommendations (what to do concretely)
+   - Relevant facts with their sources
+   - Confirmed user decisions, separated from recommendations/assumptions
+   - Assumptions, non-goals, and still-open decisions
 
-2. **Formato de salida:**
+2. **Output format:**
 
 ```markdown
 # Party Mode: {{TOPIC}}
 
-**Fecha:** {{DATE}}
-**Agentes:** {{LISTA}}
-**Modo:** {{VOICED | SPAWNED}}
-**Rondas:** {{N}}
+**Date:** {{DATE}}
+**Agents:** {{LIST}}
+**Mode:** {{VOICED | SPAWNED}}
+**Rounds:** {{N}}
 
 ---
 
-## Resumen de la Discusion
+## Discussion Summary
 
-### Puntos de Consenso
+### Consensus Points
 - ...
-### Puntos de Disenso
+### Dissent Points
 - ...
-### Recomendaciones Accionables
+### Actionable Recommendations
 - [ ] ...
 - [ ] ...
 
-### Ledger de Decisiones
-| Decisión | Respuesta | Motivo | Estado |
+### Decision Ledger
+| Decision | Response | Rationale | Status |
 |---|---|---|---|
-| ... | ... | ... | Confirmada / Provisional |
+| ... | ... | ... | Confirmed / Provisional |
 
-### Hechos y Supuestos
-- **Hecho (fuente):** ...
-- **Supuesto/no-objetivo:** ...
-
----
-
-## Transcripcion
-
-{{TRANSCRIPCION_COMPLETA}}
-```
-
-3. Si `--output`, guardar en el path especificado.
-4. Si no, mostrar en consola y preguntar si guardar.
+### Facts and Assumptions
+- **Fact (source):** ...
+- **Assumption/non-goal:** ...
 
 ---
 
-## Paso 4 — Integracion con QuinotoSpec
+## Transcript
 
-Despues de la mesa redonda, ofrecer acciones:
-
-```
-¿Que queres hacer con estas conclusiones?
-
-1. Crear propuesta (@quinotospec.create-proposal)
-2. Agregar a proposal existente
-3. Crear RFC (@quinotospec.create-rfc)
-4. Guardar y continuar despues
-5. Nada, solo fue exploratorio
+{{FULL_TRANSCRIPT}}
 ```
 
-Antes de ejecutar una opción que cree o modifique artefactos, muestra el ledger final y espera confirmación explícita. Si la opción elegida es Create Proposal, transfiere el ledger y los disensos relevantes como contexto; no conviertas recomendaciones en aprobación ni vuelvas a preguntar decisiones ya confirmadas.
+3. If `--output`, save to the specified path.
+4. If not, display in console and ask whether to save.
 
 ---
 
-## Paso 5 — Changelog (OBLIGATORIO)
+## Step 4 — Integration with QuinotoSpec
 
-Ejecutar skill `quinotospec-update-changelog`:
-- **Titulo de la Accion**: Party Mode: {{TOPIC_TRUNCADO}}
-- **Resumen**: Mesa redonda con {{N}} agentes ({{LISTA}}) sobre "{{TOPIC}}". Modo: {{MODE}}. {{M}} recomendaciones accionables generadas.
+After the round table, offer actions:
+
+```
+What would you like to do with these conclusions?
+
+1. Create proposal (@quinotospec.create-proposal)
+2. Add to existing proposal
+3. Create RFC (@quinotospec.create-rfc)
+4. Save and continue later
+5. Nothing, it was just exploratory
+```
+
+Before executing an option that creates or modifies artifacts, show the final ledger and wait for explicit confirmation. If the chosen option is Create Proposal, transfer the ledger and relevant dissents as context; don't turn recommendations into approval or re-ask already confirmed decisions.
+
+---
+
+## Step 5 — Changelog (MANDATORY)
+
+Run the `quinotospec-update-changelog` skill:
+- **Action Title**: Party Mode: {{TOPIC_TRUNCATED}}
+- **Summary**: Round table with {{N}} agents ({{LIST}}) on "{{TOPIC}}". Mode: {{MODE}}. {{M}} actionable recommendations generated.
 
 ---
 
 ## Flags
 
-| Flag | Descripcion |
+| Flag | Description |
 |------|-------------|
-| `--agents <lista>` | Agentes especificos separados por coma |
-| `--rounds <N>` | Numero de rondas (default: 3) |
-| `--subagents` | Usar subagentes independientes |
-| `--focus <aspecto>` | Enfocar en un aspecto especifico |
-| `--output <path>` | Guardar transcripcion en archivo |
-| `--no-grill` | Omitir la fase adaptativa de preguntas; registrar decisiones abiertas/supuestos en la síntesis |
-| `--yes` | Saltar confirmaciones operativas; nunca decisiones humanas ni confirmación de entendimiento |
+| `--agents <list>` | Specific comma-separated agents |
+| `--rounds <N>` | Number of rounds (default: 3) |
+| `--subagents` | Use independent subagents |
+| `--focus <aspect>` | Focus on a specific aspect |
+| `--output <path>` | Save transcript to file |
+| `--no-grill` | Skip the adaptive question phase; record open decisions/assumptions in the synthesis |
+| `--yes` | Skip operational confirmations; never human decisions or understanding confirmation |
 
 ---
 
-## Ejemplos
+## Examples
 
 ```
-# Discusion abierta sobre un tema
-@quinotospec.party-mode "¿Monolito o microservicios para el nuevo modulo de pagos?"
+# Open discussion on a topic
+@quinotospec.party-mode "Monolith or microservices for the new payments module?"
 
-# Con agentes especificos
-@quinotospec.party-mode "¿Como mejorar la seguridad del API?" --agents security-auditor,architect,devops-engineer
+# With specific agents
+@quinotospec.party-mode "How to improve API security?" --agents security-auditor,architect,devops-engineer
 
-# Analisis profundo con subagentes independientes
-@quinotospec.party-mode "¿Es viable migrar a Rust?" --subagents --rounds 4
+# Deep analysis with independent subagents
+@quinotospec.party-mode "Is migrating to Rust viable?" --subagents --rounds 4
 
-# Enfocado en un aspecto
-@quinotospec.party-mode "Revisar la arquitectura actual" --focus "escalabilidad y puntos de falla"
+# Focused on an aspect
+@quinotospec.party-mode "Review current architecture" --focus "scalability and failure points"
 
-# Guardar resultado
-@quinotospec.party-mode "Estrategia de testing" --output .quinoto-spec/party-mode/testing-strategy.md
+# Save result
+@quinotospec.party-mode "Testing strategy" --output .quinoto-spec/party-mode/testing-strategy.md
 ```

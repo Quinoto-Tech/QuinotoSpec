@@ -1,25 +1,25 @@
 ---
 name: Delta Spec Template
-description: Template para generar archivos delta-spec con secciones ADDED/MODIFIED/REMOVED/RENAMED
+description: Template to generate delta-spec files with ADDED/MODIFIED/REMOVED/RENAMED sections
 ---
 
 # Delta Spec: {{DOMAIN}} — {{PROPOSAL_SLUG}}
 
 **Contract Version:** 1
 **Proposal ID:** {{PROPOSAL_ID}}
-**Propuesta:** {{PROPOSAL_NAME}}
-**Prefijo:** {{PREFIX}}
-**Fecha de Creación:** {{DATE}}
-**Estado:** proposed
+**Proposal:** {{PROPOSAL_NAME}}
+**Prefix:** {{PREFIX}}
+**Creation Date:** {{DATE}}
+**Status:** proposed
 
 ---
 
 ## ADDED Requirements
 
 <!--
-  Nuevos requerimientos que esta propuesta introduce.
-  Usa SHALL/MUST para requisitos normativos, SHOULD para recomendaciones.
-  GIVEN/WHEN/THEN es opcional.
+  New requirements that this proposal introduces.
+  Use SHALL/MUST for normative requirements, SHOULD for recommendations.
+  GIVEN/WHEN/THEN is optional.
 -->
 
 ### Requirement: {{REQUIREMENT_NAME}}
@@ -35,9 +35,9 @@ The system SHALL {{requirement}}.
 ## MODIFIED Requirements
 
 <!--
-  Requerimientos existentes que cambian.
-  Inclui siempre Was: (texto anterior) y Reason: (motivo del cambio).
-  Si no existe specs/ aun, esta seccion queda vacia.
+  Existing requirements that change.
+  Always include Was: (previous text) and Reason: (reason for change).
+  If specs/ does not exist yet, this section remains empty.
 -->
 
 ### Requirement: {{REQUIREMENT_NAME}}
@@ -51,8 +51,8 @@ The system SHALL {{requirement}}.
 ## REMOVED Requirements
 
 <!--
-  Requerimientos que se eliminan.
-  Inclui siempre Reason: (motivo) y Migration: (como manejar la eliminacion).
+  Requirements that are being removed.
+  Always include Reason: (reason) and Migration: (how to handle the removal).
 -->
 
 ### Requirement: {{REQUIREMENT_NAME}}
@@ -64,7 +64,7 @@ The system SHALL {{requirement}}.
 ## RENAMED Requirements
 
 <!--
-  Requerimientos cuyo nombre cambia (el contenido puede cambiar tambien via MODIFIED).
+  Requirements whose name changes (content may also change via MODIFIED).
 -->
 
 ### Requirement: {{OLD_NAME}} → {{NEW_NAME}}
@@ -74,22 +74,22 @@ The system SHALL {{requirement}}.
 
 ## Usage Notes
 
-### Formato de Requerimientos
-- `SHALL` / `MUST`: obligatorio, normativo
-- `SHOULD`: recomendacion fuerte
-- `MAY`: opcional, a discrecion
+### Requirement Format
+- `SHALL` / `MUST`: mandatory, normative
+- `SHOULD`: strong recommendation
+- `MAY`: optional, at discretion
 
-### Escenarios GIVEN/WHEN/THEN
-- Opcionales. Si el usuario no los pide, no los fuerces.
-- Si se incluyen, cada `### Requirement:` puede tener 1+ escenarios.
-- Un escenario prueba UN solo comportamiento.
+### GIVEN/WHEN/THEN Scenarios
+- Optional. If the user does not request them, do not force them.
+- If included, each `### Requirement:` can have 1+ scenarios.
+- A scenario tests ONE behavior only.
 
-### Reglas de Bloque
-- Cada `### Requirement: {{name}}` es un bloque atomico.
-- El engine de merge opera a nivel de bloque (busca por nombre exacto).
-- MODIFIED reemplaza el bloque completo.
-- REMOVED elimina el bloque completo.
+### Block Rules
+- Each `### Requirement: {{name}}` is an atomic block.
+- The merge engine operates at the block level (searches by exact name).
+- MODIFIED replaces the entire block.
+- REMOVED deletes the entire block.
 
-### Sin Cambios en un Dominio
-- Si un dominio no tiene cambios, no crear archivo spec para ese dominio.
-- Solo crear `delta-specs/<dominio>/spec.md` si hay al menos un ADDED, MODIFIED, REMOVED o RENAMED.
+### No Changes in a Domain
+- If a domain has no changes, do not create a spec file for that domain.
+- Only create `delta-specs/<domain>/spec.md` if there is at least one ADDED, MODIFIED, REMOVED, or RENAMED.

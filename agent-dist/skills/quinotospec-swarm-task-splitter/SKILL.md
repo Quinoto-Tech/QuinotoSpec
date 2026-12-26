@@ -1,59 +1,59 @@
 ---
 name: quinotospec-swarm-task-splitter
-description: Divide tareas masivas en chunks paralelizables para ejecución en paralelo
+description: Splits massive tasks into parallelizable chunks for parallel execution
 ---
 
 # Skill: Quinotospec Swarm Task Splitter
 
-Divide una tarea masiva en unidades independientes que pueden ejecutarse en paralelo.
+Splits a massive task into independent units that can be executed in parallel.
 
-## Entrada
+## Input
 
-Recibe:
-- Descripción de la tarea masiva
-- Límite opcional de chunks (`--limit`, default: 5)
-- flags: `--dry-run` para solo mostrar división sin ejecutar
+Receives:
+- Description of the massive task
+- Optional chunk limit (`--limit`, default: 5)
+- flags: `--dry-run` to only show the split without executing
 
-## Algoritmo de División
+## Splitting Algorithm
 
-### Paso 1 — Análisis de Tarea
+### Step 1 — Task Analysis
 
-1. Lee el contexto del proyecto (discovery, tareas existentes)
-2. Analiza la descripción de la tarea
-3. Determina si es paralelizable o secuencial
+1. Read project context (discovery, existing tasks)
+2. Analyze the task description
+3. Determine if it is parallelizable or sequential
 
-### Paso 2 — Criterios de Paralelización
+### Step 2 — Parallelization Criteria
 
-Una tarea ES paralelizable si:
-- Los chunks son independientes entre sí
-- No hay dependencias de estado compartido
-- Cada chunk puede ejecutarse sin esperar resultado de otro
+A task IS parallelizable if:
+- Chunks are independent of each other
+- There are no shared state dependencies
+- Each chunk can run without waiting for another's result
 
-Una tarea es SECUENCIAL si:
-- Hay dependencias entre chunks
-- Requiere estado acumulado
-- El orden afecta el resultado
+A task is SEQUENTIAL if:
+- There are dependencies between chunks
+- It requires accumulated state
+- Order affects the result
 
-### Paso 3 — Generación de Chunks
+### Step 3 — Chunk Generation
 
-1. Identifica subtareas independientes
-2. Asigna un ID único a cada chunk: `SWARM-001`, `SWARM-002`, etc.
-3. Define el tipo de tarea para cada chunk:
-   - Código → implementación
-   - Revisión → revisión
-   - Análisis → análisis
-   - General → tarea simple
+1. Identify independent subtasks
+2. Assign a unique ID to each chunk: `SWARM-001`, `SWARM-002`, etc.
+3. Define the task type for each chunk:
+   - Code → implementation
+   - Review → review
+   - Analysis → analysis
+   - General → simple task
 
-### Paso 4 — Validación de Independencia
+### Step 4 — Independence Validation
 
-Para cada chunk, verificar:
-- ✅ No depende de output de otro chunk
-- ✅ No modifica estado compartido sin coordinación
-- ✅ Puede ejecutarse en cualquier orden
+For each chunk, verify:
+- ✅ Does not depend on another chunk's output
+- ✅ Does not modify shared state without coordination
+- ✅ Can be executed in any order
 
 ## Output
 
-Genera `.quinoto-spec/swarm/chunks.json`:
+Generates `.quinoto-spec/swarm/chunks.json`:
 
 ```json
 {
@@ -64,15 +64,15 @@ Genera `.quinoto-spec/swarm/chunks.json`:
   "chunks": [
     {
       "id": "SWARM-001",
-      "description": "Implementar función de validación de email",
-      "type": "implementación",
+      "description": "Implement email validation function",
+      "type": "implementation",
       "dependencies": [],
       "estimated_time": "10min"
     },
     {
       "id": "SWARM-002", 
-      "description": "Crear tests unitarios para validación",
-      "type": "implementación",
+      "description": "Create unit tests for validation",
+      "type": "implementation",
       "dependencies": ["SWARM-001"],
       "estimated_time": "5min"
     },
@@ -83,21 +83,21 @@ Genera `.quinoto-spec/swarm/chunks.json`:
 
 ## Flags
 
-| Flag | Descripción |
+| Flag | Description |
 |------|-------------|
-| `--limit N` | Límite máximo de chunks (default: 5) |
-| `--dry-run` | Solo mostrar división, no ejecutar |
-| `--force` | Forzar paralelización aunque no sea óptimo |
+| `--limit N` | Maximum chunk limit (default: 5) |
+| `--dry-run` | Only show split, do not execute |
+| `--force` | Force parallelization even if not optimal |
 
-## Manejo de Errores
+## Error Handling
 
-- Si tarea no es paralelizable → retornar con `strategy: "sequential"` y recomendar `@quinotospec.apply`
-- Si más de 10 chunks → preguntar al usuario si desea continuar
-- Si hay dependencias entre chunks → marcar con `dependencies: ["CHUNK_ID"]` para ejecución secuencial
+- If task is not parallelizable → return with `strategy: "sequential"` and recommend `@quinotospec.apply`
+- If more than 10 chunks → ask user if they want to continue
+- If there are dependencies between chunks → mark with `dependencies: ["CHUNK_ID"]` for sequential execution
 
-## Ejemplo
+## Example
 
-Input: "Migrar 10 endpoints de v1 a v2"
+Input: "Migrate 10 endpoints from v1 to v2"
 
 Output:
 ```json
@@ -107,9 +107,9 @@ Output:
   "max_parallel": 5,
   "strategy": "parallel",
   "chunks": [
-    {"id": "SWARM-001", "endpoint": "/users", "type": "implementación"},
-    {"id": "SWARM-002", "endpoint": "/products", "type": "implementación"},
-    {"id": "SWARM-003", "endpoint": "/orders", "type": "implementación"},
+    {"id": "SWARM-001", "endpoint": "/users", "type": "implementation"},
+    {"id": "SWARM-002", "endpoint": "/products", "type": "implementation"},
+    {"id": "SWARM-003", "endpoint": "/orders", "type": "implementation"},
     ...
   ]
 }

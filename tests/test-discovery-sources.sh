@@ -39,8 +39,8 @@ for target in "${targets[@]}"; do
         continue
     fi
 
-    if ! grep -q "Lectura dirigida del Discovery" "$target"; then
-        echo "❌ $name: falta el bloque 'Lectura dirigida del Discovery'"
+    if ! grep -qi "Directed Discovery Reading" "$target"; then
+        echo "❌ $name: falta el bloque 'Directed Discovery Reading'"
         ERRORS=$((ERRORS + 1))
     fi
 
@@ -51,7 +51,7 @@ for target in "${targets[@]}"; do
         fi
     done
 
-    if ! grep -q "no inventes endpoints" "$target"; then
+    if ! grep -qi "do not invent endpoints" "$target"; then
         echo "❌ $name: falta la regla de no inventar datos faltantes del discovery"
         ERRORS=$((ERRORS + 1))
     fi

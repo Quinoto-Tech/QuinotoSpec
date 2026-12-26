@@ -1,171 +1,161 @@
 # Endpoints y OpenAPI: QuinotoSpec
 
-Superficie HTTP local de la UI, contratos de request/response, OpenAPI mínimo y recomendaciones de pruebas de integración.
+Superficie HTTP local (dashboard read-only) y superficie CLI del paquete. No existe API de negocio.
 
 Guardar en: `.quinoto-spec/discovery/04-endpoints-and-openapi.md`
 
-**Discovery Date:** 2026-11-13
+**Discovery Date:** 2026-12-05
+**Versión:** 3.4.0
+**Fuente:** `agent-dist/ui/server.py`, `readers.py`, `install.sh`
 
 ## Resumen
 
-QuinotoSpec **no expone una API de negocio ni GraphQL**. El paquete es una distribución de configuración para agentes. Sin embargo, desde la versión 3.4.0 incluye una **UI local read-only** (`agent-dist/ui/server.py`) que sí publica rutas HTTP sobre `http.server` de la stdlib.
-
-Superficies detectadas:
+QuinotoSpec **no expone una API REST de aplicación**. El único servidor HTTP es el **dashboard local read-only** (`agent-dist/ui/server.py`), que usa `http.server.ThreadingHTTPServer` de la stdlib y sirve HTML generado en servidor más dos endpoints JSON.
 
 | Superficie | Tipo | Autenticación | Escritura |
 |---|---|---|---|
-| UI local (`127.0.0.1:8765`) | HTTP GET | Ninguna | No (read-only) |
-| `install.sh` | CLI | Permisos del sistema | Sí (instalación) |
-| Scripts de skills (`*.py`) | CLI | Permisos del sistema | Depende del script |
-| Plugins/hooks de IDE | Integración de runtime | Confianza del IDE | No en `.quinoto-spec/` |
-
-No se detectaron endpoints REST de negocio ni GraphQL.
+| `agent-dist/ui/server.py` | HTTP local (loopback) | Ninguna | Ninguna (read-only) |
+| `agent-dist/skills/**/*.py` | CLI Python | Sistema de archivos | Según script |
+| `install.sh` | CLI Bash | Sistema de archivos | Instalación/desinstalación |
+| Plugins/hooks | Integración IDE | Runtime del IDE | Inyección de contexto |
 
 ## Mapeo de endpoints HTTP
 
-Base URL por defecto: `http://127.0.0.1:8765`
-
-| Método | Ruta | Parámetros | Respuesta esperada | Código |
+| Ruta | Método | Query | Respuesta | Propósito |
 |---|---|---|---|---|
-| GET | `/health` | — | `{"status":"ok","root":"/ruta"}` | 200 |
-| GET | `/api/summary` | `project` (opcional) | Resumen JSON del proyecto o multi-proyecto | 200 |
-| GET | `/` | `project` | HTML del panel principal | 200 |
-| GET | `/projects` | — | HTML con tarjetas de proyectos (modo `--roots`) | 200 |
-| GET | `/proposals` | `project`, `q` | HTML con tabla de propuestas filtradas | 200 |
-| GET | `/proposals/{slug}` | `project` | HTML de detalle de propuesta | 200 / 404 |
-| GET | `/tasks` | `project`, `q` | HTML con tablero/lista de tareas | 200 |
-| GET | `/tasks/{taskId}` | `project` | HTML de detalle de tarea | 200 / 404 |
-| GET | `/changelog` | `project` | HTML con entradas de changelog | 200 |
-| GET | `/discovery` | `project` | HTML con listado de archivos de discovery | 200 |
-| GET | `/discovery/{file}` | `project` | HTML con Markdown renderizado y Mermaid lazy | 200 / 404 |
-| GET | `/constitution` | `project` | HTML de la constitución y principios | 200 |
-| GET | `/specs` | `project` | HTML con dominios y requirements | 200 |
-| GET | `/specs/{domain}` | `project` | HTML del spec consolidado | 200 / 404 |
-| GET | `/evidence` | `project` | HTML de evidencia por tarea | 200 |
-| GET | `/gates` | `project` | HTML de estado de gates TDD/debug/verify | 200 |
-| GET | `/static/style.css` | — | CSS embebido | 200 |
-| GET | `/static/mermaid.min.js` | — | JS vendorizado, carga lazy | 200 |
-| GET | `/static/{archivo}` | — | Archivo estático permitido | 200 / 404 |
+| `/health` | GET | — | `application/json` | Liveness del servidor |
+| `/api/summary` | GET | `project` | `application/json` | Resumen completo del estado |
+| `/` | GET | `project` | `text/html` | Dashboard |
+| `/projects` | GET | `project` | `text/html` | Lista multi-proyecto |
+| `/proposals` | GET | `project`, `q` | `text/html` | Lista/búsqueda de propuestas |
+| `/proposals/<slug>` | GET | `project` | `text/html` | Detalle de propuesta |
+| `/tasks` | GET | `project`, `q` | `text/html` | Lista/búsqueda de tareas |
+| `/tasks/<TASK_ID>` | GET | `project` | `text/html` | Detalle de tarea |
+| `/changelog` | GET | `project` | `text/html` | Changelog consolidado |
+| `/discovery` | GET | `project` | `text/html` | Índice de discovery |
+| `/discovery/<archivo>` | GET | `project` | `text/html` | Archivo de discovery |
+| `/constitution` | GET | `project` | `text/html` | Constitución activa |
+| `/specs` | GET | `project` | `text/html` | Lista de specs |
+| `/specs/<dominio>` | GET | `project` | `text/html` | Spec de un dominio |
+| `/evidence` | GET | `project` | `text/html` | Evidencia por tarea |
+| `/gates` | GET | `project` | `text/html` | Estado de gates |
+| `/static/<archivo>` | GET | — | `text/css`, `image/*`, `application/javascript` | Assets (CSS y Mermaid) |
+| `*` | GET | — | `text/html` 404 | Ruta no encontrada |
+
+**No hay rutas POST/PUT/PATCH/DELETE.** El servidor no implementa `do_POST`.
 
 ### Parámetros
 
-| Parámetro | Ubicación | Tipo | Descripción |
-|---|---|---|---|
-| `project` | Query string | string | Nombre del proyecto cuando se usa `--roots` (multi-proyecto). Si no coincide, se usa el primer root. |
-| `q` | Query string | string | Búsqueda textual en `/proposals` y `/tasks`. |
-| `slug` | Path | string | Carpeta de la propuesta, por ejemplo `2026-10-28-review-handoff`. |
-| `taskId` | Path | string | ID canónico de tarea, por ejemplo `TSK-AUTH-a1b2-001`. |
-| `file` | Path | string | Nombre exacto de un archivo de discovery, por ejemplo `03-architecture.md`. |
-| `domain` | Path | string | Dominio de spec, por ejemplo `ui`, `workflow` o `auth`. |
+| Parámetro | Ubicación | Tipo | Default | Descripción |
+|---|---|---|---|---|
+| `project` | query | string | primer proyecto / raíz | Selecciona proyecto en modo multi-root |
+| `q` | query | string | `""` | Filtro de búsqueda en `/proposals` y `/tasks` |
+| `--root` | CLI | path | `.` | Raíz con `.quinoto-spec/` |
+| `--roots` | CLI | CSV | `""` | Raíces multi-proyecto |
+| `--host` | CLI | string | `127.0.0.1` | Interfaz de escucha |
+| `--port` | CLI | int | `8765` | Puerto (`0` = efímero) |
+| `--no-browser` | CLI | flag | `false` | No abrir navegador |
+| `--json` | CLI | flag | `false` | Imprimir resumen JSON y salir |
+| `--tui` | CLI | flag | `false` | Dashboard de terminal y salir |
+| `--stop` | CLI | flag | `false` | Detener instancias en ejecución |
 
 ### Formato de errores
 
-| Caso | Respuesta |
-|---|---|
-| Ruta inexistente | `404` + HTML “Ruta no encontrada.” |
-| Propuesta/tarea/spec/discovery inexistente | `404` + HTML con el identificador solicitado |
-| Excepción al leer un archivo | `500` + HTML “Error leyendo el proyecto” |
-| Intento de path traversal en `/static/`, `/discovery/` o `/specs/` | `404` (se resuelve y se compara contra el directorio base) |
+| Código | Cuerpo | Cuándo |
+|---|---|---|
+| `404` | HTML con `Propuesta no encontrada`, `Tarea no encontrada`, `Spec no encontrado`, `Archivo no encontrado` o `Ruta no encontrada` | Recurso inexistente |
+| `500` | HTML con `Error leyendo el proyecto: <detalle>` | Excepción al leer `.quinoto-spec/` |
+
+Los errores 500 no tumban el proceso: el handler captura `Exception` para que un archivo mal formado no derribe la UI.
 
 ## Flujo de request/response
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Cliente as "Cliente HTTP / navegador"
-    participant Server as "Handler.do_GET"
-    participant State as "State.refresh"
-    participant Readers as "readers.py"
-    participant Templates as "templates.py"
-    participant FS as "Filesystem"
+    actor U as Navegador
+    participant S as ThreadingHTTPServer
+    participant R as readers.py
+    participant FS as .quinoto-spec/
 
-    Cliente->>Server: GET /api/summary?project=demo
-    Server->>Server: urlparse + parse_qs
-    Server->>State: refresh(project)
-    State->>Readers: build_summary(root) o build_multi_summary(roots)
-    Readers->>FS: Lee .quinoto-spec/discovery/*.md
-    Readers->>FS: Lee proposals/*/proposal.md y *_tasks.md
-    Readers->>FS: Lee specs/, evidence/, changelog/, constitution.md
-    FS-->>Readers: Texto y JSON
-    Readers-->>State: dict serializable
-    State-->>Server: summary
-    Server-->>Cliente: 200 application/json
-    Note over Server,Cliente: Si una ruta HTML falla, se devuelve 500 sin tumbar el servidor
+    U->>S: GET /api/summary?project=quinotospec-package
+    S->>S: urlparse + parse_qs
+    S->>R: State.refresh(project)
+    R->>FS: Leer discovery, proposals, tasks, changelog, specs, evidence
+    FS-->>R: Contenido
+    R-->>S: dict (summary)
+    S->>S: json.dumps(ensure_ascii=False, indent=2)
+    S-->>U: 200 application/json
+
+    U->>S: GET /proposals?q=grill
+    S->>R: State.refresh(project)
+    R-->>S: dict
+    S->>S: templates.proposals_page(summary, q)
+    S-->>U: 200 text/html
 ```
 
-### Ejemplo real de respuesta
+### Ejemplo real de respuesta — `/health`
 
 ```bash
 curl -s http://127.0.0.1:8765/health
 ```
 
 ```json
-{
-  "status": "ok",
-  "root": "/home/barba/projects/quinotospec/quinotospec-package"
-}
+{"status": "ok", "root": "/home/usuario/proyecto"}
 ```
 
-```bash
-curl -s http://127.0.0.1:8765/api/summary | python3 -m json.tool | head -40
-```
+### Ejemplo real de respuesta — `/api/summary`
+
+La estructura incluye, como mínimo:
 
 ```json
 {
-  "root": "/home/barba/projects/quinotospec/quinotospec-package",
   "name": "quinotospec-package",
-  "initialized": true,
-  "discovery": {
-    "present": true,
-    "project_date": "2026-11-13",
-    "age_days": 0,
-    "stale": false
-  },
-  "constitution": {
-    "present": true,
-    "status": "active",
-    "principles": 10
-  },
-  "proposals": [],
-  "counts": {
-    "proposals": 0,
-    "proposals_active": 0,
-    "stories": 0,
-    "tasks": 0,
-    "changelog": 45,
-    "specs_domains": 2
-  }
+  "root": "/home/usuario/proyecto",
+  "multi": false,
+  "projects": [],
+  "selected_project": null,
+  "proposals": [
+    {
+      "slug": "2026-12-02-grill-informed-proposal-workflow",
+      "title": "Grill-Informed Proposal Workflow",
+      "status": "completada",
+      "tasks": [],
+      "stories": []
+    }
+  ],
+  "changelog": [],
+  "discovery": [],
+  "specs": [],
+  "evidence": [],
+  "gates": {}
 }
 ```
 
-> Los conteos cambian con el estado del proyecto. Los valores anteriores son una salida observada durante este discovery.
+> Las claves exactas y su anidamiento dependen de `readers.py`; el contrato JSON **no está versionado** (ver hallazgo F-07 en `07-findings-and-recommendations.md`).
 
-## OpenAPI mínimo
+## OpenAPI mínimo (superficie JSON)
+
+Solo se documentan los endpoints JSON. Las rutas HTML devuelven `text/html` y no forman parte de un contrato consumible por terceros.
 
 ```yaml
-openapi: 3.1.0
+openapi: 3.0.3
 info:
-  title: QuinotoSpec UI API
-  version: 1.0.0
-  description: |
-    Dashboard local read-only sobre .quinoto-spec/.
-    No es una API de negocio ni un servicio remoto. Escucha en 127.0.0.1 por defecto.
+  title: QuinotoSpec Local UI API
+  version: 3.4.0
+  description: >
+    Dashboard local read-only. Escucha en 127.0.0.1 por defecto.
+    Sin autenticación; no escribir en el proyecto.
 servers:
   - url: http://127.0.0.1:8765
-    description: Servidor local por defecto
-tags:
-  - name: health
-  - name: summary
-  - name: pages
 paths:
   /health:
     get:
-      tags: [health]
-      operationId: getHealth
-      summary: Estado del servidor
+      operationId: health
+      summary: Liveness del servidor
       responses:
         "200":
-          description: Servidor activo
+          description: Servidor operativo
           content:
             application/json:
               schema:
@@ -174,331 +164,155 @@ paths:
                 properties:
                   status:
                     type: string
-                    const: ok
+                    example: ok
                   root:
                     type: string
-              example:
-                status: ok
-                root: /home/user/proyecto
+                    example: /home/usuario/proyecto
   /api/summary:
     get:
-      tags: [summary]
-      operationId: getSummary
-      summary: Resumen JSON del proyecto
+      operationId: summary
+      summary: Resumen del estado del proyecto
       parameters:
         - name: project
           in: query
           required: false
           schema:
             type: string
-          description: Proyecto seleccionado en modo multi-root
+          description: Raíz o alias del proyecto en modo multi-root
       responses:
         "200":
-          description: Resumen serializable
+          description: Resumen completo
           content:
             application/json:
               schema:
                 type: object
-                required: [root, name, initialized, counts, proposals, changelog]
-                properties:
-                  root:
-                    type: string
-                  name:
-                    type: string
-                  initialized:
-                    type: boolean
-                  multi:
-                    type: boolean
-                  projects:
-                    type: array
-                    items:
-                      type: object
-                  discovery:
-                    type: object
-                    properties:
-                      present:
-                        type: boolean
-                      project_date:
-                        type: string
-                      age_days:
-                        type: integer
-                      stale:
-                        type: boolean
-                  constitution:
-                    type: object
-                    properties:
-                      present:
-                        type: boolean
-                      status:
-                        type: string
-                      principles:
-                        type: integer
-                  proposals:
-                    type: array
-                    items:
-                      type: object
-                  changelog:
-                    type: array
-                    items:
-                      type: object
-                  counts:
-                    type: object
-                    properties:
-                      proposals:
-                        type: integer
-                      proposals_active:
-                        type: integer
-                      stories:
-                        type: integer
-                      tasks:
-                        type: integer
-                      changelog:
-                        type: integer
-                      specs_domains:
-                        type: integer
-                      evidence:
-                        type: integer
+                additionalProperties: true
         "500":
           description: Error leyendo el proyecto
-  /:
-    get:
-      tags: [pages]
-      operationId: getDashboard
-      summary: Panel principal
-      parameters:
-        - $ref: "#/components/parameters/Project"
-      responses:
-        "200":
-          description: HTML del panel
           content:
             text/html:
               schema:
                 type: string
-  /proposals:
-    get:
-      tags: [pages]
-      operationId: listProposals
-      summary: Listado de propuestas
-      parameters:
-        - $ref: "#/components/parameters/Project"
-        - $ref: "#/components/parameters/Search"
-      responses:
-        "200":
-          description: HTML con propuestas
-          content:
-            text/html:
-              schema:
-                type: string
-  /proposals/{slug}:
-    get:
-      tags: [pages]
-      operationId: getProposal
-      summary: Detalle de propuesta
-      parameters:
-        - $ref: "#/components/parameters/Project"
-        - name: slug
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: HTML de la propuesta
-          content:
-            text/html:
-              schema:
-                type: string
-        "404":
-          description: Propuesta no encontrada
-  /tasks/{taskId}:
-    get:
-      tags: [pages]
-      operationId: getTask
-      summary: Detalle de tarea
-      parameters:
-        - $ref: "#/components/parameters/Project"
-        - name: taskId
-          in: path
-          required: true
-          schema:
-            type: string
-            pattern: "^TSK-"
-      responses:
-        "200":
-          description: HTML de la tarea
-          content:
-            text/html:
-              schema:
-                type: string
-        "404":
-          description: Tarea no encontrada
-  /discovery/{file}:
-    get:
-      tags: [pages]
-      operationId: getDiscoveryFile
-      summary: Archivo de discovery renderizado
-      parameters:
-        - $ref: "#/components/parameters/Project"
-        - name: file
-          in: path
-          required: true
-          schema:
-            type: string
-            example: 03-architecture.md
-      responses:
-        "200":
-          description: HTML con Markdown y Mermaid
-          content:
-            text/html:
-              schema:
-                type: string
-        "404":
-          description: Archivo no encontrado o ruta no permitida
-  /specs/{domain}:
-    get:
-      tags: [pages]
-      operationId: getSpec
-      summary: Spec consolidado por dominio
-      parameters:
-        - $ref: "#/components/parameters/Project"
-        - name: domain
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: HTML del spec
-          content:
-            text/html:
-              schema:
-                type: string
-        "404":
-          description: Dominio no encontrado o ruta no permitida
-components:
-  parameters:
-    Project:
-      name: project
-      in: query
-      required: false
-      schema:
-        type: string
-    Search:
-      name: q
-      in: query
-      required: false
-      schema:
-        type: string
-  securitySchemes: {}
-security: []
 ```
-
-> Este OpenAPI documenta solo las rutas principales. El resto de páginas (`/projects`, `/tasks`, `/changelog`, `/discovery`, `/constitution`, `/specs`, `/evidence`, `/gates`) siguen el mismo contrato HTML/`200`/`404`.
 
 ## Autenticación y autorización
 
-| Aspecto | Estado |
-|---|---|
-| Autenticación HTTP | **No implementada** |
-| Autorización por rol | **No implementada** |
-| Cookies/sesión | **No implementadas** |
-| CORS | No se emiten cabeceras CORS; el navegador aplica same-origin |
-| Binding por defecto | `127.0.0.1` (solo loopback) |
-| Exposición accidental | Posible con `--host 0.0.0.0`; no hay advertencia ni TLS |
-| Datos expuestos | Todo el contenido de `.quinoto-spec/` (propuestas, specs, evidencia, changelog) |
-
-**Recomendación:** tratar la UI como herramienta local. No usar `--host 0.0.0.0` en redes no confiables. Si se necesita acceso remoto, colocar un proxy con autenticación y TLS por delante.
-
-La autorización del agente es otra capa: las 18 reglas de `agent-dist/rules/quinotospec-rules.md` y los gates de `rules_enforce.py` restringen lo que el agente puede hacer, pero **no protegen la UI HTTP**.
+- **No hay autenticación.** El servidor asume un entorno local monousuario.
+- Por defecto escucha en `127.0.0.1`, no en `0.0.0.0`; el usuario puede cambiarlo con `--host`, y eso expone la UI a la red.
+- No hay CORS explícito, CSRF ni cabeceras de seguridad (`CSP`, `X-Frame-Options`, `X-Content-Type-Options`).
+- **Mitigaciones presentes**:
+  - Servidor read-only: no hay métodos de escritura.
+  - `/static/` valida que el path resuelto permanezca dentro de `static/`.
+  - `read_discovery_file` y `read_spec_file` resuelven la ruta y leen desde directorios canónicos.
+- **Riesgo residual**: cualquier proceso local que alcance el puerto puede leer el estado del proyecto. No hay secretos en `.quinoto-spec/`, pero sí rutas y metadatos.
 
 ## Superficie CLI
 
-Además de la UI, la "API" operativa del paquete son sus comandos:
+### `install.sh`
 
-| Comando | Propósito | `--json` |
+| Flag | Acción |
+|---|---|
+| `--cursor`, `--opencode`, `--claude`, `--cline`, `--antigravity`, `--generic` | IDE destino |
+| `--global`, `--root` | Instalación global |
+| `--opencode-major 1\|2` | Forzar versión de OpenCode |
+| `--verify` | Verificar instalación existente |
+| `--uninstall` | Desinstalar archivos gestionados |
+| `--yes`, `-y` | Modo no interactivo |
+| `--version` | Versión del instalador |
+| `-h`, `--help` | Ayuda |
+
+### UI (`agent-dist/ui/server.py`)
+
+```bash
+python3 agent-dist/ui/server.py --root . --no-browser
+python3 agent-dist/ui/server.py --roots /proj/a,/proj/b --port 0
+python3 agent-dist/ui/server.py --root . --json
+python3 agent-dist/ui/server.py --root . --tui
+python3 agent-dist/ui/server.py --stop
+```
+
+### Validadores y análisis
+
+| Script | Comando típico | Salida |
 |---|---|---|
-| `install.sh` | Instalar, verificar o desinstalar | No |
-| `contract.py inspect\|validate\|changelog` | Contrato de artefactos | Sí |
-| `rules_enforce.py` | Dispatcher de gobernanza | Sí |
-| `evidence_validate.py` | Evidencia TDD/debug/verify | Sí |
-| `approval_validate.py` | Aprobación humana registrada | Sí |
-| `backup.py create\|verify\|list\|restore\|cleanup` | Backup verificable | Sí |
-| `extension_manager.py` | Extensiones y presets | Sí |
-| `template_resolver.py` | Resolución de templates | Sí |
-| `update_agents.py` | Generar `AGENTS.md` | Sí |
-| `mimir/index.py`, `mimir/search.py` | Índice BM25 y búsqueda | Sí |
-| `valkyrie/rank.py` | Triage de propuestas | Sí |
-| `jormungandr/check.py` | Ciclos del DAG | No |
-| `bifrost/bifrost.py` | Federación multi-repo | No |
-| `huginn-muninn/check.py` | Entropía | Sí |
+| `contract.py` | `contract.py validate --root . --strict` | Texto + exit code |
+| `contract.py` | `contract.py inspect --root . --json` | JSON |
+| `rules_enforce.py` | `rules_enforce.py --root . --profile package --action preflight --mode strict --check all --json` | JSON |
+| `evidence_validate.py` | `evidence_validate.py validate --kind tdd --task-id TSK-... --require --json` | JSON |
+| `approval_validate.py` | `approval_validate.py --root . --require-approval ...` | JSON |
+| `huginn-muninn/check.sh` | `check.sh --json` | JSON (`S_final`) |
+| `mimir/search.py` | `search.py --root . "consulta" --cite` | Texto con `file:line` |
+| `backup.py` | `backup.py create --root . --json` | JSON |
+| `norns.py` | `norns.py bump --root . --version X.Y.Z` | JSON |
+| `skald.py` | `skald.py check --root .` | JSON |
+| `check.py` (jormungandr) | `check.py --root . --json` | JSON de ciclos |
+
+> Los scripts de skill viven dentro de `agent-dist/skills/<skill>/`; en una instalación se resuelven desde el directorio de configuración del IDE. `VPAT-k4m7` corrigió la resolución de estas rutas.
 
 ## Recomendaciones para pruebas de integración de API
 
 ### Pruebas mínimas sugeridas
 
 ```bash
-# 1. Levantar la UI en puerto efímero
-python3 -B agent-dist/ui/server.py --root . --port 0 --no-browser &
-UI_PID=$!
+# 1. Levantar la UI en puerto efímero y capturar el puerto
+python3 agent-dist/ui/server.py --root . --port 0 --no-browser &
+# (leer el puerto del log; alternativa: --json para no levantar servidor)
 
 # 2. Health check
-curl -fsS http://127.0.0.1:8765/health | python3 -m json.tool
+curl -fsS http://127.0.0.1:<puerto>/health | jq -e '.status == "ok"'
 
-# 3. Resumen JSON y claves obligatorias
-curl -fsS http://127.0.0.1:8765/api/summary \
-  | python3 -c 'import json,sys; d=json.load(sys.stdin); assert {"root","name","initialized","counts"} <= d.keys()'
+# 3. Resumen JSON con claves obligatorias
+curl -fsS http://127.0.0.1:<puerto>/api/summary | jq -e 'has("proposals") and has("changelog")'
 
 # 4. 404 de propuesta inexistente
-curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8765/proposals/no-existe
+test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:<puerto>/proposals/no-existe)" = "404"
 
-# 5. Path traversal en discovery
-curl -s -o /dev/null -w "%{http_code}\n" 'http://127.0.0.1:8765/discovery/../../etc/passwd'
+# 5. Path traversal en static
+test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:<puerto>/static/../../etc/passwd')" = "404"
 
 # 6. Read-only: hash de .quinoto-spec antes y después
-find .quinoto-spec -type f -exec sha256sum {} + | sort > /tmp/before.sha
-curl -fsS http://127.0.0.1:8765/api/summary >/dev/null
-find .quinoto-spec -type f -exec sha256sum {} + | sort > /tmp/after.sha
-diff -u /tmp/before.sha /tmp/after.sha
-
-kill "$UI_PID"
+find .quinoto-spec -type f -exec sha256sum {} + | sort | sha256sum
 ```
+
+La suite existente `tests/test-ui.sh` ya cubre parte de estos casos. Verificar que siga registrada en `tests/run-all-tests.sh`.
 
 ### Matriz de casos
 
-| Caso | Esperado |
-|---|---|
-| `/health` sin `.quinoto-spec/` | 200 con `status: ok` |
-| `/api/summary` con proyecto vacío | 200 con `initialized: false` y conteos en cero |
-| `/proposals/<slug>` inexistente | 404 |
-| `/tasks/<id>` inexistente | 404 |
-| `/discovery/../../etc/passwd` | 404 |
-| `/static/../server.py` | 404 |
-| Archivo Markdown con bloque Mermaid | 200 y render lazy |
-| `.quinoto-spec/` sin permisos de lectura | 500 controlado, servidor sigue vivo |
-| Dos requests concurrentes | Respuestas consistentes (revisar `State` compartido) |
-| `--roots r1,r2` + `?project=` | Selección correcta del proyecto |
+| Caso | Entrada | Esperado |
+|---|---|---|
+| Health | `GET /health` | 200 JSON `status=ok` |
+| Summary | `GET /api/summary` | 200 JSON con propuestas/changelog |
+| Multi-proyecto | `GET /projects` | 200 HTML con selector |
+| Búsqueda vacía | `GET /proposals?q=` | 200 HTML sin error |
+| Propuesta inexistente | `GET /proposals/no-existe` | 404 HTML |
+| Tarea inexistente | `GET /tasks/TSK-NOEX-000` | 404 HTML |
+| Discovery inexistente | `GET /discovery/99-nope.md` | 404 HTML |
+| Traversal estático | `GET /static/../../etc/passwd` | 404 |
+| Método no soportado | `POST /api/summary` | 501 (BaseHTTPRequestHandler) |
+| Archivo corrupto | YAML/Markdown inválido | 500 controlado, servidor sigue vivo |
 
 ### Brechas de prueba
 
-- No hay test de concurrencia real sobre `ThreadingHTTPServer`.
-- No se valida CSP, `X-Content-Type-Options` ni `X-Frame-Options`.
-- No hay test de accesibilidad ni de navegación por teclado.
-- No hay test de límites de tamaño para proyectos grandes.
-- El contrato JSON de `/api/summary` no está congelado con un JSON Schema.
+1. No hay tests de contrato para el esquema JSON de `/api/summary` (solo smoke de claves).
+2. No se prueba `--host 0.0.0.0` ni el comportamiento sin loopback.
+3. No se prueba concurrencia real sobre `State.refresh` (estado compartido).
+4. No hay test de headers de seguridad (no existen).
 
 ## Datos que requieren ejecución
 
-| Dato | Comando | Permiso |
-|---|---|---|
-| Puerto real asignado con `--port 0` | Leer la salida del servidor o usar `--json` | Ejecutar Python |
-| Contenido renderizado de cada página | Navegador o `curl` con el servidor activo | Loopback |
-| Comportamiento multi-proyecto | `--roots "r1,r2"` con dos repos con `.quinoto-spec/` | Lectura de ambos roots |
-| Comportamiento bajo carga | `ab`, `hey` o script concurrente | Herramienta externa |
+Para completar la documentación de endpoints en un proyecto consumidor haría falta:
+
+```bash
+python3 agent-dist/ui/server.py --root <proyecto> --port 0 --no-browser
+# y luego ejercitar las rutas con curl
+```
+
+No se requieren credenciales ni permisos especiales.
 
 ## 🔗 Referencias
 
-- `agent-dist/ui/server.py` — implementación de rutas
-- `agent-dist/ui/readers.py` — modelo de lectura
-- `agent-dist/ui/templates.py` — render HTML/Markdown/Mermaid
-- `tests/test-ui.sh` — pruebas HTTP existentes
-- `05-data-and-services.md` — modelo de datos consultado por la UI
+- `agent-dist/ui/server.py` — router y handler
+- `agent-dist/ui/readers.py` — lectura de `.quinoto-spec/`
+- `agent-dist/ui/templates.py` — render HTML
+- `tests/test-ui.sh` — suite de UI
+- `docs/ARCHITECTURE.md` — contexto de capas

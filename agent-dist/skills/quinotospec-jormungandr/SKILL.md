@@ -1,48 +1,48 @@
 ---
 name: quinotospec-jormungandr
-description: La Serpiente del Mundo — deteccion de ciclos en DAG de artefactos y grafo de imports. Muere mordiendose la cola, como tus dependencias.
+description: The World Serpent — cycle detection in the artifact DAG and import graph. It dies biting its own tail, like your dependencies.
 ---
 
-# Skill: Quinotospec Jormungandr — La Serpiente del Mundo
+# Skill: Quinotospec Jormungandr — The World Serpent
 
-> Jormungandr rodea Yggdrasil y se muerde la cola. Si tus artefactos hacen lo mismo, el build se ahoga.
+> Jormungandr surrounds Yggdrasil and bites its own tail. If your artifacts do the same, the build drowns.
 
-## Cuando usar
+## When to use
 
-- `validate --strict` debe fallar si hay ciclo
-- Antes de `schema-fork` con nuevas dependencias
-- Como gate de `create-proposal` si declara `requires` ciclico
+- `validate --strict` must fail if there is a cycle
+- Before `schema-fork` with new dependencies
+- As a gate for `create-proposal` if it declares cyclic `requires`
 
-## Invocacion
+## Invocation
 
 ```bash
 /quinotospec-jormungandr --schema .quinoto-spec/schema.yaml
 /quinotospec-jormungandr --check-imports ./services
-/quinotospec-jormungandr   # ambos
+/quinotospec-jormungandr   # both
 ```
 
-## Comportamiento
+## Behavior
 
-### 1. Ciclos en schema.yaml (DAG)
+### 1. Cycles in schema.yaml (DAG)
 
-Lee `artifacts[].id` + `artifacts[].requires` y construye DAG. Ejecuta Kahn topological sort:
+Reads `artifacts[].id` + `artifacts[].requires` and builds the DAG. Runs Kahn topological sort:
 
-- Si sort incluye todos los nodos → `OK: DAG aciclico (N nodos, orden: ...)`
-- Si queda nodo sin visitar → `CYCLE: a -> b -> c -> a` con lista de aristas del ciclo
+- If sort includes all nodes → `OK: DAG acyclic (N nodes, order: ...)`
+- If a node remains unvisited → `CYCLE: a -> b -> c -> a` with the list of cycle edges
 
-Salida: exit 1 en ciclo, sugiere `schema-fork` para romper `requires` menor prioridad.
+Output: exit 1 on cycle, suggests `schema-fork` to break the lowest-priority `requires`.
 
-Implementacion: `check.py` usa `yaml` si disponible, fallback parse manual `id:/requires:` con grep+awk (sin dependencias).
+Implementation: `check.py` uses `yaml` if available, fallback to manual parsing of `id:/requires:` with grep+awk (no dependencies).
 
-### 2. Ciclos en imports (opcional, --check-imports)
+### 2. Cycles in imports (optional, --check-imports)
 
-Para stack Node/Python/Rust, parsea imports estaticos y detecta ciclo de archivos (solo intra-servicio). Usa `grep -r "from.*import\|require\|use "` y mismo Kahn. Reporta `WARN: ciclo potencial archivoA -> archivoB -> archivoA (verificar runtime)`.
+For Node/Python/Rust stacks, parses static imports and detects file cycles (intra-service only). Uses `grep -r "from.*import\|require\|use "` and the same Kahn algorithm. Reports `WARN: potential cycle fileA -> fileB -> fileA (verify at runtime)`.
 
-### 3. Integracion validate
+### 3. Validate integration
 
-`scripts/validate-all.sh` invoca `jormungandr --schema` en modo `--strict` como paso 5. Sin strict solo warn.
+`scripts/validate-all.sh` invokes `jormungandr --schema` in `--strict` mode as step 5. Without strict, only warns.
 
-## Reglas
+## Rules
 
-- No requiere `pyyaml` obligatorio — fallback grep
-- Solo BLOCKING en schema DAG; imports es WARNING (falsos positivos por dynamic import)
+- Does not require `pyyaml` — fallback to grep
+- Only BLOCKING on schema DAG; imports is WARNING (false positives due to dynamic imports)

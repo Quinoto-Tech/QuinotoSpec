@@ -5,202 +5,206 @@ description: Automates updating the changelog — v1 (single-file) or v2 (file-p
 
 # Skill: quinotospec-update-changelog
 
-Esta skill estandariza el changelog del proyecto. El formato canónico es v2; v1 solo se conserva como adaptador de lectura/escritura para proyectos legacy:
+This skill standardizes the project changelog. The canonical format is v2; v1 is only kept as a read/write adapter for legacy projects:
 
-- **v2 (canónico)**: archivos individuales en `.quinoto-spec/changelog/YYYY-MM-DD-PREFIX-SLUG.md`.
-- **v1 (legacy)**: archivo único `.quinoto-spec/quinoto-spec-changelog.md`.
+- **v2 (canonical)**: individual files in `.quinoto-spec/changelog/YYYY-MM-DD-PREFIX-SLUG.md`.
+- **v1 (legacy)**: single file `.quinoto-spec/quinoto-spec-changelog.md`.
 
-La skill detecta el formato activo, pero una entrada nueva en un proyecto con v2 siempre se escribe como archivo v2. Las entradas existentes nunca se eliminan. Usa `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` para leer y deduplicar.
+The skill detects the active format, but a new entry in a v2 project is always written as a v2 file. Existing entries are never deleted. Use `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` to read and deduplicate.
+
+## Output language
+
+All changelog entries (titles, summaries, details) must be written in the language configured in `.quinoto-spec/config.yaml` → `output_language`. If the field is missing or the file does not exist, use English.
 
 ---
 
-## Auto-detección de Formato
+## Format Auto-Detection
 
 ```text
-IF .quinoto-spec/changelog/ EXISTS → usar v2
-ELSE IF .quinoto-spec/quinoto-spec-changelog.md EXISTS → usar v1 legacy y advertir
-ELSE → usar v2 por defecto
+IF .quinoto-spec/changelog/ EXISTS → use v2
+ELSE IF .quinoto-spec/quinoto-spec-changelog.md EXISTS → use v1 legacy and warn
+ELSE → use v2 by default
 ```
 
 ---
 
-## A. Modo v1 — Archivo Único (Legacy)
+## A. v1 Mode — Single File (Legacy)
 
-Este modo solo se usa cuando el proyecto todavía no tiene `changelog/`. Las nuevas instalaciones deben migrar a v2.
+This mode is only used when the project does not yet have a `changelog/` directory. New installations should migrate to v2.
 
-### Uso Básico
+### Basic Usage
 
-Cuando necesites actualizar el changelog en formato v1, sigue estas instrucciones:
+When you need to update the changelog in v1 format, follow these instructions:
 
-1. **Identificar Archivo**: El archivo objetivo es `.quinoto-spec/quinoto-spec-changelog.md`.
-2. **Leer Contenido**: Lee el archivo actual para identificar la posición de inserción (justo debajo del título principal `# QuinotoSpec Changelog`).
-3. **Formato de Entrada**:
+1. **Identify File**: The target file is `.quinoto-spec/quinoto-spec-changelog.md`.
+2. **Read Content**: Read the current file to identify the insertion position (right below the main title `# QuinotoSpec Changelog`).
+3. **Entry Format**:
     
     ```markdown
-    ## [Fecha: YYYY-MM-DD] - [Título de la Acción]
-    ### Resumen
-    - [Detalle 1]
-    - [Detalle 2]
+    ## [Date: YYYY-MM-DD] - [Action Title]
+    ### Summary
+    - [Detail 1]
+    - [Detail 2]
     **Time Saved**: ~{Human Time} (AI: {AI Time} vs Human: {Human Time})
     ```
 
-4. **Cálculo de Métricas**:
-    - **AI Time**: Tiempo real de ejecución.
-    - **Human Time**: Estimación del tiempo manual (10x-50x AI Time).
-    - Añade la línea `**Time Saved**: ...`.
+4. **Metrics Calculation**:
+    - **AI Time**: Actual execution time.
+    - **Human Time**: Estimate of manual time (10x-50x AI Time).
+    - Add the `**Time Saved**: ...` line.
 
-5. **Inserción**:
-    - Inserta la nueva entrada al INICIO del archivo, pero SIEMPRE debajo del título h1 `# QuinotoSpec Changelog` y cualquier descripción introductoria.
+5. **Insertion**:
+    - Insert the new entry at the BEGINNING of the file, but ALWAYS below the h1 title `# QuinotoSpec Changelog` and any introductory description.
 
-### Mantenimiento y Orden (v1)
+### Maintenance and Ordering (v1)
 
-- Si el archivo no tiene el título `# QuinotoSpec Changelog`, créalo al inicio.
-- Asegúrate de dejar una línea en blanco entre entradas.
+- If the file does not have the title `# QuinotoSpec Changelog`, create it at the top.
+- Make sure to leave a blank line between entries.
 
-### Ejemplo de Orden Correcto
+### Example of Correct Ordering
 
 ```markdown
 # QuinotoSpec Changelog
 
-## [Fecha: 2026-01-30] - Acción Reciente (Nueva)
+## [Date: 2026-01-30] - Recent Action (New)
 ...
 
-## [Fecha: 2026-01-29] - Acción Anterior
+## [Date: 2026-01-29] - Previous Action
 ...
 ```
 
 ---
 
-## B. Modo v2 — Archivos Individuales (Append-Only)
+## B. v2 Mode — Individual Files (Append-Only)
 
-El formato v2 es append-only. Una reversión se registra como una nueva entrada con `type: revert`; nunca se borra ni edita una entrada existente.
+The v2 format is append-only. A revert is recorded as a new entry with `type: revert`; an existing entry is never deleted or edited.
 
-### B.1 — Crear Nueva Entrada
+### B.1 — Create New Entry
 
-Cuando el proyecto usa formato v2, cada entrada es un archivo separado en `.quinoto-spec/changelog/`:
+When the project uses v2 format, each entry is a separate file in `.quinoto-spec/changelog/`:
 
-1. **Verificar directorio**: Asegurarse de que `.quinoto-spec/changelog/` existe. Si no, crearlo (y agregar `.gitignore` con contenido `INDEX.md` dentro).
+1. **Verify directory**: Ensure `.quinoto-spec/changelog/` exists. If not, create it (and add `.gitignore` with `INDEX.md` content inside).
 
-2. **Generar nombre de archivo**:
+2. **Generate filename**:
    ```
    changelog/YYYY-MM-DD-PREFIX-SLUG.md
    ```
-   Donde:
-   - `YYYY-MM-DD` = fecha de hoy
-   - `PREFIX` = prefijo de la propuesta (del prefix-registry.md), o `ZZZZ` si no hay propuesta asociada
-   - `SLUG` = versión corta kebab-case del título (máx 40 chars)
+   Where:
+   - `YYYY-MM-DD` = today's date
+   - `PREFIX` = proposal prefix (from prefix-registry.md), or `ZZZZ` if there is no associated proposal
+   - `SLUG` = short kebab-case version of the title (max 40 chars)
 
-   Ejemplo: `changelog/2026-06-12-AUTH-a1b2-login-endpoint.md`
+   Example: `changelog/2026-06-12-AUTH-a1b2-login-endpoint.md`
 
-3. **Usar template**: Copiar `agent-dist/templates/changelog-entry-template.md` como base y reemplazar placeholders:
-   - `{{DATE}}` → fecha actual
-   - `{{TITLE}}` → título de la acción
-   - `{{SUMMARY}}` → bullet points del resumen (cada línea con `- `)
-   - `{{HUMAN_TIME}}` → estimación de tiempo humano
-   - `{{AI_TIME}}` → tiempo real de ejecución
+3. **Use template**: Copy `agent-dist/templates/changelog-entry-template.md` as a base and replace placeholders:
+   - `{{DATE}}` → current date
+   - `{{TITLE}}` → action title
+   - `{{SUMMARY}}` → bullet points of the summary (each line with `- `)
+   - `{{HUMAN_TIME}}` → human time estimate
+   - `{{AI_TIME}}` → actual execution time
 
-4. **Escribir archivo**: Crear el archivo en `.quinoto-spec/changelog/`.
+4. **Write file**: Create the file in `.quinoto-spec/changelog/`.
 
-5. **Regenerar INDEX.md** (si existe o si se usa `--v2`):
-   - Listar todos los archivos `*.md` en `changelog/` excepto `INDEX.md`.
-   - Ordenar por fecha descendente (del nombre de archivo).
-   - Generar `changelog/INDEX.md` con tabla de contenido:
+5. **Regenerate INDEX.md** (if it exists or if `--v2` is used):
+   - List all `*.md` files in `changelog/` except `INDEX.md`.
+   - Sort by date descending (from the filename).
+   - Generate `changelog/INDEX.md` with a table of contents:
      ```markdown
-     # Changelog INDEX — Generado Automáticamente
+     # Changelog INDEX — Auto-Generated
      
-     **NO EDITAR MANUALMENTE** — Se regenera al agregar entradas.
+     **DO NOT EDIT MANUALLY** — Regenerated when adding entries.
      
-     | Fecha | Título | Prefijo | Archivo |
-     |-------|--------|---------|---------|
+     | Date | Title | Prefix | File |
+     |------|-------|--------|------|
      | 2026-06-12 | Login Endpoint | AUTH-a1b2 | `2026-06-12-AUTH-a1b2-login-endpoint.md` |
      ```
-   - **Importante**: INDEX.md está en `.gitignore` y nunca se commitea.
+   - **Important**: INDEX.md is in `.gitignore` and is never committed.
 
-### B.2 — Flags para Modo v2
+### B.2 — Flags for v2 Mode
 
-| Flag | Descripción |
+| Flag | Description |
 |------|-------------|
-| `--v2` | Forzar modo v2 (incluso si changelog/ no existe) |
-| `--no-index` | No regenerar INDEX.md |
-| `--prefix PREFIX` | Prefijo para el nombre del archivo (sobrescribe auto-detección) |
-| `--slug SLUG` | Slug para el nombre del archivo (sobrescribe auto-generación) |
+| `--v2` | Force v2 mode (even if changelog/ does not exist) |
+| `--no-index` | Do not regenerate INDEX.md |
+| `--prefix PREFIX` | Prefix for the filename (overrides auto-detection) |
+| `--slug SLUG` | Slug for the filename (overrides auto-generation) |
 
-### B.3 — Ejemplos v2
+### B.3 — v2 Examples
 
 ```text
-@quinotospec-update-changelog --title "Task: TSK-AUTH-a1b2-001 Login" --summary "Implementado login endpoint\nAgregados tests unitarios"
+@quinotospec-update-changelog --title "Task: TSK-AUTH-a1b2-001 Login" --summary "Implemented login endpoint\nAdded unit tests"
 # → changelog/2026-06-12-AUTH-a1b2-login.md
 
-@quinotospec-update-changelog --v2 --title "Hotfix: CORS" --summary "Corregido CORS en producción"
+@quinotospec-update-changelog --v2 --title "Hotfix: CORS" --summary "Fixed CORS in production"
 # → changelog/2026-06-12-ZZZZ-hotfix-cors.md
 
-@quinotospec-update-changelog --title "Refactor DB" --summary "Extraída capa de datos" --no-index
-# → No regenera INDEX.md
+@quinotospec-update-changelog --title "Refactor DB" --summary "Extracted data layer" --no-index
+# → Does not regenerate INDEX.md
 ```
 
 ---
 
-## C. Flags Compartidos (v1 + v2)
+## C. Shared Flags (v1 + v2)
 
 ### --dry-run
-Simula la inserción sin modificar archivos:
+Simulates the insertion without modifying files:
 ```
-/quinotospec-update-changelog --dry-run --title "Mi Accion" --summary "Detalle 1\nDetalle 2"
+/quinotospec-update-changelog --dry-run --title "My Action" --summary "Detail 1\nDetail 2"
 ```
-Muestra cómo quedaría la entrada sin escribir. En v2, también muestra el nombre de archivo propuesto.
+Shows how the entry would look without writing it. In v2, it also shows the proposed filename.
 
 ### --validate-only
-Solo valida el formato del changelog existente sin agregar nada:
+Only validates the format of the existing changelog without adding anything:
 ```
 /quinotospec-update-changelog --validate-only
 ```
-Reporta: "X entradas válidas, Y entradas con formato incorrecto"
-En v2, valida todos los archivos en `changelog/`.
+Reports: "X valid entries, Y entries with incorrect format"
+In v2, validates all files in `changelog/`.
 
-### --title y --summary
-Permite pasar título y resumen como parámetros en lugar de modo interactivo:
+### --title and --summary
+Allows passing title and summary as parameters instead of interactive mode:
 ```
-/quinotospec-update-changelog --title "Task: TSK-AUTH-a1b2-001" --summary "Implementado login endpoint\nAgregados tests unitarios"
+/quinotospec-update-changelog --title "Task: TSK-AUTH-a1b2-001" --summary "Implemented login endpoint\nAdded unit tests"
 ```
 
 ---
 
-## D. Validación de Formato
+## D. Format Validation
 
 ### v1
-1. **Verificar estructura**: Cada entrada debe tener:
-   - Heading H2 con formato `## [Fecha: YYYY-MM-DD] - Titulo`
-   - Sección `### Resumen` con al menos un bullet point
-   - Línea de métricas `**Time Saved**:` (opcional pero recomendada)
+1. **Verify structure**: Each entry must have:
+   - H2 heading with format `## [Date: YYYY-MM-DD] - Title`
+   - `### Summary` section with at least one bullet point
+   - Metrics line `**Time Saved**:` (optional but recommended)
 
-2. **Si se detectan entradas mal formadas**:
-   - Reporta al usuario: "Se encontraron X entradas con formato incorrecto en el changelog"
-   - Lista las entradas problemáticas con su línea número
-   - Pregunta si desea corregirlas antes de insertar la nueva entrada
-   - Si el usuario confirma, corrige las entradas mal formadas primero
+2. **If malformed entries are detected**:
+   - Report to the user: "Found X entries with incorrect format in the changelog"
+   - List the problematic entries with their line number
+   - Ask if the user wants to fix them before inserting the new entry
+   - If the user confirms, fix the malformed entries first
 
-3. **Validación de fecha**:
-   - La fecha de la nueva entrada no debe ser anterior a la última entrada
-   - Si lo es, advierte: "Advertencia: La fecha de hoy es anterior a la última entrada del changelog"
+3. **Date validation**:
+   - The new entry's date must not be earlier than the last entry
+   - If it is, warn: "Warning: Today's date is earlier than the last changelog entry"
 
 ### v2
-1. **Verificar estructura**: Cada archivo debe tener:
-   - Heading H2 con formato `## [Fecha: YYYY-MM-DD] - Titulo`
-   - Sección `### Resumen` con al menos un bullet point
-   - Línea de métricas `**Time Saved**:` (opcional pero recomendada)
+1. **Verify structure**: Each file must have:
+   - H2 heading with format `## [Date: YYYY-MM-DD] - Title`
+   - `### Summary` section with at least one bullet point
+   - Metrics line `**Time Saved**:` (optional but recommended)
 
-2. **Validación de nombre de archivo**:
-   - Debe coincidir con patrón `YYYY-MM-DD-PREFIX-SLUG.md`
-   - La fecha en el nombre debe coincidir con la fecha en el heading
+2. **Filename validation**:
+   - Must match pattern `YYYY-MM-DD-PREFIX-SLUG.md`
+   - The date in the filename must match the date in the heading
 
-3. **Archivos huérfanos**: Detectar archivos en `changelog/` que no sean `*.md` o que estén vacíos.
+3. **Orphan files**: Detect files in `changelog/` that are not `*.md` or are empty.
 
 ---
 
-## E. Manejo de Errores
+## E. Error Handling
 
-- Si el directorio/archivo no existe → créalo con el título `# QuinotoSpec Changelog`.
-- Si no tienes permisos de escritura → reporta error y sugiere verificar permisos.
-- Si el formato de una entrada es ambiguo → pregunta al usuario antes de modificar.
-- Si v2 y el nombre de archivo ya existe → agregar sufijo numérico (`-2`, `-3`).
-- Si el template `changelog-entry-template.md` no se encuentra → usar formato plano hardcodeado.
+- If the directory/file does not exist → create it with the title `# QuinotoSpec Changelog`.
+- If you lack write permissions → report the error and suggest checking permissions.
+- If an entry's format is ambiguous → ask the user before modifying.
+- If v2 and the filename already exists → add a numeric suffix (`-2`, `-3`).
+- If the `changelog-entry-template.md` template is not found → use a hardcoded plain format.

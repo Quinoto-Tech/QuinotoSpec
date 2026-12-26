@@ -1,106 +1,106 @@
 ---
 name: quinotospec-release
-description: Automatiza el proceso de release: version bump, consolidación de changelog, tagging y publicación
+description: Automates the release process: version bump, changelog consolidation, tagging, and publishing
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.release` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.release` command delegates here by file.
 
 # Skill: Release
 
-Objetivo: automatizar el proceso de release de QuinotoSpec o de cualquier proyecto que use la metodología. Sigue el proceso documentado en `CONTRIBUTING.md`.
+Objective: automate the release process for QuinotoSpec or any project using the methodology. Follows the process documented in `CONTRIBUTING.md`.
 
-## Precondiciones
+## Preconditions
 
-- Debe existir changelog (v1 en `.quinoto-spec/quinoto-spec-changelog.md` o v2 en `.quinoto-spec/changelog/`) con entradas desde el último release.
-- `.version` debe existir con la versión actual.
-- `CHANGELOG.md` (raíz del paquete QuinotoSpec) debe existir con entradas desde el último release.
-- Git debe estar disponible y el working tree limpio.
+- Changelog must exist (v1 in `.quinoto-spec/quinoto-spec-changelog.md` or v2 in `.quinoto-spec/changelog/`) with entries since the last release.
+- `.version` must exist with the current version.
+- `CHANGELOG.md` (QuinotoSpec package root) must exist with entries since the last release.
+- Git must be available and the working tree clean.
 
 ---
 
-### Paso 1 — Analizar cambios desde el último release
+### Step 1 — Analyze changes since last release
 
-1. Buscar el último tag de git: `git describe --tags --abbrev=0`
-2. Leer `CHANGELOG.md` (raíz) y `.version` del paquete QuinotoSpec.
-3. Extraer todas las entradas posteriores a la fecha del último tag.
-4. Si no hay tags previos, considerar todas las entradas del changelog.
-4. Clasificar los cambios encontrados:
+1. Find the latest git tag: `git describe --tags --abbrev=0`
+2. Read `CHANGELOG.md` (root) and `.version` from the QuinotoSpec package.
+3. Extract all entries after the latest tag date.
+4. If there are no previous tags, consider all changelog entries.
+4. Classify the found changes:
 
-| Tipo | Palabras clave en entradas | Bump |
-|------|---------------------------|------|
-| BREAKING | "breaking", "incompatible", "elimina", "migración" | Major |
-| Feature | "nueva skill", "nuevo workflow", "nueva feature", "agrega" | Minor |
-| Fix / Docs | "corrige", "fix", "documentación", "mejora" | Patch |
+| Type | Keywords in entries | Bump |
+|------|---------------------|------|
+| BREAKING | "breaking", "incompatible", "removes", "migration" | Major |
+| Feature | "new skill", "new workflow", "new feature", "adds" | Minor |
+| Fix / Docs | "fixes", "fix", "documentation", "improvement" | Patch |
 
-### Paso 2 — Determinar y confirmar version bump
+### Step 2 — Determine and confirm version bump
 
-1. Según la clasificación del paso 1, determinar el bump sugerido:
-   - Si hay al menos 1 BREAKING → Major
-   - Si hay al menos 1 Feature y 0 BREAKING → Minor
-   - Si solo hay Fix/Docs → Patch
-2. Ejecutar `quinotospec-norns --check` para leer la versión actual (fuente canónica `.version`) y detectar drift preexistente entre `.version`, `manifest.json`, `install.sh`, `README.md`/`README_EN.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md`, `V3_ROADMAP.md` y `scripts/validate-all.sh`. Si reporta `DRIFT`, mostrarlo al usuario — el Paso 4 lo corrige, pero el usuario debe estar al tanto antes de confirmar.
-3. Calcular la nueva versión aplicando el bump sugerido (semver) sobre la versión actual.
-4. Mostrar al usuario:
+1. Based on Step 1 classification, determine the suggested bump:
+   - If there's at least 1 BREAKING → Major
+   - If there's at least 1 Feature and 0 BREAKING → Minor
+   - If only Fix/Docs → Patch
+2. Run `quinotospec-norns --check` to read the current version (canonical source `.version`) and detect pre-existing drift between `.version`, `manifest.json`, `install.sh`, `README.md`/`README_EN.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md`, `V3_ROADMAP.md`, and `scripts/validate-all.sh`. If it reports `DRIFT`, show it to the user — Step 4 corrects it, but the user must be aware before confirming.
+3. Calculate the new version by applying the suggested bump (semver) to the current version.
+4. Show the user:
    ```
    Release Plan ──────────────────────────────
-   Versión actual:  {{CURRENT}}
-   Versión nueva:   {{NEW}} ({{BUMP_TYPE}})
-   Cambios:         {{N}} entradas de changelog
+   Current version:  {{CURRENT}}
+   New version:      {{NEW}} ({{BUMP_TYPE}})
+   Changes:          {{N}} changelog entries
    ─────────────────────────────────────────────
-   ¿Confirmás el release? (si/no)
+   Confirm release? (yes/no)
    ```
-5. Si el usuario responde "no", preguntar qué bump forzar: `--bump major|minor|patch`.
+5. If the user responds "no", ask which bump to force: `--bump major|minor|patch`.
 
-### Paso 3 — Consolidar changelog
+### Step 3 — Consolidate changelog
 
-1. Agregar al inicio del changelog (debajo del título) un header de release:
+1. Add a release header at the start of the changelog (below the title):
    ```markdown
    ## [{{NEW}}] - {{YYYY-MM-DD}}
    ```
-2. Agrupar las entradas bajo el header.
-3. No modificar entradas individuales — solo agregar el header agrupador.
+2. Group entries under the header.
+3. Don't modify individual entries — only add the grouping header.
 
-### Paso 4 — Actualizar versión en archivos (delegado a Norns)
+### Step 4 — Update version in files (delegated to Norns)
 
-1. Ejecutar `quinotospec-norns --to {{NEW}}` (o con `--dry-run` si el release se corrió con `--dry-run`). Esto reemplaza la actualización manual de archivos: Norns sincroniza atómicamente `.version`, badges `version-`/`skills-`/`rules-`/`workflows-` de `README.md`/`README_EN.md`, el diagrama y headings de `docs/ARCHITECTURE.md`, `V3_ROADMAP.md` (`Version actual:`) y `scripts/validate-all.sh` (`EXPECTED_COUNTS`), y valida que no queden referencias colgantes en `schema-template.yaml`.
-2. Si Norns reporta error o drift irresoluble, **DETENER** el release y mostrar el reporte al usuario — no continuar al Paso 5 sobre una base inconsistente.
-3. Norns ya ejecuta `bash tests/run-all-tests.sh && bash scripts/validate-all.sh --strict` como parte de su propio flujo de bump — no es necesario repetirlo en este paso.
+1. Run `quinotospec-norns --to {{NEW}}` (or with `--dry-run` if the release was run with `--dry-run`). This replaces manual file updates: Norns atomically synchronizes `.version`, `version-`/`skills-`/`rules-`/`workflows-` badges in `README.md`/`README_EN.md`, the diagram and headings in `docs/ARCHITECTURE.md`, `V3_ROADMAP.md` (`Current version:`) and `scripts/validate-all.sh` (`EXPECTED_COUNTS`), and validates no dangling references remain in `schema-template.yaml`.
+2. If Norns reports an error or unresolvable drift, **STOP** the release and show the report to the user — don't continue to Step 5 on an inconsistent base.
+3. Norns already runs `bash tests/run-all-tests.sh && bash scripts/validate-all.sh --strict` as part of its own bump flow — no need to repeat it in this step.
 
-### Paso 5 — Crear tag y mostrar instrucciones
+### Step 5 — Create tag and show instructions
 
-1. Crear tag de git:
+1. Create git tag:
    ```bash
-   git tag -a {{NEW}} -m "Release {{NEW}}: {{RESUMEN_PRIMERA_ENTRADA}}"
+   git tag -a {{NEW}} -m "Release {{NEW}}: {{FIRST_ENTRY_SUMMARY}}"
    ```
-2. Mostrar al usuario los comandos sugeridos para completar:
+2. Show the user the suggested commands to complete:
    ```
-   Release {{NEW}} creado localmente. Para publicar:
+   Release {{NEW}} created locally. To publish:
      git push origin main
      git push origin {{NEW}}
    ```
-3. Si el proyecto tiene GitHub remoto detectado, sugerir:
+3. If the project has a detected GitHub remote, suggest:
 ```
-    Para crear el release en GitHub:
+    To create the release on GitHub:
       gh release create {{NEW}} --title "{{NEW}}" --notes-file CHANGELOG.md
 ```
 
-### Paso 6 — Changelog (OBLIGATORIO)
+### Step 6 — Changelog (MANDATORY)
 
-Ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Release {{NEW}}
-- **Resumen**: Release {{NEW}} generado. Tipo: {{BUMP_TYPE}}. {{N}} cambios incluidos.
+Run the `quinotospec-update-changelog` skill.
+- **Action Title**: Release {{NEW}}
+- **Summary**: Release {{NEW}} generated. Type: {{BUMP_TYPE}}. {{N}} changes included.
 
-## Modos y Flags
+## Modes and Flags
 
-| Flag | Descripción |
+| Flag | Description |
 |------|-------------|
-| `--dry-run` | Analizar y sugerir bump sin hacer cambios |
-| `--bump major` | Forzar major bump |
-| `--bump minor` | Forzar minor bump |
-| `--bump patch` | Forzar patch bump |
-| `--skip-tag` | No crear tag de git |
+| `--dry-run` | Analyze and suggest bump without making changes |
+| `--bump major` | Force major bump |
+| `--bump minor` | Force minor bump |
+| `--bump patch` | Force patch bump |
+| `--skip-tag` | Don't create git tag |
 
-## Ejemplos
+## Examples
 
 ```
 @quinotospec.release

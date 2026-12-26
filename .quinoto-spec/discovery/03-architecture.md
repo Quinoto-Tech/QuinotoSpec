@@ -1,274 +1,310 @@
 # Arquitectura: QuinotoSpec
 
-Capas, módulos, patrones y flujos de datos del paquete y de su integración con los IDEs.
+Descripción de capas, módulos, patrones de diseño y flujos principales del paquete.
 
 Guardar en: `.quinoto-spec/discovery/03-architecture.md`
 
-**Discovery Date:** 2026-11-13
-**Versión:** 3.4.0 — *Hird Edition*
+**Discovery Date:** 2026-12-05
+**Versión:** 3.4.0
 
 ## Resumen
 
-QuinotoSpec se organiza en **seis capas** con responsabilidades separadas:
-
-1. **Distribución**: el paquete fuente (`agent-dist/` + `scripts/` + `install.sh`).
-2. **Instalación**: adaptación del payload al directorio y al mecanismo de carga de cada IDE.
-3. **Host del agente**: OpenCode, Cursor, Claude Code, Cline o Antigravity.
-4. **Artefactos**: el estado del proyecto en `.quinoto-spec/` (Markdown + JSON + YAML).
-5. **Gobernanza**: contrato, reglas, evidencia, aprobaciones, constitución y entropía.
-6. **Observabilidad**: dashboard local read-only y gates de CI.
-
-No hay servidor de negocio ni base de datos. El "estado" es el sistema de archivos del proyecto.
-
-## Diagrama conceptual
+QuinotoSpec es un **paquete de instrucciones y herramientas** que se instala dentro del entorno de un IDE. No tiene servidor de aplicación ni base de datos: su arquitectura es la de un **payload declarativo con utilidades ejecutables alrededor**.
 
 ```mermaid
-flowchart TB
-    subgraph Fuente["Paquete fuente"]
-        INSTALL["install.sh<br/>instalador transaccional"]
-        DIST["agent-dist/<br/>workflows · skills · agents<br/>rules · templates · bootstrap"]
-        SCRIPTS["scripts/<br/>validate · release · checks"]
-        TESTS["tests/<br/>28 suites + 7 unittest"]
-    end
-
-    subgraph Instalacion["Instalación"]
-        STAGE["Staging hermano<br/>verificación + ownership SHA-256"]
-        TARGET["Directorio del IDE<br/>.opencode · .cursor · .claude ..."]
-    end
-
-    subgraph Host["Host del agente"]
-        IDE["IDE / runtime del agente"]
-        BOOT["Bootstrap de sesión<br/>plugin v1/v2 u hook"]
-    end
-
-    subgraph Estado["Estado del proyecto"]
-        QSPEC[".quinoto-spec/<br/>discovery · proposals · specs<br/>evidence · approvals · changelog"]
-        MIMIR["mimir/index.json<br/>búsqueda BM25"]
-        BACKUP[".quinoto-spec-backups/<br/>manifiestos SHA-256"]
-    end
-
-    subgraph Gobernanza["Gobernanza"]
-        CONTRACT["contract.py"]
-        RULES["rules_enforce.py"]
-        EVIDENCE["evidence_validate.py"]
-        APPROVAL["approval_validate.py"]
-    end
-
-    subgraph Observabilidad["Observabilidad"]
-        UI["agent-dist/ui/<br/>dashboard read-only"]
-        CI["GitHub Actions<br/>gates + entropía"]
-    end
-
-    INSTALL --> STAGE --> TARGET
-    DIST --> STAGE
-    TARGET --> IDE
-    IDE --> BOOT
-    IDE --> QSPEC
-    QSPEC --> CONTRACT
-    QSPEC --> RULES
-    QSPEC --> EVIDENCE
-    QSPEC --> APPROVAL
-    QSPEC --> MIMIR
-    QSPEC --> BACKUP
-    UI --> QSPEC
-    SCRIPTS --> QSPEC
-    TESTS --> SCRIPTS
-    CI --> TESTS
+flowchart TD
+    A[Usuario / Agente en el IDE] -->|slash command| B[Workflow stub<br/>agent-dist/workflows]
+    B -->|delega por ruta| C[Skill<br/>agent-dist/skills/*/SKILL.md]
+    C -->|puede invocar| D[Script Python/Bash<br/>validadores y análisis]
+    C -->|produce/lee| E[.quinoto-spec/<br/>propuestas, specs, evidencia]
+    D -->|valida| E
+    D -->|consulta| F[Discovery / código / git]
+    G[install.sh] -->|staging + rollback| H[Directorio del IDE<br/>commands, skills, agents, rules]
+    H --> I[Plugin / hook de sesión]
+    I -->|inyecta bootstrap| A
+    J[UI server.py] -->|read-only| E
 ```
 
-> **Placeholder — runtime interno del IDE:** no es posible inferir con certeza cómo cada versión de OpenCode, Cursor o Claude Code carga plugins, hooks y comandos. Este diagrama debe completarse con la documentación oficial de cada IDE y con una prueba de sesión real: orden de carga, prioridad entre `AGENTS.md` y hooks, y comportamiento ante compactación.
+## Capas de la arquitectura
 
-## Capas y módulos
+| Capa | Componente | Responsabilidad | Depende de |
+|---|---|---|---|
+| 1. Distribución | `install.sh`, `manifest.json`, `scripts/package-release.sh` | Detectar IDE, stagear payload, escribir manifest de ownership, rollback atómico | Bash 4+, Git, Python 3 |
+| 2. Activación | `agent-dist/bootstrap/`, `agent-dist/hooks/`, `agent-dist/plugins/` | Inyectar contexto de sesión y hacer visible la metodología | IDE/plugin runtime |
+| 3. Interfaz | `agent-dist/workflows/*.md` | Stubs de slash commands que delegan en una skill por ruta | Skills |
+| 4. Conocimiento | `agent-dist/skills/*/SKILL.md` | Prompts canónicos de cada workflow | Discovery, artefactos |
+| 5. Gobernanza | `agent-dist/rules/`, `agent-dist/skills/quinotospec-rules-enforce/`, `quinotospec-contract/` | Reglas y validadores observables | Python stdlib, `.quinoto-spec/` |
+| 6. Datos | `.quinoto-spec/` | Propuestas, specs, evidencia, aprobaciones, changelog, backups | Sistema de archivos |
+| 7. Observabilidad | `agent-dist/ui/`, `huginn-muninn`, `mimir`, `tiwaz-rune` | Dashboard, índice BM25, métricas de entropía | Python stdlib |
 
-| Capa | Módulo / ruta | Responsabilidad | Entradas | Salidas |
-|---|---|---|---|---|
-| Distribución | `agent-dist/workflows/` | Slash commands que orquestan el ciclo | Invocación del usuario | Instrucciones para el agente |
-| Distribución | `agent-dist/skills/` | Capacidades especializadas y scripts | Contexto del workflow | Archivos, validaciones, reportes |
-| Distribución | `agent-dist/rules/` | 18 reglas inmutables de gobernanza | Contexto del agente | Restricciones y gates |
-| Distribución | `agent-dist/templates/` | Plantillas canónicas de artefactos | Variables del workflow | Markdown/YAML generado |
-| Distribución | `agent-dist/bootstrap/` | Contexto de inicio de sesión | `session.start` | Texto inyectado al modelo |
-| Instalación | `install.sh` | Staging, verificación, ownership, rollback | Flags de IDE y target | Configuración instalada |
-| Adaptadores | `agent-dist/plugins/` | Integración con OpenCode v1/v2 | Hooks del runtime | Bootstrap inyectado |
-| Adaptadores | `agent-dist/hooks/` | Integración con Cursor/Claude | `SessionStart` | JSON con `additionalContext` |
-| Estado | `.quinoto-spec/` | Artefactos del proyecto | Workflows, scripts | Fuente de verdad legible |
-| Gobernanza | `agent-dist/skills/quinotospec-contract/` | Modelo normalizado de artefactos | Markdown | JSON inspeccionable/validable |
-| Gobernanza | `agent-dist/skills/quinotospec-rules-enforce/` | Dispatcher read-only de checks | Perfil, acción, paths | Exit code + JSON |
-| Observabilidad | `agent-dist/ui/` | Dashboard local read-only | `.quinoto-spec/` | HTML/JSON/TUI |
-| Automatización | `scripts/` | Validación, release, versionado, higiene | Repo | Artefactos y reportes |
-| Calidad | `tests/` | Regresión funcional y E2E | Repo y fixtures | Exit code |
+## Componentes principales
+
+### 1. Instalador (`install.sh`)
+
+- **Detección de IDE** (`opencode`, `cursor`, `claude`, `cline`, `antigravity`, `generic`) y de instalación global vs. local.
+- **Staging transaccional**: copia el payload a `mktemp -d` y solo lo mueve al destino si todas las validaciones pasan.
+- **Manifest de ownership**: registra qué archivos instaló el paquete para que `uninstall` no borre archivos ajenos.
+- **Rollback**: si falla un paso, restaura el `AGENTS.md` previo y elimina lo stageado.
+- **Modo test**: `QUINOTOSPEC_INSTALL_TEST_MODE` y `QUINOTOSPEC_INSTALL_FAIL_STAGE` permiten simular fallos en tests E2E.
+- **Escritura de configuración**: genera `.quinoto-spec/config.yaml` y `AGENTS.md` desde templates.
+
+### 2. Bootstrap y hooks de sesión
+
+- `agent-dist/bootstrap/quinotospec-bootstrap.md` es la fuente única del contexto inicial (mandato, comandos, red flags).
+- `agent-dist/hooks/session-start.sh` lo transforma al formato que espera cada plataforma:
+  - Claude Code: `hookSpecificOutput.additionalContext`.
+  - Cursor: JSON de hook.
+  - Genérico: texto plano.
+- `agent-dist/plugins/opencode-v2/index.js` inyecta el bootstrap en `event.system` si el marcador `<quinotospec-bootstrap>` no está presente. El plugin v1 (`plugins/opencode/`) es legacy.
+- El bootstrap tiene prioridad sobre `AGENTS.md`; `AGENTS.md` queda como referencia offline y fallback.
+
+### 3. Delegación comando → skill
+
+Desde `SKDP-m2q8`, cada archivo `agent-dist/workflows/quinotospec.<workflow>.md` es un **stub**:
+
+```markdown
+Lee la skill `quinotospec-<skill>` ... pasando `$ARGUMENTS` como contexto.
+Resuelve la ruta en este orden: `agent-dist/skills/...` (repo fuente),
+`.opencode/...`, `.cursor/...`, `.claude/...`, `.agent/...` (local),
+`~/.config/opencode/...`, `~/.cursor/...`, `~/.claude/...` (global).
+Si no existe, detén y reporta las rutas intentadas.
+```
+
+Consecuencias:
+
+- La **skill es la única fuente del prompt**; no hay copias sincronizadas.
+- `scripts/check-skill-workflow-drift.py` valida en CI que cada workflow apunte a una skill existente.
+- `scripts/generate-command-stubs.py --check` detecta stubs desactualizados.
+
+### 4. Skills
+
+95 skills, cada una en `agent-dist/skills/<nombre>/SKILL.md`. Se clasifican en:
+
+| Tipo | Ejemplos | Tiene script |
+|---|---|---|
+| Metodología | `create-proposal`, `create-tasks`, `apply`, `review` | No (prompt-only) |
+| Gobernanza | `contract`, `rules-enforce`, `evidence_validate`, `approval_validate` | Sí |
+| Disciplina | `tdd`, `debug`, `verify-before-done`, `constitution`, `worktree` | Parcial |
+| Nórdicas | `norns`, `skald`, `jormungandr`, `valkyrie`, `bifrost`, `mimir`, `huginn-muninn` | Sí |
+| Infraestructura | `backup`, `extension-manager`, `template-resolver`, `agent-config` | Sí |
+| UI/Review | `ui`, `review` (Playwright) | Sí |
+
+### 5. Contrato de artefactos (`contract.py`)
+
+Fuente de verdad de IDs, estados y estructura:
+
+- **Prefijo**: `^[A-Za-z]{4}-[A-Za-z0-9]{4}$` (legacy admite 3 letras).
+- **ID canónico**: `US|TSK-<MNEM>-<sufijo>-<NNN>`.
+- **Estados**: `proposed`, `in_progress`, `pending`, `completed`, `blocked`, `cancelled`, `archived`.
+- **Comandos**: `validate`, `inspect`, `changelog`, `new-prefix`, entre otros.
+- Los formatos legacy se leen con adapters y no se reescriben automáticamente.
+
+### 6. Dispatcher de gobernanza (`rules_enforce.py`)
+
+Validador **read-only** que cubre lo observable:
+
+| Check | Qué verifica |
+|---|---|
+| `contract` | Estructura y estados de artefactos |
+| `paths` | Existencia y ubicación canónica de archivos |
+| `configuration` | Configuración crítica y aprobaciones requeridas |
+| `product-agreement` | DoR/DoD con contenido real |
+| `evidence` | Evidencia TDD/debug/verify/goldfish estructurada |
+| `approval` | Aprobaciones humanas acotadas por sujeto/acción |
+| `constitution` | Principios activos del proyecto |
+
+No ejecuta comandos ni prueba identidad; eso queda fuera de un validador de archivos.
+
+### 7. Resolución de templates (4 capas)
+
+`quinotospec-template-resolver` resuelve en este orden, de mayor a menor prioridad:
+
+```text
+1. .quinoto-spec/overrides/
+2. .quinoto-spec/presets/      (ordenados por priority)
+3. .quinoto-spec/extensions/   (ordenados por priority)
+4. agent-dist/ del core
+```
+
+Los consumidores no deben abrir `agent-dist/templates/` directamente.
+
+### 8. Estado persistente (`.quinoto-spec/`)
+
+| Directorio | Contenido | Escritura |
+|---|---|---|
+| `discovery/` | 8 archivos de contexto | Discovery / humanos |
+| `proposals/` | Propuestas, historias, tareas, delta-specs | Workflows |
+| `specs/` | Specs vigentes por dominio | Apply / Archive |
+| `evidence/` | JSON de tdd, debug, verify-before-done, goldfish | Agente + validador |
+| `approvals/` | Decisiones humanas con subject/action | Humano + validador |
+| `changelog/` | Entradas v2 append-only | `update-changelog` |
+| `backups/` | Backups del estado | `backup` |
+| `mimir/` | Índice BM25 regenerable | `mimir` |
+| `reviews/` | Artefactos de review (ignorados en git) | `review` |
+| `scripts/` | Scripts temporales `temp_*` | Agente |
+
+### 9. UI local
+
+`agent-dist/ui/server.py` usa `ThreadingHTTPServer` y expone un dashboard **read-only**:
+
+- Lee `.quinoto-spec/` con `readers.py`.
+- Renderiza con `templates.py` (HTML generado en servidor).
+- Soporta multi-proyecto (`--roots`), búsqueda (`?q=`), Markdown y Mermaid lazy.
+- Nunca escribe en el proyecto.
 
 ## Patrones de diseño observados
 
-| Patrón | Dónde se ve | Por qué importa |
+| Patrón | Dónde | Propósito |
 |---|---|---|
-| **Adapter** | `agent-dist/plugins/` y `agent-dist/hooks/` | Aísla las diferencias entre IDEs y versiones de OpenCode. |
-| **Transactional staging** | `install.sh` (`begin_transaction`, `prepare_candidate`) | Evita dejar una instalación a medias; el `EXIT trap` restaura. |
-| **Repository / Reader** | `agent-dist/ui/readers.py` | Centraliza la lectura de artefactos y evita escrituras desde la UI. |
-| **Policy engine read-only** | `rules_enforce.py` | Separa la decisión de gobernanza de la ejecución real. |
-| **Layered configuration** | `agent_config.py` | Merge `defaults → team → personal`, con la última capa ganando. |
-| **Template Method** | Workflows + `templates/` | El workflow define el proceso; la plantilla define la forma del artefacto. |
-| **Append-only event log** | `.quinoto-spec/changelog/` | Evita conflictos de merge y conserva historia completa. |
-| **Contract-first** | `contract.py` + `docs/ARTIFACT-CONTRACT.md` | Un solo parser para productores y consumidores. |
-| **Strategy / router** | `quinotospec-complexity-router/router.py` | Deriva Quick Fix, Simple, Complex o Enterprise según el cambio. |
-| **Plugin** | OpenCode v1/v2 y Cursor plugin | Permite extender el host sin modificarlo. |
+| **Stub + delegación** | Workflows → skills | Fuente única sin duplicar prompts |
+| **Manifest de ownership** | `install.sh` | Uninstall seguro sin borrar archivos ajenos |
+| **Transacción con staging** | `install.sh`, `backup.py` | Atomicidad y rollback |
+| **Validador read-only** | `rules_enforce.py` | Separar verificación de ejecución |
+| **Contrato con adapters** | `contract.py` | Compatibilidad legacy sin reescritura |
+| **Resolución en capas** | `template_resolver.py` | Extensibilidad sin fork del core |
+| **Checker + gate** | `huginn-muninn`, `goldfish` | Métrica medible con umbral bloqueante |
+| **Plugin/hook adapter** | `plugins/`, `hooks/` | Un bootstrap, múltiples IDEs |
+| **Append-only log** | `changelog/` v2 | Evitar conflictos multi-agente |
+| **Shared library** | `agent-dist/lib/quinotospec_common.py` | Evitar duplicación de resolución de root y carga de módulos |
 
-## Flujo de datos principal: dashboard UI
+## Flujos principales
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Usuario
-    participant Browser as "Navegador"
-    participant Server as "server.py<br/>ThreadingHTTPServer"
-    participant State as "State.refresh()"
-    participant Readers as "readers.py"
-    participant FS as ".quinoto-spec/"
-
-    Usuario->>Browser: Abre http://127.0.0.1:8765/proposals
-    Browser->>Server: GET /proposals?q=...
-    Server->>State: refresh(project)
-    State->>Readers: build_summary(root)
-    Readers->>FS: Lee discovery, proposals, tasks, specs, evidence, changelog
-    FS-->>Readers: Contenido Markdown/JSON
-    Readers-->>State: Resumen JSON-serializable
-    State-->>Server: summary
-    Server->>Server: templates.proposals_page(summary, q)
-    Server-->>Browser: HTML 200
-    Browser-->>Usuario: Tabla de propuestas filtrada
-```
-
-**Características del flujo:**
-
-- Solo lectura: `readers.py` no escribe en disco.
-- El resumen se reconstruye por request; no hay caché persistente.
-- `?project=` selecciona un root en modo multi-proyecto (`--roots`).
-- Errores de archivos mal formados se capturan y devuelven HTTP 500 sin tumbar el servidor.
-
-## Flujo de instalación transaccional
+### Flujo A — Instalación transaccional
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Usuario
-    participant Installer as "install.sh"
-    participant Deps as "check_dependencies"
-    participant Stage as "Staging hermano"
-    participant Manifest as "ownership.json"
-    participant Target as "Directorio del IDE"
+    actor U as Usuario
+    participant I as install.sh
+    participant FS as Sistema de archivos
+    participant IDE as Directorio del IDE
 
-    Usuario->>Installer: ./install.sh --opencode --global
-    Installer->>Deps: Verifica bash, git, python3, node opcional
-    alt Falta un requisito obligatorio
-        Deps-->>Installer: Error
-        Installer-->>Usuario: exit 1
-    else Requisitos OK
-        Installer->>Installer: begin_transaction + lock
-        Installer->>Stage: prepare_candidate (copia y poda)
-        Installer->>Stage: Copia payload agent-dist
-        Installer->>Stage: install_runtime_components
-        Installer->>Manifest: SHA-256 por archivo gestionado
-        Installer->>Stage: verify_installation
-        alt Verificación falla
-            Installer->>Target: restore_transaction
-            Installer-->>Usuario: exit 1
-        else Verificación OK
-            Installer->>Target: mv staging → destino
-            Installer->>Target: Escribe AGENTS.md gestionado
-            Installer-->>Usuario: Instalación OK
-        end
+    U->>I: ./install.sh --ide opencode --global
+    I->>I: Detectar IDE y versión de OpenCode
+    I->>FS: mktemp -d (staging)
+    I->>FS: Copiar payload + generar config/AGENTS.md
+    I->>I: Validar rutas y conflictos
+    alt Validación OK
+        I->>IDE: Mover payload stageado
+        I->>IDE: Escribir manifest de ownership
+        I->>IDE: Instalar plugin/hook
+        I-->>U: Instalación completada
+    else Fallo
+        I->>FS: Restaurar AGENTS.md previo
+        I->>FS: Eliminar staging
+        I-->>U: Error + rollback
     end
 ```
 
-## Flujo de gobernanza: Apply con evidencia
+### Flujo B — Inicio de sesión del agente
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Dev as "Desarrollador"
-    participant Agent as "Agente / IDE"
-    participant Workflow as "workflow apply"
-    participant Contract as "contract.py"
-    participant TDD as "quinotospec-tdd"
-    participant Evidence as "evidence_validate.py"
-    participant Changelog as "update-changelog"
-    participant Done as "mark-done"
+    actor U as Usuario
+    participant IDE as IDE (OpenCode/Cursor/Claude)
+    participant P as Plugin o hook
+    participant B as bootstrap.md
+    participant A as Agente
 
-    Dev->>Agent: @quinotospec.apply TASK_ID
-    Agent->>Workflow: Ejecuta instrucciones
-    Workflow->>Contract: validate --root . --strict
-    Contract-->>Workflow: OK o errores BLOCKING
-    Workflow->>Contract: inspect --root . --json
-    Contract-->>Workflow: canonical_id + story_id
-    Workflow->>Workflow: Lee specs, constitución y discovery
-    Workflow->>Agent: Baseline de tests
-    Workflow->>TDD: RED → GREEN → REFACTOR
-    TDD-->>Evidence: tdd.json
-    Workflow->>Evidence: validate --kind tdd --require
-    alt Evidencia inválida o stale
-        Evidence-->>Workflow: exit 1
-        Workflow-->>Dev: Detiene Apply
-    else Evidencia OK
-        Workflow->>Evidence: verify-before-done.json
-        Workflow->>Changelog: Entrada append-only v2
-        Workflow->>Done: Actualiza tarea, story y propuesta
-        Done-->>Dev: Tarea completada + siguiente sugerencia
-    end
+    U->>IDE: Abre el proyecto / inicia sesión
+    IDE->>P: Evento SessionStart
+    P->>B: Leer bootstrap
+    P->>P: Quitar frontmatter y formatear payload
+    P->>A: Inyectar contexto (si no está ya)
+    A->>A: Aplicar Proposal First y gates
+    A-->>U: Respuesta alineada a la metodología
 ```
 
-## Componentes reutilizables
+### Flujo C — Proposal First con gates
 
-| Componente | Ruta | Reutilizado por |
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Usuario
+    participant CMD as Workflow
+    participant SK as Skill
+    participant RE as rules_enforce / contract
+    participant EV as Evidencia
+    participant FS as .quinoto-spec/
+
+    U->>CMD: /quinotospec.create-proposal
+    CMD->>SK: Delegar (leer SKILL.md)
+    SK->>RE: validate --strict + product-agreement
+    alt Gate falla
+        RE-->>SK: Error bloqueante
+        SK-->>U: Detener y pedir corrección
+    else Gate OK
+        SK->>SK: Discovery dirigido + Mimir + conflictos
+        SK->>U: Alineación (una decisión por turno)
+        U-->>SK: Confirmación explícita
+        SK->>FS: proposal.md + delta-specs + prefijo
+        SK->>FS: changelog v2
+    end
+    Note over U,FS: Apply exige tdd.json, debug.json (si aplica),<br/>verify-before-done.json, goldfish.json y approval.json
+```
+
+### Flujo D — Lectura desde la UI
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Navegador
+    participant S as server.py
+    participant R as readers.py
+    participant T as templates.py
+    participant FS as .quinoto-spec/
+
+    U->>S: GET /proposals?q=grill
+    S->>R: State.refresh(project)
+    R->>FS: Leer proposal.md, tareas, changelog
+    R-->>S: Estructura en memoria
+    S->>T: proposals_page(summary, q)
+    T-->>S: HTML
+    S-->>U: 200 text/html
+    Note over S,FS: Solo lectura; nunca escribe en .quinoto-spec/
+```
+
+## Componentes reutilizables e integraciones internas
+
+| Componente | Reutilizado por |
+|---|---|
+| `agent-dist/lib/quinotospec_common.py` | Scripts de skills (resolución de root, carga de módulos por ruta) |
+| `contract.py` | `artifact-engine`, `mark-done`, `review`, `norns`, `update-changelog` |
+| `rules_enforce.py` | `validate-all.sh`, CI, `pre-commit`/`pre-push` |
+| `evidence_validate.py` | `tdd`, `debug`, `verify-before-done`, `goldfish`, `mark-done` |
+| `approval_validate.py` | Workflows que requieren aprobación humana |
+| `templates.py` / `readers.py` | UI y tests de UI |
+| `mimir` | `create-proposal`, `search`, `help` |
+
+## Invariantes arquitectónicos
+
+1. **El core no depende del estado del usuario** para instalarse; solo lee y escribe en el destino elegido.
+2. **Ningún workflow escribe artefactos sin pasar sus gates** (contrato, producto, aprobación, evidencia).
+3. **La UI es estrictamente read-only**; no expone rutas de escritura.
+4. **Los formatos legacy se leen, no se reescriben**.
+5. **El changelog v2 es append-only**; una reversión agrega una entrada `revert`.
+6. **Toda decisión humana queda registrada** en `.quinoto-spec/approvals/`; una conversación no sustituye el registro.
+7. **Los scripts son stdlib-only** salvo dependencias opcionales explícitas.
+
+## Riesgos arquitectónicos
+
+| Riesgo | Causa | Mitigación |
 |---|---|---|
-| Helpers comunes | `agent-dist/lib/quinotospec_common.py` | Varios scripts Python (`resolve_root`, carga de módulos) |
-| Contrato de artefactos | `agent-dist/skills/quinotospec-contract/contract.py` | Apply, review, archive, UI, Mimir, Valkyrie |
-| Validador de evidencia | `.../quinotospec-rules-enforce/evidence_validate.py` | TDD, debug, verify-before-done, goldfish |
-| Validador de aprobaciones | `.../quinotospec-rules-enforce/approval_validate.py` | Apply, archive, constitution |
-| Plantillas | `agent-dist/templates/` | Propuestas, historias, tareas, specs, changelog, constitución |
-| Bootstrap | `agent-dist/bootstrap/quinotospec-bootstrap.md` | Plugins y hooks de todos los IDEs |
-| Configuración de agentes | `agent-dist/config/agent-defaults.toml` | `agent_config.py`, generación de `AGENTS.md` |
-| Resolver de templates | `.../quinotospec-template-resolver/template_resolver.py` | Overrides → presets → extensions → core |
-| Índice BM25 | `agent-dist/skills/quinotospec-mimir/index.py` | `search.py`, `quinotospec-search`, create-proposal |
-
-## Integraciones internas
-
-| Integración | Mecanismo | Riesgo |
-|---|---|---|
-| Installer → payload | Copia selectiva de `agent-dist/*` a `commands/`, `skills/`, `plugins/`, etc. | Un cambio de layout requiere actualizar `install.sh`, `manifest.json` y tests |
-| Workflows → skills | Referencias por nombre en Markdown | Drift detectado por `check-skill-workflow-drift.py` |
-| Skills → scripts | Rutas `agent-dist/skills/.../*.py` | Cambiar una ruta rompe workflows; cubierto parcialmente |
-| UI → `.quinoto-spec` | Lectura directa por `readers.py` | Archivos mal formados degradan la vista, no el servidor |
-| Mimir → artefactos | Indexación de discovery, specs y propuestas | Índice puede quedar stale; `search.py --check` lo detecta |
-| Norns → versiones | Detección de drift entre `.version`, manifest, README, changelog | Cambios manuales pueden desincronizar |
-| Huginn → CI | Entropía determinista y umbral `S_final >= 0.76` | El gate es heurístico, no una medida completa de calidad |
-
-## Integraciones externas
-
-| Integración | Tipo | Propósito | Dónde |
-|---|---|---|---|
-| OpenCode v1 | Plugin CJS | Inyectar bootstrap en mensajes/sistema | `agent-dist/plugins/opencode/` |
-| OpenCode v2 | Plugin ESM | Hooks `context` y `compaction` | `agent-dist/plugins/opencode-v2/` |
-| Cursor | Hook `sessionStart` + plugin staging | Inyectar contexto y descubrir skills | `agent-dist/hooks/hooks-cursor.json` |
-| Claude Code | Hook `SessionStart` | Inyectar `additionalContext` | `agent-dist/hooks/hooks.json` |
-| Cline / Antigravity | Archivos de configuración | Cargar workflows/skills como referencia | `install.sh` |
-| Git | CLI | Branches, worktrees, notas federadas (Bifrost) | Skills y hooks |
-| GitHub Actions | CI/CD | Tests, lint, release, entropía | `.github/workflows/` |
-| Navegador | UI local | Dashboard read-only | `agent-dist/ui/` |
-
-**No hay integraciones de red en runtime**: ni APIs de terceros, ni SDKs, ni bases de datos, ni colas.
-
-## Decisiones arquitectónicas clave
-
-1. **Archivos sobre servicios**: el estado es legible por humanos y versionable con Git; no hay migraciones de base de datos.
-2. **Read-only por defecto**: la UI y los validadores no escriben; solo los workflows y scripts explícitos modifican artefactos.
-3. **Gobernanza separada de ejecución**: `rules_enforce.py` decide con archivos; la ejecución real queda en el agente.
-4. **Adaptadores por IDE**: el núcleo no depende de un IDE; los plugins/hooks son reemplazables.
-5. **Cero dependencias obligatorias**: reduce superficie de ataque y facilita portabilidad.
-6. **Append-only**: changelog y evidencia conservan historia; una reversión agrega, no borra.
+| Comportamiento no determinista | Muchas skills son prompts | Checks observables + suites de presencia de reglas |
+| Acoplamiento a rutas de IDE | 6 destinos distintos | Detección centralizada + tests `test-installed-paths.sh` |
+| Deriva comando↔skill | 49 stubs | `check-skill-workflow-drift.py` y `generate-command-stubs.py --check` |
+| Estado global en UI | `ThreadingHTTPServer` con estado compartido | Uso local monousuario; revisar antes de multiusuario |
+| Crecimiento del payload | 95 skills, 3.2 MB de Mermaid | Lazy loading; revisar peso en release |
 
 ## 🔗 Referencias
 
-- `docs/ARCHITECTURE.md` — arquitectura oficial y matriz de madurez
-- `docs/ARTIFACT-CONTRACT.md` — contrato de artefactos
-- `install.sh` — transacción de instalación
-- `agent-dist/ui/server.py` — rutas y servidor local
-- `agent-dist/skills/quinotospec-contract/contract.py` — parser canónico
+- `install.sh` — instalador transaccional
+- `agent-dist/bootstrap/quinotospec-bootstrap.md`
+- `agent-dist/hooks/session-start.sh`
+- `agent-dist/plugins/opencode-v2/index.js`
+- `agent-dist/skills/quinotospec-contract/contract.py`
+- `agent-dist/skills/quinotospec-rules-enforce/rules_enforce.py`
+- `agent-dist/ui/server.py`
+- `docs/ARCHITECTURE.md`
+- `docs/ARTIFACT-CONTRACT.md`

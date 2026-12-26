@@ -1,16 +1,16 @@
-# Ejemplos
+# Examples
 
-Tres proyectos de referencia. Solo `python-fastapi` es **playground**: trae el
-`.quinoto-spec/` completo (discovery de 8 archivos, propuesta, historias, tareas
-y changelog). Los otros dos muestran como se ve el stack, sin pipeline generado.
+Three reference projects. Only `python-fastapi` is a **playground**: it comes with the complete
+`.quinoto-spec/` (8-file discovery, proposal, stories, tasks, and changelog). The other two show
+what the stack looks like, without a generated pipeline.
 
-| Ejemplo | Stack | `.quinoto-spec/` | Para que sirve |
+| Example | Stack | `.quinoto-spec/` | What it's for |
 |---------|-------|------------------|----------------|
-| [`python-fastapi`](python-fastapi/README.md) | Python 3.11+ · FastAPI · pytest | **Completo** | Playground: ver el pipeline real y probar `@quinotospec.help` |
-| [`node-express`](node-express/README.md) | Node.js · Express | No | Referencia de stack para proyecto JS/TS |
-| [`rust-axum`](rust-axum/README.md) | Rust · Axum | No | Referencia de stack para proyecto Rust |
+| [`python-fastapi`](python-fastapi/README.md) | Python 3.11+ · FastAPI · pytest | **Complete** | Playground: see the real pipeline and try `@quinotospec.help` |
+| [`node-express`](node-express/README.md) | Node.js · Express | No | Stack reference for JS/TS projects |
+| [`rust-axum`](rust-axum/README.md) | Rust · Axum | No | Stack reference for Rust projects |
 
-## Empezar por el playground
+## Start with the playground
 
 ```bash
 cd python-fastapi
@@ -19,22 +19,21 @@ pytest -v
 uvicorn app.main:app --reload
 ```
 
-Despues lee, en este orden:
+Then read, in this order:
 
-1. `.quinoto-spec/discovery/01-stack-profile.md` — que contexto se genera
-2. `.quinoto-spec/proposals/users-api/proposal.md` — como se define el alcance
-3. `.quinoto-spec/changelog/` — como queda registrada la entrega
+1. `.quinoto-spec/discovery/01-stack-profile.md` — what context is generated
+2. `.quinoto-spec/proposals/users-api/proposal.md` — how scope is defined
+3. `.quinoto-spec/changelog/` — how the delivery is recorded
 
-Detalle completo en el [README del playground](python-fastapi/README.md).
+Full details in the [playground README](python-fastapi/README.md).
 
-## Usar un ejemplo como base de tu proyecto
+## Use an example as a base for your project
 
 ```bash
-cp -r examples/python-fastapi ../mi-proyecto
-cd ../mi-proyecto
-rm -rf .quinoto-spec      # opcional: queres tu propio pipeline, no el de la demo
+cp -r examples/python-fastapi ../my-project
+cd ../my-project
+rm -rf .quinoto-spec      # optional: you want your own pipeline, not the demo's
 @quinotospec.discovery
 ```
 
-Los ejemplos se empaquetan con el release (`scripts/package-release.sh`), asi que
-sirven como referencia offline.
+Examples are packaged with the release (`scripts/package-release.sh`), so they serve as an offline reference.

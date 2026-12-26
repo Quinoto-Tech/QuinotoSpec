@@ -1,119 +1,119 @@
 ---
 name: quinotospec-constitution
-description: Generar o enmendar la constitución del proyecto con principios verificables, gates y aprobación explícita.
+description: Generate or amend the project constitution with verifiable principles, gates and explicit approval.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.constitution` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.constitution` command delegates here by file.
 
 # Skill: Constitution
 
-Crea `.quinoto-spec/constitution.md` como fuente de principios del proyecto. La constitución es opcional para no bloquear proyectos existentes, pero si está activa sus principios son obligatorios para Apply, Review y Archive.
+Creates `.quinoto-spec/constitution.md` as the source of project principles. The constitution is optional to avoid blocking existing projects, but if active its principles are mandatory for Apply, Review and Archive.
 
-## Parámetros
+## Parameters
 
-- `PROJECT_NAME`: nombre del proyecto.
-- `STACK`: stack detectado o confirmado por el usuario.
-- `STATUS`: `draft` o `active`; solo `active` después de aprobación explícita.
-- `AMENDMENT`: texto opcional para modificar una constitución existente.
+- `PROJECT_NAME`: project name.
+- `STACK`: detected or user-confirmed stack.
+- `STATUS`: `draft` or `active`; only `active` after explicit approval.
+- `AMENDMENT`: optional text to modify an existing constitution.
 
-## Paso 0 — Preflight
+## Step 0 — Preflight
 
-1. Lee `agent-dist/rules/quinotospec-rules.md` y las convenciones del proyecto.
-2. Lee `.quinoto-spec/discovery/01-stack-profile.md` y, si existe, arquitectura, seguridad y findings.
-3. Si ya existe `.quinoto-spec/constitution.md`, no lo sobrescribas: genera un diff y solicita aprobación explícita.
-4. Detecta conflictos con TDD, verify-before-done, seguridad, compliance o reglas globales.
+1. Read `agent-dist/rules/quinotospec-rules.md` and project conventions.
+2. Read `.quinoto-spec/discovery/01-stack-profile.md` and, if available, architecture, security and findings.
+3. If `.quinoto-spec/constitution.md` already exists, do not overwrite it: generate a diff and request explicit approval.
+4. Detect conflicts with TDD, verify-before-done, security, compliance or global rules.
 
-## Paso 1 — Definir principios
+## Step 1 — Define principles
 
-Solicita o confirma principios para:
+Request or confirm principles for:
 
-- Calidad de código.
-- Testing y evidencia.
-- UX y accesibilidad.
-- Performance y límites operativos.
+- Code quality.
+- Testing and evidence.
+- UX and accessibility.
+- Performance and operational limits.
 
-Permite `N/A — no aplica` con justificación. No inventes cobertura, budgets, WCAG o compliance: usa valores propuestos por el usuario o `N/A`.
+Allow `N/A — not applicable` with justification. Do not invent coverage, budgets, WCAG or compliance values: use values proposed by the user or `N/A`.
 
-## Paso 2 — Generar constitution.md
+## Step 2 — Generate constitution.md
 
-Usa `agent-dist/templates/constitution-template.md` como base.
+Use `agent-dist/templates/constitution-template.md` as base.
 
-- Resuelve todos los placeholders o márcalos explícitamente como pendientes.
-- Conserva IDs estables para cada principio cuando sea posible.
-- Incluye objetivo, estado, owner, fecha, stack y evidencia de aprobación.
-- Define cómo se verifica cada quality gate.
-- No incluyas secretos ni valores de producción.
+- Resolve all placeholders or explicitly mark them as pending.
+- Keep stable IDs for each principle when possible.
+- Include objective, status, owner, date, stack and approval evidence.
+- Define how each quality gate is verified.
+- Do not include secrets or production values.
 
-## Paso 3 — Validar
+## Step 3 — Validate
 
-Antes de activar la constitución:
+Before activating the constitution:
 
-1. Comprueba que no queden placeholders sin resolver.
-2. Comprueba que cada principio sea verificable o esté marcado `N/A — no aplica`.
-3. Contrasta la constitución con las reglas globales y TDD/verify-before-done.
-4. Ejecuta `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` cuando exista `.quinoto-spec/`.
-5. Registra la decisión humana en `.quinoto-spec/approvals/{{APPROVAL_ID}}.json` solo después de la confirmación explícita del usuario. Valida con `python3 -B agent-dist/skills/quinotospec-rules-enforce/rules_enforce.py --root . --profile target --action constitution --check human-approval --require-approval --approval-id {{APPROVAL_ID}} --approval-subject .quinoto-spec/constitution.md --approval-action constitution --json`; no actives el borrador si el gate falla.
-6. Registra conflictos y requiere decisión explícita; no los resuelvas silenciosamente.
+1. Check that no placeholders remain unresolved.
+2. Check that each principle is verifiable or marked `N/A — not applicable`.
+3. Contrast the constitution against global rules and TDD/verify-before-done.
+4. Run `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` when `.quinoto-spec/` exists.
+5. Record the human decision in `.quinoto-spec/approvals/{{APPROVAL_ID}}.json` only after explicit user confirmation. Validate with `python3 -B agent-dist/skills/quinotospec-rules-enforce/rules_enforce.py --root . --profile target --action constitution --check human-approval --require-approval --approval-id {{APPROVAL_ID}} --approval-subject .quinoto-spec/constitution.md --approval-action constitution --json`; do not activate the draft if the gate fails.
+6. Record conflicts and require explicit decision; do not silently resolve them.
 
-## Paso 4 — Aprobación y enmiendas
+## Step 4 — Approval and amendments
 
-- Presenta el borrador completo al usuario.
-- Cambia `status: active` solo después de aprobación explícita.
-- Para enmiendas, compara versiones, solicita aprobación y registra el cambio con `quinotospec-update-changelog`.
-- Una constitución nunca deroga reglas legales, de seguridad o globales; solo puede añadir restricciones más estrictas.
+- Present the complete draft to the user.
+- Change `status: active` only after explicit approval.
+- For amendments, compare versions, request approval and record the change with `quinotospec-update-changelog`.
+- A constitution never overrides legal, security or global rules; it can only add stricter restrictions.
 
-## Gates de consumidores
+## Consumer gates
 
-- **Apply**: si existe constitución activa, verifica compliance antes de implementar; si falta, advierte y permite continuar.
-- **Review**: incluye compliance constitucional en el checklist y reporta principios, evidencia y excepciones.
-- **Archive**: si existe constitución activa, verifica compliance antes de mover artefactos.
+- **Apply**: if an active constitution exists, verify compliance before implementing; if missing, warn and allow continuing.
+- **Review**: include constitutional compliance in the checklist and report principles, evidence and exceptions.
+- **Archive**: if an active constitution exists, verify compliance before moving artifacts.
 
-## Errores
+## Errors
 
-- Placeholder sin resolver: devuelve el borrador como `draft`.
-- Conflicto con regla global: detiene la activación y explica el conflicto.
-- Enmienda sin aprobación: no escribe el archivo.
-- Constitución ausente: los consumidores Advieren, pero no rompen compatibilidad.
+- Unresolved placeholder: return the draft as `draft`.
+- Conflict with global rule: stop activation and explain the conflict.
+- Amendment without approval: do not write the file.
+- Missing constitution: consumers warn but do not break compatibility.
 
 ## Output
 
-`.quinoto-spec/constitution.md` en estado `draft` o `active`, más un resumen de principios, gates, conflictos y aprobación requerida.
+`.quinoto-spec/constitution.md` in `draft` or `active` state, plus a summary of principles, gates, conflicts and required approval.
 
 
-## Contrato
+## Contract
 
-- La constitución es opcional para compatibilidad.
-- Si existe con estado `active`, sus principios bloquean Apply, Review y Archive cuando hay violación.
-- No puede derogar reglas globales, legales, de seguridad o TDD/verify-before-done.
-- No inventes cifras: usa valores confirmados o `N/A — no aplica`.
-- No sobrescribas una constitución existente sin diff y aprobación explícita.
+- The constitution is optional for compatibility.
+- If it exists with `active` state, its principles block Apply, Review and Archive when violated.
+- It cannot override global, legal, security or TDD/verify-before-done rules.
+- Do not invent figures: use confirmed values or `N/A — not applicable`.
+- Do not overwrite an existing constitution without diff and explicit approval.
 
-## Flujo
+## Flow
 
-1. Lee discovery, reglas globales y constitución existente.
-2. Pregunta por calidad, testing, UX y performance; registra defaults del stack.
-3. Genera el borrador desde `agent-dist/templates/constitution-template.md`.
-4. Resuelve placeholders y valida que cada principio tenga evidencia o `N/A`.
-5. Presenta el borrador y solicita aprobación antes de `active`.
-6. Registra la decisión explícita en `.quinoto-spec/approvals/{{APPROVAL_ID}}.json` y valida `human-approval` con `rules_enforce.py --require-approval --approval-id {{APPROVAL_ID}} --approval-subject .quinoto-spec/constitution.md --approval-action constitution`.
-7. Registra enmiendas con `quinotospec-update-changelog`.
+1. Read discovery, global rules and existing constitution.
+2. Ask about quality, testing, UX and performance; record stack defaults.
+3. Generate the draft from `agent-dist/templates/constitution-template.md`.
+4. Resolve placeholders and validate that each principle has evidence or `N/A`.
+5. Present the draft and request approval before `active`.
+6. Record the explicit decision in `.quinoto-spec/approvals/{{APPROVAL_ID}}.json` and validate `human-approval` with `rules_enforce.py --require-approval --approval-id {{APPROVAL_ID}} --approval-subject .quinoto-spec/constitution.md --approval-action constitution`.
+7. Record amendments with `quinotospec-update-changelog`.
 
 ## Checks
 
-- [ ] No quedan placeholders.
-- [ ] No hay conflictos con reglas globales.
-- [ ] Los quality gates indican cómo verificarlos.
-- [ ] TDD y verify-before-done siguen siendo obligatorios.
-- [ ] La aprobación del usuario está registrada.
-- [ ] `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` pasa sin errores (cuando existe `.quinoto-spec/`).
-- [ ] El estado final es `draft` o `active` de forma explícita.
+- [ ] No placeholders remain.
+- [ ] No conflicts with global rules.
+- [ ] Quality gates indicate how to verify them.
+- [ ] TDD and verify-before-done remain mandatory.
+- [ ] User approval is recorded.
+- [ ] `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict` passes without errors (when `.quinoto-spec/` exists).
+- [ ] The final state is explicitly `draft` or `active`.
 
-## Integración
+## Integration
 
-Los consumidores deben consultar esta constitution antes de actuar:
+Consumers must consult this constitution before acting:
 
 - `quinotospec-apply`
 - `quinotospec-review`
 - `quinotospec-archive`
 
-La ausencia del archivo produce una advertencia de compatibilidad, no un bloqueo.
+The absence of the file produces a compatibility warning, not a block.

@@ -1,30 +1,30 @@
-# Ejemplo: Rust Axum con QuinotoSpec
+# Example: Rust Axum with QuinotoSpec
 
-Proyecto de ejemplo mostrando QuinotoSpec con Rust + Axum.
+Example project showing QuinotoSpec with Rust + Axum.
 
 ## Stack
 
-- **Lenguaje**: Rust
+- **Language**: Rust
 - **Framework**: Axum
 - **Package Manager**: Cargo
 - **Testing**: cargo test
 
-## Estructura
+## Structure
 
 ```
 rust-axum/
-├── .quinoto-spec/           # Se genera con /quinotospec.init (ver demo completa en python-fastapi)
-│   ├── discovery/           # 8 archivos de discovery
-│   ├── proposals/           # Propuestas técnicas
-│   └── prefix-registry.md   # Prefijos registrados
+├── .quinoto-spec/           # Generated with /quinotospec.init (see full demo in python-fastapi)
+│   ├── discovery/           # 8 discovery files
+│   ├── proposals/           # Technical proposals
+│   └── prefix-registry.md   # Registered prefixes
 ├── src/
-│   ├── main.rs              # Aplicación Axum
+│   ├── main.rs              # Axum application
 │   ├── routes/
-│   │   └── users.rs         # Endpoints de usuarios
+│   │   └── users.rs         # User endpoints
 │   └── models/
-│       └── user.rs          # Modelos de datos
+│       └── user.rs          # Data models
 ├── tests/
-│   └── api_tests.rs         # Tests de API
+│   └── api_tests.rs         # API tests
 ├── Cargo.toml
 └── README.md
 ```
@@ -32,53 +32,53 @@ rust-axum/
 ## Setup
 
 ```bash
-# Compilar proyecto
+# Build project
 cargo build
 
-# Ejecutar aplicación
+# Run application
 cargo run
 
-# Ejecutar tests
+# Run tests
 cargo test
 
-# Ejecutar con cobertura (requiere cargo-tarpaulin)
+# Run with coverage (requires cargo-tarpaulin)
 cargo tarpaulin --out Html
 ```
 
-## Uso con QuinotoSpec
+## Usage with QuinotoSpec
 
 ### 1. Discovery
 ```bash
 @quinotospec.discovery
 ```
 
-### 2. Crear Propuesta
+### 2. Create Proposal
 ```bash
 @quinotospec.create-proposal
-# Descripción: "Implementar sistema de caché Redis para respuestas"
+# Description: "Implement Redis cache system for responses"
 ```
 
-### 3. Generar Historias de Usuario
+### 3. Generate User Stories
 ```bash
 @quinotospec.create-user-stories --slug redis-cache
 ```
 
-### 4. Generar Tareas
+### 4. Generate Tasks
 ```bash
 @quinotospec.create-tasks --slug redis-cache
 ```
 
-### 5. Implementar
+### 5. Implement
 ```bash
 @quinotospec.apply --task-id TSK-CACHE-001
 ```
 
 ## Endpoints
 
-| Método | Ruta | Descripción |
-|--------|------|-------------|
+| Method | Route | Description |
+|--------|-------|-------------|
 | GET | `/` | Health check |
-| GET | `/users` | Listar usuarios |
-| POST | `/users` | Crear usuario |
-| GET | `/users/:id` | Obtener usuario |
-| DELETE | `/users/:id` | Eliminar usuario |
+| GET | `/users` | List users |
+| POST | `/users` | Create user |
+| GET | `/users/:id` | Get user |
+| DELETE | `/users/:id` | Delete user |

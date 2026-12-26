@@ -1,39 +1,39 @@
-# 05 — Datos y servicios
+# 05 — Data and services
 
-## Modelos
+## Models
 
-| Modelo | Campos | Uso |
-|--------|--------|-----|
-| `User` | `id:int`, `username:str`, `email:str` | Respuesta de la API |
-| `UserCreate` | `username:str`, `email:str` | Body de `POST /users` |
+| Model | Fields | Usage |
+|-------|--------|-------|
+| `User` | `id:int`, `username:str`, `email:str` | API response |
+| `UserCreate` | `username:str`, `email:str` | Body of `POST /users` |
 
-Ambos viven en `app/models.py` y son pydantic v2 (`.model_dump()` en el router).
+Both live in `app/models.py` and are pydantic v2 (`.model_dump()` in the router).
 
-## Persistencia
+## Persistence
 
-| Aspecto | Estado actual |
-|---------|---------------|
-| Almacenamiento | Lista en memoria (`users_db` en `app/routes/users.py`) |
-| Migraciones | No aplica |
-| Transacciones | No aplica |
-| Vida util | Se pierde al reiniciar el proceso |
+| Aspect | Current state |
+|--------|---------------|
+| Storage | In-memory list (`users_db` in `app/routes/users.py`) |
+| Migrations | Not applicable |
+| Transactions | Not applicable |
+| Lifetime | Lost on process restart |
 
-## Servicios externos
+## External services
 
-Ninguno. El ejemplo no hace llamadas salientes ni requiere credenciales.
+None. The example makes no outgoing calls and requires no credentials.
 
-## Dependencias declaradas y su uso real
+## Declared dependencies and their actual use
 
-| Paquete | Se usa | Para que |
-|---------|--------|----------|
-| `fastapi`, `uvicorn` | Si | App y servidor dev |
-| `pydantic` | Si (via fastapi) | `User` y `UserCreate` |
-| `pytest`, `httpx`, `pytest-cov` | Si | Suite de tests y cobertura |
+| Package | Used | For what |
+|---------|------|----------|
+| `fastapi`, `uvicorn` | Yes | App and dev server |
+| `pydantic` | Yes (via fastapi) | `User` and `UserCreate` |
+| `pytest`, `httpx`, `pytest-cov` | Yes | Test suite and coverage |
 
-Rangos abiertos (`>=x,<y`) para que instale en Python 3.11-3.15. Los pins exactos
-viejos (`fastapi==0.104`, `pydantic==2.5`) no tienen wheels para 3.13+ y fallaban
-compilando `pydantic-core`.
+Open ranges (`>=x,<y`) so it installs on Python 3.11-3.15. The old exact pins
+(`fastapi==0.104`, `pydantic==2.5`) don't have wheels for 3.13+ and failed
+compiling `pydantic-core`.
 
-Si se migra a base de datos real, el cambio se limita a `app/routes/users.py`
-(sesion SQLAlchemy) y a un `db.py` nuevo; los contratos de `app/models.py` no
-cambian. `SQLAlchemy` se agrega **cuando se implemente**, no antes.
+If migrating to a real database, the change is limited to `app/routes/users.py`
+(SQLAlchemy session) and a new `db.py`; the contracts in `app/models.py` don't
+change. `SQLAlchemy` is added **when implemented**, not before.

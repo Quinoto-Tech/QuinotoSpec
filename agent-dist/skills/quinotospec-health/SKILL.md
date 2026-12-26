@@ -1,140 +1,140 @@
 ---
 name: quinotospec-health
-description: Detecta archivos huérfanos, inconsistencias entre _archived/ y propuestas activas, y problemas de integridad en la estructura .quinoto-spec/. Para dashboard ejecutivo ver @quinotospec.status.
+description: Detect orphaned files, inconsistencies between _archived/ and active proposals, and integrity issues in the .quinoto-spec/ structure. For the executive dashboard, see @quinotospec.status.
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.health` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.health` command delegates here by file.
 
-Objetivo: ejecutar un chequeo técnico completo de integridad del sistema QuinotoSpec. Este workflow se enfoca en la **integridad estructural** (archivos, referencias, huérfanos). Para métricas de progreso y velocidad, usar `@quinotospec.status`.
+Objective: run a complete technical integrity check of the QuinotoSpec system. This workflow focuses on **structural integrity** (files, references, orphans). For progress and velocity metrics, use `@quinotospec.status`.
 
-## Precondiciones
+## Prerequisites
 
-- `.quinoto-spec/` debe existir.
-- Git debe estar disponible para chequeo de branches.
+- `.quinoto-spec/` must exist.
+- Git must be available for branch checking.
 
 ---
 
-### Paso 1 — Chequear integridad de discovery
+### Step 1 — Check discovery integrity
 
-1. Verificar que `.quinoto-spec/discovery/` existe.
-2. Listar los archivos esperados y verificar presencia:
+1. Verify that `.quinoto-spec/discovery/` exists.
+2. List the expected files and verify their presence:
 
-| Archivo | Esperado | Chequeo adicional |
-|---------|----------|-------------------|
-| `01-stack-profile.md` | Sí | Extraer `**Discovery Date:**`, verificar < 30 días |
-| `02-overview.md` | Sí | |
-| `03-architecture.md` | Sí | |
-| `04-endpoints-and-openapi.md` | Sí | |
-| `05-data-and-services.md` | Sí | |
-| `06-devops-ci-security.md` | Sí | |
-| `07-findings-and-recommendations.md` | Sí | |
-| `08-product-and-agreements.md` | Sí | Verificar que no esté vacío (solo placeholders) |
+| File | Expected | Additional check |
+|------|----------|------------------|
+| `01-stack-profile.md` | Yes | Extract `**Discovery Date:**`, verify < 30 days |
+| `02-overview.md` | Yes | |
+| `03-architecture.md` | Yes | |
+| `04-endpoints-and-openapi.md` | Yes | |
+| `05-data-and-services.md` | Yes | |
+| `06-devops-ci-security.md` | Yes | |
+| `07-findings-and-recommendations.md` | Yes | |
+| `08-product-and-agreements.md` | Yes | Verify it is not empty (only placeholders) |
 
-3. Reportar: *"Discovery: {{N}}/8 archivos presentes. {{M}} con problemas."*
+3. Report: *"Discovery: {{N}}/8 files present. {{M}} with issues."*
 
-### Paso 2 — Chequear consistencia de propuestas
+### Step 2 — Check proposal consistency
 
-1. Listar carpetas en `.quinoto-spec/proposals/` (excluyendo `_archived/`).
-2. Para cada propuesta activa:
-   - Verificar que existe `proposal.md`
-   - Verificar que el prefijo en `proposal.md` está registrado en `prefix-registry.md`
-   - Verificar que los archivos `*_tasks.md` referencian historias que existen en `user-stories.md`
-3. Listar entradas en `prefix-registry.md` y verificar que cada prefijo tiene una carpeta de propuesta correspondiente.
-4. Detectar:
-   - Prefijos registrados sin propuesta → huérfano
-   - Propuestas sin prefijo registrado → sin trazabilidad
-   - `*_tasks.md` sin `user-stories.md` → inconsistente
+1. List folders in `.quinoto-spec/proposals/` (excluding `_archived/`).
+2. For each active proposal:
+   - Verify that `proposal.md` exists
+   - Verify that the prefix in `proposal.md` is registered in `prefix-registry.md`
+   - Verify that `*_tasks.md` files reference stories that exist in `user-stories.md`
+3. List entries in `prefix-registry.md` and verify that each prefix has a corresponding proposal folder.
+4. Detect:
+   - Registered prefixes without a proposal → orphaned
+   - Proposals without a registered prefix → no traceability
+   - `*_tasks.md` without `user-stories.md` → inconsistent
 
-### Paso 3 — Chequear _archived/
+### Step 3 — Check _archived/
 
-1. Listar carpetas en `.quinoto-spec/proposals/_archived/`.
-2. Para cada propuesta archivada:
-   - Verificar que `proposal.md` tiene `**Estado:** ✅ Completada` o `🔴 Archivada`
-   - Verificar que el prefijo está movido a la sección `## Archivados` en `prefix-registry.md`
-3. Detectar:
-   - Propuestas en `_archived/` con estado incorrecto
-   - Prefijos no movidos a sección Archivados
+1. List folders in `.quinoto-spec/proposals/_archived/`.
+2. For each archived proposal:
+   - Verify that `proposal.md` has `**Estado:** ✅ Completada` or `🔴 Archivada`
+   - Verify that the prefix is moved to the `## Archivados` section in `prefix-registry.md`
+3. Detect:
+   - Proposals in `_archived/` with incorrect status
+   - Prefixes not moved to the Archived section
 
-### Paso 4 — Chequear archivos huérfanos
+### Step 4 — Check orphaned files
 
-1. Buscar archivos en `.quinoto-spec/` que no pertenecen a la estructura esperada:
+1. Search for files in `.quinoto-spec/` that do not belong to the expected structure:
 
-| Directorio | Archivos esperados |
-|------------|-------------------|
-| `discovery/` | 8 archivos `0X-*.md` (01-08) |
+| Directory | Expected files |
+|-----------|---------------|
+| `discovery/` | 8 files `0X-*.md` (01-08) |
 | `proposals/` | `proposal.md`, `user-stories.md`, `*_tasks.md` |
 | `scripts/` | `temp_*.py`, `temp_*.sh`, `temp_*.js` |
 | `sprints/` | `base-config.yml`, `sprint-*/` |
 | `rfc/` | `RFC-*.md` |
-| Raíz `.quinoto-spec/` | `prefix-registry.md`, `schema.yaml`, `changelog/` o `quinoto-spec-changelog.md` |
+| `.quinoto-spec/` root | `prefix-registry.md`, `schema.yaml`, `changelog/` or `quinoto-spec-changelog.md` |
 
-2. Reportar cualquier archivo fuera de lo esperado.
+2. Report any unexpected files.
 
-### Paso 5 — Chequear frescura
+### Step 5 — Check freshness
 
-1. Leer `**Discovery Date:**` de `01-stack-profile.md`.
-2. Si > 30 días: *"⏰ Discovery desactualizado ({{N}} días). Ejecutar @quinotospec.refresh-discovery."*
-3. Ejecutar `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict`.
-4. Consultar `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` para la última entrada v1/v2.
-5. Si > 14 días sin entradas: *"⚠️ Sin actividad en changelog por {{N}} días."*
+1. Read `**Discovery Date:**` from `01-stack-profile.md`.
+2. If > 30 days: *"⏰ Discovery outdated ({{N}} days). Run @quinotospec.refresh-discovery."*
+3. Run `python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict`.
+4. Query `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` for the latest v1/v2 entry.
+5. If > 14 days without entries: *"⚠️ No changelog activity for {{N}} days."*
 
-### Paso 5b — Drift docs↔código (Elephant-Goldfish)
+### Step 5b — Docs↔code drift (Elephant-Goldfish)
 
-1. Comparar rutas, símbolos y comandos citados en `specs/`, `discovery/`, `README*.md` y `docs/` contra el código real.
-2. Clasificar hallazgos: `INFO` (referencia menor), `WARN` (ruta o comando desactualizado), `BLOCKING` (spec aprobado contradice el código).
-3. Escribir `.quinoto-spec/reviews/drift-report.md` y, si hay `--json`, `.quinoto-spec/reviews/drift-report.json`.
-4. No corregir automáticamente: reportar y sugerir `@quinotospec.refresh-discovery` o actualizar el doc.
+1. Compare paths, symbols, and commands cited in `specs/`, `discovery/`, `README*.md`, and `docs/` against the actual code.
+2. Classify findings: `INFO` (minor reference), `WARN` (outdated path or command), `BLOCKING` (approved spec contradicts the code).
+3. Write `.quinoto-spec/reviews/drift-report.md` and, if `--json`, `.quinoto-spec/reviews/drift-report.json`.
+4. Do not auto-correct: report and suggest `@quinotospec.refresh-discovery` or updating the doc.
 
-### Paso 6 — Chequear branches (requiere git)
+### Step 6 — Check branches (requires git)
 
-1. Ejecutar `git branch --merged` y detectar branches mergeados que no son `main`/`master`/`develop`.
-2. Listar branches stale (mergeados pero no borrados).
-3. NO borrar — solo listar.
+1. Run `git branch --merged` and detect merged branches that are not `main`/`master`/`develop`.
+2. List stale branches (merged but not deleted).
+3. Do NOT delete — only list.
 
-### Paso 7 — Generar reporte de salud
+### Step 7 — Generate health report
 
-Crear `.quinoto-spec/HEALTH_REPORT.md` con:
+Create `.quinoto-spec/HEALTH_REPORT.md` with:
 
 ```markdown
 # Health Report — {{YYYY-MM-DD}}
 
-## Score General: {{SCORE}}/100
+## Overall Score: {{SCORE}}/100
 
-| Categoría | Puntaje | Estado |
-|-----------|---------|--------|
+| Category | Score | Status |
+|----------|-------|--------|
 | Discovery | {{N}}/8 | ✅/⚠️/❌ |
-| Propuestas | {{N}}/{{M}} | ✅/⚠️/❌ |
+| Proposals | {{N}}/{{M}} | ✅/⚠️/❌ |
 | _archived/ | {{N}}/{{M}} | ✅/⚠️/❌ |
-| Huérfanos | {{N}} | ✅/⚠️/❌ |
-| Frescura | — | ✅/⚠️/❌ |
+| Orphans | {{N}} | ✅/⚠️/❌ |
+| Freshness | — | ✅/⚠️/❌ |
 | Branches | {{N}} stale | ✅/⚠️/❌ |
 
-## Issues Encontrados
+## Issues Found
 
-| Categoría | Issue | Recomendación |
-|-----------|-------|---------------|
+| Category | Issue | Recommendation |
+|----------|-------|----------------|
 | | | |
 
-## Branches Stale
+## Stale Branches
 
-{{LISTA}}
+{{LIST}}
 ```
 
-### Paso 8 — Changelog (OBLIGATORIO)
+### Step 8 — Changelog (MANDATORY)
 
-Ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Health Check: {{SCORE}}/100
-- **Resumen**: Health check ejecutado. {{N}} issues encontrados. Score: {{SCORE}}/100.
+Run the `quinotospec-update-changelog` skill.
+- **Action Title**: Health Check: {{SCORE}}/100
+- **Summary**: Health check executed. {{N}} issues found. Score: {{SCORE}}/100.
 
-## Modos y Flags
+## Modes and Flags
 
-| Flag | Descripción |
+| Flag | Description |
 |------|-------------|
-| `--quick` | Solo score, sin reporte detallado |
-| `--skip-branches` | No chequear branches de git |
-| `--json` | Output en formato JSON |
+| `--quick` | Score only, no detailed report |
+| `--skip-branches` | Do not check git branches |
+| `--json` | JSON format output |
 
-## Ejemplos
+## Examples
 
 ```
 @quinotospec.health

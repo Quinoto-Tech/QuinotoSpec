@@ -1,5 +1,5 @@
 ---
-description: Genera un documento de onboarding personalizado por rol para nuevos integrantes del equipo, basado en el discovery y el estado actual del proyecto.
+description: Generates a role-customized onboarding document for new team members, based on discovery and the current project state.
 ---
 
 # Command: onboard

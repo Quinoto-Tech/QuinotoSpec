@@ -1,71 +1,71 @@
 ---
 name: quinotospec-refresh-discovery
-description: Refresca solo los archivos de discovery afectados por cambios recientes en el proyecto, sin regenerar los 8 archivos completos
+description: Refreshes only the discovery files affected by recent project changes, without regenerating all 8 complete files
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.refresh-discovery` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.refresh-discovery` command delegates here by file.
 
 # Skill: Refresh Discovery
 
-Este workflow detecta qué ha cambiado en el proyecto desde el último discovery y actualiza únicamente los archivos de `.quinoto-spec/discovery/` afectados.
+This workflow detects what has changed in the project since the last discovery and updates only the affected files in `.quinoto-spec/discovery/`.
 
-**Parámetro Opcional:**
-- `SERVICE_PATH`: Ruta relativa al sub-proyecto a refrescar (ej. `./services/auth-service`). Si no se especifica, opera sobre el directorio raíz del proyecto. Este parámetro es utilizado por `quinotospec.stack-discovery` cuando detecta discoveries desactualizados en servicios individuales.
+**Optional Parameter:**
+- `SERVICE_PATH`: Relative path to the sub-project to refresh (e.g., `./services/auth-service`). If not specified, operates on the project root directory. This parameter is used by `quinotospec.stack-discovery` when it detects outdated discoveries in individual services.
 
-**Precondición**: El discovery completo (`quinotospec.discovery`) debe haberse ejecutado al menos una vez en el directorio objetivo. Si no existe `{{SERVICE_PATH}}/.quinoto-spec/discovery/` (o `.quinoto-spec/discovery/` en la raíz), redirigir al usuario a ejecutar `quinotospec.discovery` primero.
-
----
-
-## Paso 1 — Verificar fecha del último discovery
-
-1. Lee `.quinoto-spec/discovery/01-stack-profile.md` y extrae el campo `**Discovery Date:**`.
-2. Calcula cuántos días han pasado desde esa fecha.
-3. Reporta: *"Último discovery: [fecha] ([N] días atrás)"*.
+**Precondition**: The full discovery (`quinotospec.discovery`) must have been run at least once in the target directory. If `{{SERVICE_PATH}}/.quinoto-spec/discovery/` (or `.quinoto-spec/discovery/` at the root) doesn't exist, redirect the user to run `quinotospec.discovery` first.
 
 ---
 
-## Paso 2 — Detectar archivos modificados desde el último discovery
+## Step 1 — Verify last discovery date
 
-Busca archivos modificados desde la `**Discovery Date:**` extraída:
+1. Read `.quinoto-spec/discovery/01-stack-profile.md` and extract the `**Discovery Date:**` field.
+2. Calculate how many days have passed since that date.
+3. Report: *"Last discovery: [date] ([N] days ago)"*.
+
+---
+
+## Step 2 — Detect files modified since last discovery
+
+Search for files modified since the extracted `**Discovery Date:**`:
 
 ```bash
 git diff --name-only HEAD@{<discovery-date>} HEAD
 ```
 
-Si git no está disponible, listar archivos con fecha de modificación posterior al discovery date.
+If git isn't available, list files with modification date after the discovery date.
 
-Clasifica los cambios por área de impacto:
+Classify changes by impact area:
 
-| Archivo modificado | Discovery afectado |
+| Modified file | Affected discovery |
 | --- | --- |
 | `package.json`, `requirements.txt`, `go.mod`, etc. | `01-stack-profile.md` |
-| Archivos de rutas/controllers/views | `04-endpoints-and-openapi.md` |
-| Archivos de modelos/migrations/schemas | `05-data-and-services.md` |
+| Route/controller/view files | `04-endpoints-and-openapi.md` |
+| Model/migration/schema files | `05-data-and-services.md` |
 | `.github/workflows/`, `Dockerfile`, `.env.example` | `06-devops-ci-security.md` |
-| Cualquier archivo con bugs/refactors significativos | `07-findings-and-recommendations.md` |
+| Any file with significant bugs/refactors | `07-findings-and-recommendations.md` |
 
 ---
 
-## Paso 3 — Regenerar solo los archivos afectados
+## Step 3 — Regenerate only affected files
 
-Para cada archivo de discovery identificado como impactado:
-1. Leer el archivo actual de discovery.
-2. Analizar los cambios en el código fuente relacionados.
-3. Actualizar **solo las secciones afectadas** del archivo discovery, manteniendo el resto intacto.
-4. Actualizar el campo `**Discovery Date:**` al día de hoy en `01-stack-profile.md`.
+For each discovery file identified as impacted:
+1. Read the current discovery file.
+2. Analyze the related changes in the source code.
+3. Update **only the affected sections** of the discovery file, keeping the rest intact.
+4. Update the `**Discovery Date:**` field to today in `01-stack-profile.md`.
 
-Si no hay cambios relevantes → reportar: *"No se detectaron cambios que requieran actualizar el discovery."*
+If there are no relevant changes → report: *"No changes detected that require updating the discovery."*
 
 ---
 
-## Paso 4 — Reporte de refresh
+## Step 4 — Refresh report
 
-Al finalizar, generar un resumen de:
-- Archivos de discovery actualizados: [lista]
-- Archivos sin cambios: [lista]
-- Áreas de atención detectadas durante el refresh (si aplica)
+When finished, generate a summary of:
+- Updated discovery files: [list]
+- Unchanged files: [list]
+- Attention areas detected during the refresh (if applicable)
 
-**Instrucción Final OBLIGATORIA (Changelog):**
-Una vez completado, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: Discovery Refreshed
-- **Resumen**: Se actualizaron [N] archivos de discovery: [lista]. Último discovery previo: [fecha anterior].
+**MANDATORY Final Instruction (Changelog):**
+Once completed, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: Discovery Refreshed
+- **Summary**: Updated [N] discovery files: [list]. Previous last discovery: [previous date].

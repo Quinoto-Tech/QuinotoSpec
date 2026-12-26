@@ -1,55 +1,59 @@
 ---
 name: quinotospec-create-user-stories
-description: Generar user stories basadas en una propuesta existente
+description: Generate user stories based on an existing proposal
 ---
 
-> **Fuente de verdad:** esta skill contiene el prompt canónico; el comando `/quinotospec.create-user-stories` delega aquí por archivo.
+> **Source of truth:** this skill contains the canonical prompt; the `/quinotospec.create-user-stories` command delegates here by file.
 
 # Skill: Create User Stories
 
-Este workflow genera user stories derivadas de una propuesta técnica existente.
-Requiere que la propuesta (`proposal.md`) ya haya sido creada.
+This workflow generates user stories derived from an existing technical proposal.
+It requires the proposal (`proposal.md`) to have already been created.
+
+## Output language
+
+All generated content (story titles, descriptions, acceptance criteria, tables) must be written in the language configured in `.quinoto-spec/config.yaml` → `output_language`. If the field is missing or the file does not exist, use English.
 
 ## Extension hooks
 
-Consulta `before_user_stories` y `after_user_stories` con `extension_manager.py hooks --point <point> --json`. Ejecuta hooks automáticos solo con `--run --yes` y registra sus resultados.
+Consult `before_user_stories` and `after_user_stories` with `extension_manager.py hooks --point <point> --json`. Run automatic hooks only with `--run --yes` and record their results.
 
-**Parámetro Requerido:**
-- `PROPOSAL_SLUG`: El nombre de la carpeta de la propuesta (ej. `refactor-proposal-workflows`).
+**Required Parameter:**
+- `PROPOSAL_SLUG`: The name of the proposal folder (e.g. `refactor-proposal-workflows`).
 
-**Instrucciones:**
-1. Lee el archivo `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/proposal.md`.
-2. **Validación previa**: Verifica que el `**Estado:**` de la propuesta NO sea `Archivada`. Si lo es, notifica al usuario y detén el proceso.
-3. **Inferencia de roles**: Identifica los roles involucrados a partir del contenido de la propuesta y de `01-stack-profile.md` en el discovery (ej. usuario, admin, sistema, operador). Úsalos en las stories en lugar de `[rol]` genérico.
-4. **Cantidad de stories**: Genera una story por cada funcionalidad o cambio sustancial de la propuesta. Ordénalas según las fases del **Plan de Implementación** definido en la propuesta.
-5. **Merge inteligente**: Si `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/user-stories.md` ya existe, **no sobreescribas**. Revisa las stories existentes y realiza un merge: agrega solo las stories nuevas y actualiza las que hayan cambiado.
-6. Antes de escribir, valida el contrato de la propuesta:
+**Instructions:**
+1. Read the file `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/proposal.md`.
+2. **Prior validation**: Verify that the proposal's `**Status:**` is NOT `Archived`. If it is, notify the user and stop the process.
+3. **Role inference**: Identify the roles involved from the proposal content and `01-stack-profile.md` in discovery (e.g. user, admin, system, operator). Use them in stories instead of generic `[role]`.
+4. **Number of stories**: Generate one story for each functionality or substantial change in the proposal. Order them according to the phases of the **Implementation Plan** defined in the proposal.
+5. **Smart merge**: If `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/user-stories.md` already exists, **do not overwrite**. Review existing stories and perform a merge: add only new stories and update those that have changed.
+6. Before writing, validate the proposal contract:
    ```bash
    python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --strict
    ```
-   Si el prefijo, la fecha o el estado no son recuperables, detén el workflow.
-7. Genera el archivo en `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/user-stories.md` usando `agent-dist/templates/user-stories-template.md`:
-     - **Título**: User Stories ({{PROPOSAL_NAME}}).
-     - Tabla con columnas: ID, User Story, Criterios de Aceptación, Prioridad, Estimación, Servicio.
-     - **IDs**: Usa IDs canónicos `US-{{PREFIX}}-001`; `{{PREFIX}}` conserva el mnemónico y el sufijo completo.
-     - **Estado**: No agregues una columna de estado; se deriva de las tareas asociadas.
-     - **Prioridad**: `P1` (alta) / `P2` (media) / `P3` (baja), según la fase y relevancia en la propuesta.
-     - **Estimación**: Talla de camiseta (`XS` / `S` / `M` / `L` / `XL`) según la complejidad estimada de la historia.
-     - **Servicio**: El sub-proyecto o servicio donde se implementa esta historia, inferido de `**Servicios Afectados:**` en `proposal.md`. Si la historia aplica a todos los servicios, usar `todos`.
-     - **Template canónico**:
+   If the prefix, date or status are not recoverable, stop the workflow.
+7. Generate the file in `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/user-stories.md` using `agent-dist/templates/user-stories-template.md`:
+     - **Title**: User Stories ({{PROPOSAL_NAME}}).
+     - Table with columns: ID, User Story, Acceptance Criteria, Priority, Estimation, Service.
+     - **IDs**: Use canonical IDs `US-{{PREFIX}}-001`; `{{PREFIX}}` preserves the mnemonic and full suffix.
+     - **Status**: Do not add a status column; it is derived from associated tasks.
+     - **Priority**: `P1` (high) / `P2` (medium) / `P3` (low), based on phase and relevance in the proposal.
+     - **Estimation**: T-shirt size (`XS` / `S` / `M` / `L` / `XL`) based on the estimated complexity of the story.
+     - **Service**: The sub-project or service where this story is implemented, inferred from `**Affected Services:**` in `proposal.md`. If the story applies to all services, use `all`.
+     - **Canonical template**:
        ```markdown
        # User Stories ({{PROPOSAL_NAME}})
 
        **Proposal ID:** {{PROPOSAL_ID}}
-       **Prefijo:** {{PREFIX}}
-       **Estado:** proposed
+       **Prefix:** {{PREFIX}}
+       **Status:** proposed
 
-       | ID | User Story | Criterios de Aceptación | Prioridad | Estimación | Servicio |
+       | ID | User Story | Acceptance Criteria | Priority | Estimation | Service |
        |---|---|---|---|---|---|
-       | US-{{PREFIX}}-001 | Como **[rol]**, quiero **[acción]**, para **[beneficio]**. | - [ ] Criterio verificable 1<br>- [ ] Criterio verificable 2 | P1 | M | auth-service |
+       | US-{{PREFIX}}-001 | As a **[role]**, I want **[action]**, so that **[benefit]**. | - [ ] Verifiable criterion 1<br>- [ ] Verifiable criterion 2 | P1 | M | auth-service |
        ```
 
-**Instrucción Final OBLIGATORIA (Changelog):**
-Una vez completada, DEBES ejecutar la skill `quinotospec-update-changelog`.
-- **Título de la Acción**: User Stories Generated: {{PROPOSAL_NAME}}
-- **Resumen**: Se generaron user stories para la propuesta '{{PROPOSAL_NAME}}' en .quinoto-spec/proposals/{{PROPOSAL_SLUG}}/
+**MANDATORY Final Instruction (Changelog):**
+Once completed, you MUST run the `quinotospec-update-changelog` skill.
+- **Action Title**: User Stories Generated: {{PROPOSAL_NAME}}
+- **Summary**: Generated user stories for the proposal '{{PROPOSAL_NAME}}' in .quinoto-spec/proposals/{{PROPOSAL_SLUG}}/

@@ -1,35 +1,35 @@
-# Espera basada en condicion
+# Condition-based waiting
 
-## Principio
+## Principle
 
-Espera una condición observable, no un tiempo arbitrario.
+Wait for an observable condition, not an arbitrary time.
 
-## Patrón
+## Pattern
 
 ```text
-while ! condición_observable:
-  revisar estado
-  esperar intervalo_controlado
+while ! observable_condition:
+  check state
+  wait controlled_interval
   if timeout:
-    fallar con contexto
+    fail with context
 ```
 
-## Aplicación
+## Application
 
-- Usa deadlines para que el timeout sea una decisión explícita.
-- Lee el estado desde una fuente que represente el resultado.
-- Evita polling aggressive que sature el proceso.
-- Incluye el último estado observado en el error.
-- Para concurrencia, usa locks, señales o barriers cuando el sistema los soporte.
+- Use deadlines so timeout is an explicit decision.
+- Read state from a source that represents the result.
+- Avoid aggressive polling that saturates the process.
+- Include the last observed state in the error.
+- For concurrency, use locks, signals or barriers when the system supports them.
 
-## Comparación
+## Comparison
 
-| Enfoque | Riesgo |
+| Approach | Risk |
 |---|---|
-| `sleep(100ms)` | Depende de la velocidad de la máquina. |
-| Polling con deadline | Puede esperar demasiado si nunca ocurre. |
-| Condición + timeout | Expone progreso y un fallo acotado. |
+| `sleep(100ms)` | Depends on machine speed. |
+| Polling with deadline | May wait too long if it never occurs. |
+| Condition + timeout | Exposes progress and a bounded failure. |
 
-## Test
+## Testing
 
-Inyecta el reloj o la dependencia de espera y prueba éxito, timeout y reintentos sin esperar realmente.
+Inject the clock or wait dependency and test success, timeout and retries without actually waiting.
