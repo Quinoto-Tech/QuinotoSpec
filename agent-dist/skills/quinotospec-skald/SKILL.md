@@ -1,6 +1,6 @@
 ---
 name: quinotospec-skald
-description: The Court Poet — living docs without duplication. Unifies onboard-* and bilingual README sync from a single source.
+description: The Court Poet — living docs without duplication. Unifies onboard-* skills and README badge sync.
 ---
 
 # Skill: Quinotospec Skald — The Court Poet
@@ -10,7 +10,7 @@ description: The Court Poet — living docs without duplication. Unifies onboard
 ## Problem it solves
 
 - 5 `onboard-developer/product/support/general/simple` skills duplicate 80% of logic — 5x maintenance
-- `README.md` (770 lines) and `README_EN.md` (741) 95% duplicated without sync — drift on every bump
+- `README.md` badges and counts drift from `.version` and `agent-dist/` actual counts
 - `docs/ARCHITECTURE.md` repeats counts that Norns already synchronizes
 
 ## Invocation
@@ -21,7 +21,7 @@ description: The Court Poet — living docs without duplication. Unifies onboard
 /quinotospec-skald --role support
 /quinotospec-skald --role general
 /quinotospec-skald --role simple
-/quinotospec-skald --sync-readme      # regenerates README_EN from source README.md
+/quinotospec-skald --sync-readme      # syncs README.md badges from .version and agent-dist/
 ```
 
 Valid roles: `developer | product | support | general | simple` — maps to the 5 legacy skills (now wrappers that delegate to Skald).
@@ -44,15 +44,15 @@ Single template with conditional blocks `{{#role=developer}}...{{/role}}` — no
 
 Compatibility: the 5 legacy `quinotospec-onboard-*` skills are now shims that invoke `quinotospec-skald --role X` (1 line).
 
-### 2. README sync (single source)
+### 2. README sync (badge synchronization)
 
-Source: `README.md` (ES) — `README_EN.md` is generated via:
+Source: `README.md` — badges are synchronized from `.version` and `agent-dist/` actual counts via:
 
 ```
-README.md (source) --Skald--> README_EN.md (derived)
+.version + agent-dist/ --Skald--> README.md badges
 ```
 
-Skald doesn't translate with LLM (avoids hallucination); it only synchronizes **structure, tables, counts, badges, workflows list** and marks `<!-- EN:needs-translation -->` blocks where the human should translate. Norns already syncs badges, Skald syncs workflows/skills/rules tables.
+Skald doesn't translate with LLM (avoids hallucination); it only synchronizes **badges** (version, workflows, skills, rules) from the actual filesystem counts. Norns already syncs version numbers, Skald syncs the counts.
 
 Usage:
 
@@ -71,5 +71,5 @@ agent-dist/skills/quinotospec-skald/
 
 ## Rules
 
-- Single source: never edit `README_EN.md` directly — edit `README.md` and run `--sync-readme`
+- Single source: badges in README.md must match `.version` and `agent-dist/` actual counts
 - Legacy shims aren't deleted (compatibility) but their SKILL.md should say "DEPRECATED: use quinotospec-skald"

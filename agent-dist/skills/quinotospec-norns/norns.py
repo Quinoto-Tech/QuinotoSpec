@@ -139,14 +139,14 @@ def build_checks(root):
     for key in COUNT_KEYS:
         add_check(checks, "manifest.json:" + key, counts[key], manifest.get(key, "<missing>"))
 
-    for readme_name in ("README.md", "README_EN.md"):
-        text = read_text(root / readme_name) or ""
-        badges = {}
-        for name, value, _ in BADGE_RE.findall(text):
-            badges.setdefault(name, value)
-        add_check(checks, readme_name + ":badge version", expected_version, badges.get("version", "<missing>"))
-        for key in ("workflows", "skills", "rules"):
-            add_check(checks, readme_name + ":badge " + key, counts[key], badges.get(key, "<missing>"))
+    readme_name = "README.md"
+    text = read_text(root / readme_name) or ""
+    badges = {}
+    for name, value, _ in BADGE_RE.findall(text):
+        badges.setdefault(name, value)
+    add_check(checks, readme_name + ":badge version", expected_version, badges.get("version", "<missing>"))
+    for key in ("workflows", "skills", "rules"):
+        add_check(checks, readme_name + ":badge " + key, counts[key], badges.get(key, "<missing>"))
 
     arch_text = read_text(root / "docs" / "ARCHITECTURE.md") or ""
     arch_match = re.search(r"v(\d+\.\d+\.\d+) Hird Edition", arch_text)
@@ -261,7 +261,6 @@ def mode_to(root, target, dry_run):
             ".cursor-plugin/plugin.json",
             "install.sh",
             "README.md",
-            "README_EN.md",
             "docs/ARCHITECTURE.md",
             "V3_ROADMAP.md",
             "CHANGELOG.md",

@@ -436,7 +436,6 @@ cp "$PROJECT_ROOT/manifest.json" "$NORNS_WORK/manifest.json"
 cp "$PROJECT_ROOT/install.sh" "$NORNS_WORK/install.sh"
 cp "$PROJECT_ROOT/.cursor-plugin/plugin.json" "$NORNS_WORK/.cursor-plugin/plugin.json"
 cp "$PROJECT_ROOT/README.md" "$NORNS_WORK/README.md"
-cp "$PROJECT_ROOT/README_EN.md" "$NORNS_WORK/README_EN.md"
 cp "$PROJECT_ROOT/CHANGELOG.md" "$NORNS_WORK/CHANGELOG.md"
 cp "$PROJECT_ROOT/V3_ROADMAP.md" "$NORNS_WORK/V3_ROADMAP.md"
 cp "$PROJECT_ROOT/docs/ARCHITECTURE.md" "$NORNS_WORK/docs/ARCHITECTURE.md"
@@ -485,10 +484,9 @@ SKALD_WORK="$WORKDIR/skald-fixture"
 mkdir -p "$SKALD_WORK"
 cp "$PROJECT_ROOT/.version" "$SKALD_WORK/.version"
 cp "$PROJECT_ROOT/README.md" "$SKALD_WORK/README.md"
-cp "$PROJECT_ROOT/README_EN.md" "$SKALD_WORK/README_EN.md"
 cp -R "$PROJECT_ROOT/agent-dist" "$SKALD_WORK/agent-dist"
-sed -i.bak 's|badge/version-3\.4\.0-blue|badge/version-9.9.9-blue|' "$SKALD_WORK/README_EN.md"
-rm -f "$SKALD_WORK/README_EN.md.bak"
+sed -i.bak 's|badge/version-3\.4\.0-blue|badge/version-9.9.9-blue|' "$SKALD_WORK/README.md"
+rm -f "$SKALD_WORK/README.md.bak"
 
 SKALD_DRIFT=$(bash "$SKALD_SCRIPT" --check --root "$SKALD_WORK" 2>&1)
 SKALD_DRIFT_RC=$?
@@ -507,7 +505,7 @@ if [ "$RC" -ne 0 ]; then
 fi
 check "sync-readme.sh sin --check sincroniza badges y queda sin drift" "$RC"
 RC=0
-grep -q "badge/version-3.4.0-blue" "$SKALD_WORK/README_EN.md" || RC=$?
+grep -q "badge/version-3.4.0-blue" "$SKALD_WORK/README.md" || RC=$?
 check "sync-readme.sh restaura el badge de version correcto" "$RC"
 
 echo ""

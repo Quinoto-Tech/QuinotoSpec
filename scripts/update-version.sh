@@ -93,18 +93,17 @@ echo "$NEW_VERSION" > "$PROJECT_ROOT/.version"
 echo "  Created .version"
 
 # 4. Sync README badges and rules text
-for README in "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/README_EN.md"; do
-    if [ -f "$README" ]; then
-        portable_sed "s/badge\/version-[0-9.]*-blue/badge\/version-$NEW_VERSION-blue/" "$README"
-        portable_sed "s/QuinotoSpec v[0-9.]* — Warband: Hird Edition/QuinotoSpec v$NEW_VERSION — Warband: Hird Edition/" "$README"
-        portable_sed "s/La versión [0-9.]* se publica/La versión $NEW_VERSION se publica/" "$README"
-        portable_sed "s/Version [0-9.]* is published/Version $NEW_VERSION is published/" "$README"
-        portable_sed "s/badge\/skills-[0-9]*-purple/badge\/skills-$FS_SKILLS-purple/" "$README"
-        portable_sed "s/badge\/rules-[0-9]*-red/badge\/rules-$FS_RULES-red/" "$README"
-        portable_sed "s/badge\/workflows-[0-9]*-purple/badge\/workflows-$FS_WORKFLOWS-purple/" "$README"
-        echo "  Synced $(basename "$README") badges ($FS_WORKFLOWS/$FS_SKILLS/$FS_RULES)"
-    fi
-done
+README="$PROJECT_ROOT/README.md"
+if [ -f "$README" ]; then
+    portable_sed "s/badge\/version-[0-9.]*-blue/badge\/version-$NEW_VERSION-blue/" "$README"
+    portable_sed "s/QuinotoSpec v[0-9.]* — Warband: Hird Edition/QuinotoSpec v$NEW_VERSION — Warband: Hird Edition/" "$README"
+    portable_sed "s/La versión [0-9.]* se publica/La versión $NEW_VERSION se publica/" "$README"
+    portable_sed "s/Version [0-9.]* is published/Version $NEW_VERSION is published/" "$README"
+    portable_sed "s/badge\/skills-[0-9]*-purple/badge\/skills-$FS_SKILLS-purple/" "$README"
+    portable_sed "s/badge\/rules-[0-9]*-red/badge\/rules-$FS_RULES-red/" "$README"
+    portable_sed "s/badge\/workflows-[0-9]*-purple/badge\/workflows-$FS_WORKFLOWS-purple/" "$README"
+    echo "  Synced README.md badges ($FS_WORKFLOWS/$FS_SKILLS/$FS_RULES)"
+fi
 
 # 5. Sync docs/ARCHITECTURE.md
 ARCH="$PROJECT_ROOT/docs/ARCHITECTURE.md"
@@ -133,17 +132,16 @@ if [ -f "$VALIDATE" ]; then
     echo "  Synced scripts/validate-all.sh"
 fi
 
-# 8. Sync README rules count text — handle both languages
-for README in "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/README_EN.md"; do
-    if [ -f "$README" ]; then
-        # ES: "12 reglas estrictas" -> "13 reglas"
-        portable_sed "s/[0-9]* reglas estrictas/$FS_RULES reglas estrictas/" "$README"
-        portable_sed "s/[0-9]* strict rules/$FS_RULES strict rules/" "$README"
-        # Governance system
-        portable_sed "s/Sistema de gobernanza con [0-9]* reglas/Sistema de gobernanza con $FS_RULES reglas/" "$README"
-        portable_sed "s/Governance system with [0-9]* rules/Governance system with $FS_RULES rules/" "$README"
-    fi
-done
+# 8. Sync README rules count text
+README="$PROJECT_ROOT/README.md"
+if [ -f "$README" ]; then
+    # ES: "12 reglas estrictas" -> "13 reglas"
+    portable_sed "s/[0-9]* reglas estrictas/$FS_RULES reglas estrictas/" "$README"
+    portable_sed "s/[0-9]* strict rules/$FS_RULES strict rules/" "$README"
+    # Governance system
+    portable_sed "s/Sistema de gobernanza con [0-9]* reglas/Sistema de gobernanza con $FS_RULES reglas/" "$README"
+    portable_sed "s/Governance system with [0-9]* rules/Governance system with $FS_RULES rules/" "$README"
+fi
 
 # 9. Add CHANGELOG.md section
 CHANGELOG="$PROJECT_ROOT/CHANGELOG.md"

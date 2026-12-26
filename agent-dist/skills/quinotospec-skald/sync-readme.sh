@@ -3,11 +3,10 @@
 # Uso:
 #   sync-readme.sh [--check] [--root PATH]
 #
-# --check  Verifica que README.md y README_EN.md tengan la misma estructura de
-#          tablas y que los badges version/workflows/skills/rules coincidan entre
-#          si, con .version y con los conteos reales de agent-dist/.
+# --check  Verifica que README.md tenga badges version/workflows/skills/rules
+#          coincidentes con .version y con los conteos reales de agent-dist/.
 #          Exit 0 si no hay drift; exit 1 si hay DRIFT.
-# (sin flag) Sincroniza los badges en ambos READMEs y vuelve a verificar.
+# (sin flag) Sincroniza los badges en README.md y vuelve a verificar.
 
 set -euo pipefail
 
@@ -39,11 +38,10 @@ while [ "$#" -gt 0 ]; do
     shift
 done
 
-README_ES="$ROOT/README.md"
-README_EN="$ROOT/README_EN.md"
+README="$ROOT/README.md"
 VERSION_FILE="$ROOT/.version"
 
-for required in "$README_ES" "$README_EN" "$VERSION_FILE"; do
+for required in "$README" "$VERSION_FILE"; do
     if [ ! -f "$required" ]; then
         echo "ERROR: missing $required" >&2
         exit 2
@@ -58,10 +56,6 @@ RULES=$(grep -c '^# ' "$ROOT/agent-dist/rules/quinotospec-rules.md" 2>/dev/null 
 badge_value() {
     # $1=file  $2=badge name (version|workflows|skills|rules)
     sed -n "s|.*badge/$2-\([0-9][0-9.]*\)-[a-z]*.*|\1|p" "$1" | head -1
-}
-
-rows() {
-    grep -c '^| \*\*' "$1" 2>/dev/null || true
 }
 
 expected_value() {
@@ -81,53 +75,39 @@ report_drift() {
 }
 
 verify_badges() {
-    local badge file actual expected
-    for file in "$README_ES" "$README_EN"; do
-        for badge in version workflows skills rules; do
-            expected="$(expected_value "$badge")"
-            actual="$(badge_value "$file" "$badge")"
-            if [ -z "$actual" ]; then
-                report_drift "$(basename "$file") missing badge '$badge' (expected $expected)"
-            elif [ "$actual" != "$expected" ]; then
-                report_drift "$(basename "$file") badge '$badge'=$actual (expected $expected)"
-            fi
-        done
+    local badge actual expected
+    for badge in version workflows skills rules; do
+        expected="$(expected_value "$badge")"
+        actual="$(badge_value "$README" "$badge")"
+        if [ -z "$actual" ]; then
+            report_drift "README.md missing badge '$badge' (expected $expected)"
+        elif [ "$actual" != "$expected" ]; then
+            report_drift "README.md badge '$badge'=$actual (expected $expected)"
+        fi
     done
-}
-
-verify_structure() {
-    local es en
-    es="$(rows "$README_ES")"
-    en="$(rows "$README_EN")"
-    if [ "$es" != "$en" ]; then
-        report_drift "table row count mismatch: README.md=$es vs README_EN.md=$en"
-    fi
 }
 
 sync_badges() {
-    local file badge expected tmp
-    for file in "$README_ES" "$README_EN"; do
-        expected_version="$(expected_value version)"
-        expected_workflows="$(expected_value workflows)"
-        expected_skills="$(expected_value skills)"
-        expected_rules="$(expected_value rules)"
-        tmp="$(mktemp "${file}.XXXXXX")"
-        sed \
-            -e "s|badge/version-[0-9][0-9.]*-blue|badge/version-${expected_version}-blue|g" \
-            -e "s|badge/workflows-[0-9][0-9.]*-purple|badge/workflows-${expected_workflows}-purple|g" \
-            -e "s|badge/skills-[0-9][0-9.]*-purple|badge/skills-${expected_skills}-purple|g" \
-            -e "s|badge/rules-[0-9][0-9.]*-red|badge/rules-${expected_rules}-red|g" \
-            "$file" > "$tmp"
-        mv "$tmp" "$file"
-        echo "  Synced $(basename "$file") badges ($expected_version / $expected_workflows / $expected_skills / $expected_rules)"
-    done
+    local expected tmp
+    expected_version="$(expected_value version)"
+    expected_workflows="$(expected_value workflows)"
+    expected_skills="$(expected_value skills)"
+    expected_rules="$(expected_value rules)"
+    tmp="$(mktemp "${README}.XXXXXX")"
+    sed \
+        -e "s|badge/version-[0-9][0-9.]*-blue|badge/version-${expected_version}-blue|g" \
+        -e "s|badge/workflows-[0-9][0-9.]*-purple|badge/workflows-${expected_workflows}-purple|g" \
+        -e "s|badge/skills-[0-9][0-9.]*-purple|badge/skills-${expected_skills}-purple|g" \
+        -e "s|badge/rules-[0-9][0-9.]*-red|badge/rules-${expected_rules}-red|g" \
+        "$README" > "$tmp"
+    mv "$tmp" "$README"
+    echo "  Synced README.md badges ($expected_version / $expected_workflows / $expected_skills / $expected_rules)"
 }
 
 if [ "$CHECK_ONLY" = true ]; then
-    echo "Skald --check: README.md vs README_EN.md vs filesystem"
+    echo "Skald --check: README.md vs filesystem"
     echo "  expected: version=$VERSION workflows=$WORKFLOWS skills=$SKILLS rules=$RULES"
     verify_badges
-    verify_structure
     if [ "$DRIFT" -gt 0 ]; then
         echo "Skald: $DRIFT drift(s) detected"
         exit 1
@@ -136,12 +116,11 @@ if [ "$CHECK_ONLY" = true ]; then
     exit 0
 fi
 
-echo "Skald sync: README.md + README_EN.md badges from .version and agent-dist/"
+echo "Skald sync: README.md badges from .version and agent-dist/"
 sync_badges
 verify_badges
-verify_structure
 if [ "$DRIFT" -gt 0 ]; then
-    echo "Skald: $DRIFT drift(s) remain after sync (check table structure)"
+    echo "Skald: $DRIFT drift(s) remain after sync"
     exit 1
 fi
 echo "OK: no drift"

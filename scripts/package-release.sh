@@ -67,7 +67,6 @@ rm -f "$ARCHIVE" "$CHECKSUM"
     .version \
     AGENTS.md \
     README.md \
-    README_EN.md \
     V3_ROADMAP.md \
     LICENSE \
     CHANGELOG.md)

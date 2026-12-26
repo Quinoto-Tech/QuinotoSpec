@@ -85,10 +85,6 @@ if [ -f "$PROJECT_ROOT/manifest.json" ]; then
         echo "  MISMATCH: README.md missing badge version-$MANIFEST_VERSION-blue"
         VERSION_MISMATCH=true
     fi
-    if ! grep -q "version-$MANIFEST_VERSION-blue" "$PROJECT_ROOT/README_EN.md" 2>/dev/null; then
-        echo "  MISMATCH: README_EN.md missing badge version-$MANIFEST_VERSION-blue"
-        VERSION_MISMATCH=true
-    fi
     if ! grep -q "^## \[$MANIFEST_VERSION\]" "$PROJECT_ROOT/CHANGELOG.md" 2>/dev/null; then
         echo "  MISMATCH: CHANGELOG.md missing header ## [$MANIFEST_VERSION]"
         VERSION_MISMATCH=true

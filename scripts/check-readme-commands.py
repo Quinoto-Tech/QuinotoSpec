@@ -101,14 +101,14 @@ def main() -> int:
         "--file",
         action="append",
         default=[],
-        help="archivo markdown a revisar (default: README.md y README_EN.md)",
+        help="archivo markdown a revisar (default: README.md)",
     )
     parser.add_argument("--include", action="append", default=[], help="directorio extra de markdown a revisar")
     parser.add_argument("--json", action="store_true", help="salida JSON")
     args = parser.parse_args()
 
     root = os.path.abspath(args.root)
-    files = args.file or ["README.md", "README_EN.md"]
+    files = args.file or ["README.md"]
 
     for extra in args.include:
         directory = os.path.join(root, extra)
