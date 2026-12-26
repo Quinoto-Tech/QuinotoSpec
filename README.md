@@ -15,11 +15,8 @@
 Methodology and agent configuration system for AI-assisted development.
 "Proposal First" / "Context Slicing" workflow to maximize accuracy and minimize hallucinations.
 
-<img src="docs/assets/tiwaz.png" alt="QuinotoSpec v3.4.0 — Warband: Hird Edition" width="800" />
+<img src="docs/assets/tiwaz.jpeg" alt="QuinotoSpec v3.4.0 — Warband: Hird Edition" width="800" />
 
-<br/>
-
-<img src="docs/assets/tiwaz_rune.png" alt="The Tiwaz Rune — Entropy Analysis" width="400" />
 
 **Hird Edition** - The tree that connects the 9 realms of AI-assisted development. Now with **The Tiwaz Rune**: formal entropy analysis of code.
 
@@ -529,10 +526,6 @@ Analyzes work patterns and predicts next actions.
 
 #### Heimdallr (Threat Analysis)
 
-<div align="center">
-  <img src="docs/assets/Heimdallr.png" alt="Heimdallr" width="400" />
-</div>
-
 Executes an exhaustive security analysis using STRIDE + DREAD methodology.
 
 ```bash
@@ -546,10 +539,6 @@ Executes an exhaustive security analysis using STRIDE + DREAD methodology.
 - Report saved in `.quinoto-spec/threat-analysis/`
 
 #### Tiwaz Rune (Entropy Analysis)
-
-<div align="center">
-  <img src="docs/assets/tiwaz_rune.png" alt="The Tiwaz Rune" width="400" />
-</div>
 
 Executes a formal code entropy analysis using Shannon metrics (v2) and technical debt proxies (v1). Generates a composite score with a prioritized remediation plan.
 

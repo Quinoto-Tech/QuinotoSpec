@@ -14,11 +14,8 @@
   ![Rules](https://img.shields.io/badge/rules-18-red)
   ![Bash](https://img.shields.io/badge/bash-4.0%2B-yellow)
 
-  <img src="docs/assets/tiwaz.png" alt="QuinotoSpec v3.4.0 — Warband: Hird Edition" width="800" />
+  <img src="docs/assets/tiwaz.jpeg" alt="QuinotoSpec v3.4.0 — Warband: Hird Edition" width="800" />
 
-  <br/>
-
-  <img src="docs/assets/tiwaz_rune.png" alt="The Tiwaz Rune — Entropy Analysis" width="400" />
 </div>
 
 ## Maturity status (Gate 0 + F3.2 + F3.3)
@@ -528,10 +525,6 @@ Analyzes work patterns and predicts next actions.
 
 #### Heimdallr (Threat Analysis)
 
-<div align="center">
-  <img src="docs/assets/Heimdallr.png" alt="Heimdallr" width="400" />
-</div>
-
 Executes exhaustive security analysis using STRIDE + DREAD methodology.
 
 ```bash
@@ -545,10 +538,6 @@ Executes exhaustive security analysis using STRIDE + DREAD methodology.
 - Report saved in `.quinoto-spec/threat-analysis/`
 
 #### Tiwaz Rune (Entropy Analysis)
-
-<div align="center">
-  <img src="docs/assets/tiwaz_rune.png" alt="The Tiwaz Rune" width="400" />
-</div>
 
 Runs a formal code entropy analysis using Shannon metrics (v2) and technical debt proxies (v1). Generates a composite score with a prioritized remediation plan.
 
