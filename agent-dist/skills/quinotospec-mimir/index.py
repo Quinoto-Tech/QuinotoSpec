@@ -23,7 +23,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
-from quinotospec_common import resolve_root  # noqa: E402
+from quinotospec_common import bold_field, resolve_root  # noqa: E402
+
+# Subir este numero cuando cambie extract_meta: invalida los chunks reutilizables.
+META_VERSION = 2
 
 HEADING_RE = re.compile(r'^#{1,6}\s+\S')
 YAML_KEY_RE = re.compile(r'^[A-Za-z_][\w-]*:')
@@ -84,15 +87,9 @@ def tokenize(text: str):
 
 
 def extract_meta(text: str):
-    prefix = None
-    fecha = None
-    m = re.search(r'\*\*Prefijo:?\*\*:?\s*([A-Za-z0-9_-]+)', text)
-    if m:
-        prefix = m.group(1)
-    m = re.search(r'\*\*Fecha(?: de Creaci[oó]n)?\*\*:?\s*([0-9]{4}-[0-9]{2}-[0-9]{2})', text)
-    if m:
-        fecha = m.group(1)
-    return prefix, fecha
+    prefix = re.match(r'[A-Za-z0-9_-]+', bold_field(text, "Prefix", "Prefijo"))
+    fecha = re.match(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', bold_field(text, "Creation Date", "Fecha de Creación", "Date", "Fecha"))
+    return prefix.group(0) if prefix else None, fecha.group(0) if fecha else None
 
 
 def chunk_bounds(lines, is_yaml: bool):
@@ -108,13 +105,13 @@ def chunk_bounds(lines, is_yaml: bool):
 
 
 def build_chunks_for_file(path: Path, root: Path):
-    text = path.read_text(errors="ignore")
+    text = path.read_text(encoding="utf-8", errors="ignore")
     if not text.strip():
         return []
     prefix, fecha = extract_meta(text)
     lines = text.splitlines()
     bounds = chunk_bounds(lines, is_yaml=path.suffix in (".yaml", ".yml"))
-    rel = str(path.relative_to(root))
+    rel = path.relative_to(root).as_posix()
     chunks = []
     for (s, e) in bounds:
         body = "\n".join(lines[s:e + 1]).strip()
@@ -150,20 +147,21 @@ def main():
     for f in files:
         h = sha1_of(f)
         if h:
-            new_hashes[str(f.relative_to(root))] = h
+            new_hashes[f.relative_to(root).as_posix()] = h
 
     old_hashes = {}
     old_chunks_by_file = {}
     if not full and sources_path.exists() and index_path.exists():
         try:
-            old_hashes = json.loads(sources_path.read_text())
-        except (json.JSONDecodeError, OSError):
+            old_hashes = json.loads(sources_path.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
             old_hashes = {}
         try:
-            old_index = json.loads(index_path.read_text())
-            for ch in old_index.get("chunks", []):
-                old_chunks_by_file.setdefault(ch["file"], []).append(ch)
-        except (json.JSONDecodeError, OSError):
+            old_index = json.loads(index_path.read_text(encoding="utf-8"))
+            if old_index.get("meta_version") == META_VERSION:
+                for ch in old_index.get("chunks", []):
+                    old_chunks_by_file.setdefault(ch["file"], []).append(ch)
+        except (ValueError, OSError):
             old_chunks_by_file = {}
 
     all_chunks = []
@@ -190,6 +188,7 @@ def main():
 
     payload = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "meta_version": META_VERSION,
         "root": str(root),
         "files_indexed": len(new_hashes),
         "chunk_count": len(all_chunks),
@@ -197,8 +196,8 @@ def main():
         "chunks": all_chunks,
         "inverted_index": inv,
     }
-    index_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False))
-    sources_path.write_text(json.dumps(new_hashes, indent=2, ensure_ascii=False, sort_keys=True))
+    index_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    sources_path.write_text(json.dumps(new_hashes, indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8")
 
     removed = len(set(old_hashes) - set(new_hashes)) if old_hashes else 0
     print(

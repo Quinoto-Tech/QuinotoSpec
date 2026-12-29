@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Windows con Python < 3.15 no usa UTF-8 por defecto.
+export PYTHONUTF8=1
+
 ARCHIVE="${1:?usage: smoke-release.sh ARCHIVE}"
 TEMP_ROOT="$(mktemp -d)"
 trap 'rm -rf "$TEMP_ROOT"' EXIT

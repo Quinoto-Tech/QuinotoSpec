@@ -59,7 +59,7 @@ def validate_contract(root: Path) -> Dict[str, Any]:
     proc = subprocess.run(
         [sys.executable, "-B", str(script), "validate", "--root", str(root), "--strict"],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         timeout=120,
     )
     return {
@@ -113,7 +113,7 @@ def start_ui(root: Path, port: int, timeout: int = 10, log_dir: Optional[Path] =
             [sys.executable, "-B", str(server), "--root", str(root), "--host", "127.0.0.1", "--port", str(port), "--no-browser"],
             stdout=log_handle,
             stderr=subprocess.STDOUT,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             start_new_session=True,
         )
     finally:
@@ -193,7 +193,7 @@ def install_playwright_app(root: Path, e2e_dir: Optional[str] = None) -> Dict[st
             [executable] + command[1:],
             cwd=str(e2e),
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             timeout=600,
         )
         steps.append(
@@ -274,10 +274,10 @@ def display_path(path: Any, root: Path) -> Any:
         # ruta absoluta (y filtra el home) aunque este dentro del repo.
         resolved_root = Path(root).resolve()
         try:
-            return str(candidate.resolve().relative_to(resolved_root))
+            return candidate.resolve().relative_to(resolved_root).as_posix()
         except (ValueError, OSError):
             try:
-                return "~/" + str(candidate.resolve().relative_to(Path.home()))
+                return "~/" + candidate.resolve().relative_to(Path.home()).as_posix()
             except (ValueError, OSError):
                 return path
     return path
@@ -406,7 +406,7 @@ def run_playwright(
         cwd=str(e2e),
         env=env,
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         timeout=timeout,
     )
     raw_path = output_dir / "playwright-raw.json"
@@ -633,4 +633,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 
 if __name__ == "__main__":
+    # Windows con Python < 3.15 imprime en la codepage local y falla con emojis.
+    for _stream in (sys.stdout, sys.stderr):
+        _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

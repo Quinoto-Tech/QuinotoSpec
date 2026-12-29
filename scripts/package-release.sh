@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Windows con Python < 3.15 no usa UTF-8 por defecto.
+export PYTHONUTF8=1
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="${1:?usage: package-release.sh VERSION [OUTPUT_DIR]}"
 OUTPUT_DIR="${2:-$ROOT/dist}"

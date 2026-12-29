@@ -222,7 +222,7 @@ else
     fail "cursor install failed or did not preserve hooks: $OUT"
 fi
 
-if printf '{}' | PLUGIN_ROOT="$CURSOR_TARGET/.cursor" "$CURSOR_TARGET/.cursor/hooks/session-start.sh" --platform cursor | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["pluginPaths"][0].endswith("/quinotospec-plugin")'; then
+if printf '{}' | PLUGIN_ROOT="$CURSOR_TARGET/.cursor" "$CURSOR_TARGET/.cursor/hooks/session-start.sh" --platform cursor | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["pluginPaths"][0].replace("\\", "/").endswith("/quinotospec-plugin")'; then
     pass "cursor hook points to staged plugin root"
 else
     fail "cursor hook did not point to staged plugin root"
@@ -300,10 +300,17 @@ fi
 # must not block installation nor be modified.
 FOREIGN_TARGET="$SANDBOX/foreign-symlink-target"
 mkdir -p "$FOREIGN_TARGET/.opencode/node_modules/.bin"
-ln -s ../pkg/cli.js "$FOREIGN_TARGET/.opencode/node_modules/.bin/opencode"
+FOREIGN_LINK="$FOREIGN_TARGET/.opencode/node_modules/.bin/opencode"
+if ! MSYS=winsymlinks:nativestrict ln -s ../pkg/cli.js "$FOREIGN_LINK" 2>/dev/null; then
+    # Windows sin permiso para crear symlinks: el resto del caso sigue vigente.
+    echo "  [SKIP] symlink privilege unavailable; checking a regular file instead"
+    printf '%s\n' 'foreign' > "$FOREIGN_LINK"
+fi
+FOREIGN_IS_LINK=false
+[ -L "$FOREIGN_LINK" ] && FOREIGN_IS_LINK=true
 printf '{"custom":true}\n' > "$FOREIGN_TARGET/.opencode/opencode.jsonc"
 if OUT=$(cd "$FOREIGN_TARGET" && bash "$INSTALL" --opencode --yes 2>&1); then
-    if [ -L "$FOREIGN_TARGET/.opencode/node_modules/.bin/opencode" ] && [ -f "$FOREIGN_TARGET/.opencode/opencode.jsonc" ] && [ -f "$FOREIGN_TARGET/.opencode/skills/quinotospec-tdd/SKILL.md" ]; then
+    if { [ "$FOREIGN_IS_LINK" = false ] && [ "$(<"$FOREIGN_LINK")" = "foreign" ]; } || [ -L "$FOREIGN_LINK" ] && [ -f "$FOREIGN_TARGET/.opencode/opencode.jsonc" ] && [ -f "$FOREIGN_TARGET/.opencode/skills/quinotospec-tdd/SKILL.md" ]; then
         pass "foreign symlinks are ignored and preserved during install"
     else
         fail "foreign symlink or config was not preserved"

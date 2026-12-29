@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
-from quinotospec_common import resolve_root  # noqa: E402
+from quinotospec_common import bold_field, resolve_root  # noqa: E402
 
 TASK_ID_PATTERN = re.compile(r"TSK-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*-\d+")
 
@@ -69,13 +69,13 @@ def find_pending_tasks(root: Path):
     for tasks_file in proposals_dir.rglob("*_tasks.md"):
         if "_archived" in tasks_file.parts:
             continue
-        text = tasks_file.read_text(errors="ignore")
+        text = tasks_file.read_text(encoding="utf-8", errors="ignore")
         for line in text.splitlines():
             if "[ ]" in line:
                 tid_m = TASK_ID_PATTERN.search(line)
                 tid = tid_m.group(0) if tid_m else None
                 prefix = tid.split("-")[1] if tid and "-" in tid else "UNKNOWN"
-                entry = {"id": tid, "prefix": prefix, "file": str(tasks_file.relative_to(root)), "line": line.strip()}
+                entry = {"id": tid, "prefix": prefix, "file": tasks_file.relative_to(root).as_posix(), "line": line.strip()}
                 all_pending.append(entry)
                 pending_by_prefix.setdefault(prefix, []).append(entry)
     return pending_by_prefix, all_pending
@@ -90,10 +90,10 @@ def find_proposal_priorities(root: Path):
         if "_archived" in proposal_md.parts:
             continue
         slug = proposal_md.parent.name
-        text = proposal_md.read_text(errors="ignore")
-        m = re.search(r"\*\*Prioridad\*\*:?\s*(P[123])", text)
+        text = proposal_md.read_text(encoding="utf-8", errors="ignore")
+        m = re.match(r"P[123]", bold_field(text, "Priority", "Prioridad"))
         if m:
-            prio_map[slug] = m.group(1)
+            prio_map[slug] = m.group(0)
         else:
             prio_map[slug] = "P3"
     return prio_map

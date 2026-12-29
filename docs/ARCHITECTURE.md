@@ -8,7 +8,7 @@ QuinotoSpec es un sistema de configuracion de agentes basado en tres pilares:
 2. **Skills**: Capacidades especializadas reutilizables
 3. **Rules**: Restricciones inmutables que gobiernan el comportamiento
 
-**Estado de release:** beta / release candidate (v3.5.0 Hird Edition; Gate 0 + F3.2 + F3.3 complete).
+**Estado de release:** beta / release candidate (v3.5.1 Hird Edition; Gate 0 + F3.2 + F3.3 complete).
 
 **Criterio de madurez:** la presencia de un artefacto en `agent-dist/` no implica que la capacidad sea production-ready. Cada componente debe declarar su estado y sus límites operativos.
 

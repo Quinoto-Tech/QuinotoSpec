@@ -1,0 +1,2 @@
+# Los scripts bash y los hooks no funcionan con CRLF: LF en todos los sistemas.
+* text=auto eol=lf

@@ -496,4 +496,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
+    # Windows con Python < 3.15 imprime en la codepage local y falla con emojis.
+    for _stream in (sys.stdout, sys.stderr):
+        _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

@@ -46,7 +46,7 @@ def run_analyzer(root: Path, force: bool):
     args = [sys.executable, str(analyzer), "--root", str(root)]
     if force:
         args.append("--force")
-    result = subprocess.run(args, capture_output=True, text=True)
+    result = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace")
     print(result.stdout, end="")
     if result.stderr:
         print(result.stderr, file=sys.stderr, end="")
@@ -61,7 +61,7 @@ def run_predictor(root: Path, force: bool, limit: int = 3):
     args = [sys.executable, str(predictor), "--root", str(root), "--limit", str(limit)]
     if force:
         args.append("--force")
-    result = subprocess.run(args, capture_output=True, text=True)
+    result = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace")
     print(result.stdout, end="")
     if result.stderr:
         print(result.stderr, file=sys.stderr, end="")

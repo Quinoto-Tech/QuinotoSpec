@@ -242,7 +242,7 @@ You must create a folder `.quinoto-spec/proposals/{{DATE_PREFIX}}-{{PROPOSAL_SLU
 
 **Execution Instructions:**
 - Create the necessary directories.
-- Write in technical Spanish.
+- Write in the language configured in `output_language` (default: English), in a technical register.
 - Generate the `proposal.md` file and the corresponding `delta-specs/` files. Do not generate stories or tasks.
 - **Note:** The `design.md` artifact is optional. If the proposal requires complex architectural decisions, also generate `design.md` in the proposal folder.
 

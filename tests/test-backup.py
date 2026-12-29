@@ -110,7 +110,10 @@ class BackupTests(unittest.TestCase):
             outside = Path(directory) / "outside.txt"
             outside.write_text("secret", encoding="utf-8")
             link = root / ".quinoto-spec/discovery/link.md"
-            link.symlink_to(outside)
+            try:
+                link.symlink_to(outside)
+            except OSError as error:
+                self.skipTest("symlinks no disponibles: %s" % error)
             code, result = self.run_engine(root, Path(directory) / "store", "create", "--type", "full")
             self.assertEqual(code, 2)
             self.assertIn("symlink", result["error"])

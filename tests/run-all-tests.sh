@@ -5,6 +5,9 @@
 
 set -e
 
+# Windows con Python < 3.15 no usa UTF-8 por defecto.
+export PYTHONUTF8=1
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 TOTAL_SUITES=0

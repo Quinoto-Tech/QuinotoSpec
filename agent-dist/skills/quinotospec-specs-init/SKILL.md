@@ -37,7 +37,7 @@ Based on the selected mode:
 ### `--from-discovery` Mode
 1. Read `.quinoto-spec/discovery/03-architecture.md`:
    - Extract names of services/sub-projects mentioned.
-   - Look for patterns: `**Servicio:**`, `**Componente:**`, `- servicio:`, Mermaid diagrams.
+   - Look for patterns: `**Service:**`/`**Servicio:**`, `**Component:**`/`**Componente:**`, `- service:`/`- servicio:`, Mermaid diagrams.
 2. Read `.quinoto-spec/discovery/05-data-and-services.md`:
    - Extract entities and external services.
    - Group entities by domain.
@@ -47,9 +47,9 @@ Based on the selected mode:
 
 ### `--from-proposals` Mode
 1. Read all active proposals in `.quinoto-spec/proposals/*/proposal.md`.
-2. Extract `**Servicios Afectados:**` from each proposal.
+2. Extract `**Affected Services:**` (or `**Servicios Afectados:**`) from each proposal.
 3. Consolidate list of unique domains.
-4. For each domain, extract requirements from the `Especificacion Tecnica Detallada` section:
+4. For each domain, extract requirements from the `Detailed Technical Specification` section (or `Especificación Técnica Detallada`):
    - Parse code blocks, endpoint descriptions, business rules.
    - Convert to `### Requirement: {{name}}` format.
    - If there is enough information, add GIVEN/WHEN/THEN scenarios.

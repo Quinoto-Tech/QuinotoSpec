@@ -37,7 +37,7 @@ def run_command(command: List[str], cwd: Optional[Path] = None, timeout: int = 5
             command,
             cwd=str(cwd) if cwd else None,
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             timeout=timeout,
         )
         return proc.returncode, (proc.stdout or "").strip(), (proc.stderr or "").strip()
@@ -262,4 +262,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 
 if __name__ == "__main__":
+    # Windows con Python < 3.15 imprime en la codepage local y falla con emojis.
+    for _stream in (sys.stdout, sys.stderr):
+        _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

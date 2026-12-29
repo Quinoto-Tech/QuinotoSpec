@@ -7,6 +7,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# Sin esto el instalador exige el binario `opencode` en PATH.
+export QUINOTOSPEC_OPENCODE_MAJOR=1
+
 FAILED_CHECKS=()
 FAILURES=0
 
@@ -87,7 +90,7 @@ BOOT="$INSTALLED/bootstrap/quinotospec-bootstrap.md"
 if [ ! -f "$BOOT" ]; then
     fail_check "bootstrap instalado existe en bootstrap/quinotospec-bootstrap.md"
 else
-    PREFLIGHT_SCRIPT=$(grep -oE 'python3 (-B )?[A-Za-z0-9._/~+-]*skills/quinotospec-contract/contract\.py' "$BOOT" | awk 'NR==1 {print; exit}' | sed 's/^python3 //; s/^-B //')
+    PREFLIGHT_SCRIPT=$(grep -oE 'python3 (-B )?[A-Za-z0-9._/~:+-]*skills/quinotospec-contract/contract\.py' "$BOOT" | awk 'NR==1 {print; exit}' | sed 's/^python3 //; s/^-B //')
     if [ -z "$PREFLIGHT_SCRIPT" ]; then
         fail_check "bootstrap instalado declara comando de preflight de contract.py"
     elif (cd "$FIXTURE" && python3 -B "$PREFLIGHT_SCRIPT" validate --root . --strict >/dev/null 2>&1); then

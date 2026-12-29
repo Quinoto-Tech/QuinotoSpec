@@ -120,7 +120,7 @@ def run_contract(root: Path) -> Dict[str, Any]:
             cwd=str(root),
             env=environment,
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             check=False,
         )
     except OSError as error:
@@ -423,7 +423,7 @@ def run_evidence_validator(
             cwd=str(root),
             env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             check=False,
         )
         result = json.loads(completed.stdout)
@@ -472,7 +472,7 @@ def run_approval_validator(
             cwd=str(root),
             env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             check=False,
         )
         result = json.loads(completed.stdout)
@@ -771,4 +771,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
+    # Windows con Python < 3.15 imprime en la codepage local y falla con emojis.
+    for _stream in (sys.stdout, sys.stderr):
+        _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

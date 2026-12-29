@@ -51,7 +51,7 @@ def parse_changelog_last_date(root: Path):
             raw = Path(entry.path)
             if not raw.is_absolute():
                 raw = root / raw
-            text = raw.read_text(errors="ignore") if raw.exists() else ""
+            text = raw.read_text(encoding="utf-8", errors="ignore") if raw.exists() else ""
             match = re.search(r"TSK-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*-\d+", text)
             if match:
                 last_task = match.group(0)

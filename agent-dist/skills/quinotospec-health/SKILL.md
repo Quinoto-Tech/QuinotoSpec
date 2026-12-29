@@ -49,8 +49,8 @@ Objective: run a complete technical integrity check of the QuinotoSpec system. T
 
 1. List folders in `.quinoto-spec/proposals/_archived/`.
 2. For each archived proposal:
-   - Verify that `proposal.md` has `**Estado:** ✅ Completada` or `🔴 Archivada`
-   - Verify that the prefix is moved to the `## Archivados` section in `prefix-registry.md`
+   - Verify that `proposal.md` has `**Status:**` set to `✅ Completed` or `🔴 Archived` (Spanish artifacts: `**Estado:**` with `✅ Completada` or `🔴 Archivada`)
+   - Verify that the prefix is moved to the `## Archived` section (or `## Archivados`) in `prefix-registry.md`
 3. Detect:
    - Proposals in `_archived/` with incorrect status
    - Prefixes not moved to the Archived section

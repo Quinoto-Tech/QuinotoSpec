@@ -118,7 +118,7 @@ artifacts:
     instruction: |
       Create implementation tasks from user stories. Each task should be atomic (2-5 min),
       include exact file paths, verification steps, canonical IDs, and commit commands.
-      Store lifecycle state in the Estado column using [ ] or [x].
+      Store lifecycle state in the Status column using [ ] or [x].
 
 # =============================================================================
 # APPLY (implementation phase)
