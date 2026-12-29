@@ -63,7 +63,7 @@ The estimation differs significantly. Review?
 If using `--compare`:
 1. Read `proposal.md` to get the original estimation
 2. Run `python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json` and search for related entries.
-3. Extract `time_saved` from the normalized output, accepting both `Tiempo Ahorrado` and `Time Saved`.
+3. Extract `time_saved` from the normalized output.
 4. Compare estimated time vs actual time
 5. Calculate accuracy: `(actual / estimated) * 100`
 6. Report:

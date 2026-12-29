@@ -30,7 +30,7 @@ The `validate` command is read-only. Returns exit code 1 on errors and also on w
 
 The parser accepts `## US-...` and `## TSK-...` blocks, legacy tables, short IDs like `TSK-AUTH-001`, statuses expressed as `**Status**: completed` and checkboxes. `all_tasks.md` is recognized as a derived index and does not duplicate primary tasks.
 
-A task may reference several stories (`US-001, US-002`) or every story of its proposal (`all`/`todas`). The JSON exposes them in `story_ids`; `story_id` keeps the first one.
+A task may reference several stories (`US-001, US-002`) or every story of its proposal (`all`). The JSON exposes them in `story_ids`; `story_id` keeps the first one.
 
 Legacy artifacts should not be automatically rewritten. Normalization occurs at read time and in JSON output; content migration is performed through explicit merge.
 

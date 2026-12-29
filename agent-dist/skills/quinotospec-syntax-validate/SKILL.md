@@ -24,13 +24,13 @@ python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --js
 - Proposal: ID, prefix, date, state, priority, complexity and services.
 - User stories: canonical table, `US-MNEM-suffix-NNN` IDs, criteria, priority, estimate and service.
 - Tasks: canonical 11-column table, `TSK-MNEM-suffix-NNN` IDs, explicit relation to a story, dependencies and `[ ]`/`[x]` state.
-- Changelog: v2 preferred, v1 accepted, frontmatter/heading, summary and `Tiempo Ahorrado`/`Time Saved`.
+- Changelog: v2 preferred, v1 accepted, frontmatter/heading, summary and `Time Saved`.
 - Constitution: if it exists, resolved placeholders, explicit state and verifiable principles.
 - Integrity: duplicate IDs, unregistered prefixes, orphan stories and tasks without story.
 
 ## Compatibility
 
-The parser accepts old tables, `## US-...`/`## TSK-...` blocks, `**Estado**: completada`, short IDs and `all_tasks.md` as a derived index. Legacy formats generate warnings; they are not rewritten automatically.
+The parser accepts old tables, `## US-...`/`## TSK-...` blocks, `**Status**: completed`, short IDs and `all_tasks.md` as a derived index. Legacy formats generate warnings; they are not rewritten automatically.
 
 ## Usage by type
 

@@ -323,7 +323,7 @@ class ReviewTests(unittest.TestCase):
             try:
                 link.symlink_to(real, target_is_directory=True)
             except OSError as error:
-                self.skipTest("symlinks no disponibles: %s" % error)
+                self.skipTest("symlinks unavailable: %s" % error)
             data = {"screenshots": [str(real / "reviews" / "desktop.png")], "dependency": {"mcp": {"detected_in": []}}}
             clean = self.review.sanitize_paths(data, link)
         self.assertEqual(clean["screenshots"], ["reviews/desktop.png"])

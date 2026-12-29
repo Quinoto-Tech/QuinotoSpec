@@ -113,7 +113,7 @@ class BackupTests(unittest.TestCase):
             try:
                 link.symlink_to(outside)
             except OSError as error:
-                self.skipTest("symlinks no disponibles: %s" % error)
+                self.skipTest("symlinks unavailable: %s" % error)
             code, result = self.run_engine(root, Path(directory) / "store", "create", "--type", "full")
             self.assertEqual(code, 2)
             self.assertIn("symlink", result["error"])

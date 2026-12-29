@@ -302,7 +302,7 @@ FOREIGN_TARGET="$SANDBOX/foreign-symlink-target"
 mkdir -p "$FOREIGN_TARGET/.opencode/node_modules/.bin"
 FOREIGN_LINK="$FOREIGN_TARGET/.opencode/node_modules/.bin/opencode"
 if ! MSYS=winsymlinks:nativestrict ln -s ../pkg/cli.js "$FOREIGN_LINK" 2>/dev/null; then
-    # Windows sin permiso para crear symlinks: el resto del caso sigue vigente.
+    # Windows without symlink privilege: the rest of the case still applies.
     echo "  [SKIP] symlink privilege unavailable; checking a regular file instead"
     printf '%s\n' 'foreign' > "$FOREIGN_LINK"
 fi

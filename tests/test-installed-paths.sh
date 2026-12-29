@@ -7,7 +7,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Sin esto el instalador exige el binario `opencode` en PATH.
+# Otherwise the installer requires the `opencode` binary in PATH.
 export QUINOTOSPEC_OPENCODE_MAJOR=1
 
 FAILED_CHECKS=()

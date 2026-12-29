@@ -25,7 +25,7 @@ Use this skill when the user indicates that a technical task (`TSK-MNEM-suffix-N
 1. Run `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json` and locate the `canonical_id` of the task.
 2. Find the `*_tasks.md` file containing the task ID; do not assume the filename contains the story ID.
 3. If the ID does not exist, notify the user and stop the process.
-4. Change the `Status` column (`Estado` in Spanish artifacts) from `[ ]` to `[x]` for that task. In legacy format, change the equivalent checkbox or status label.
+4. Change the `Status` column from `[ ]` to `[x]` for that task. In legacy format, change the equivalent checkbox or status label.
 
 #### Step 2 — Check task file completeness
 
@@ -37,10 +37,10 @@ Use this skill when the user indicates that a technical task (`TSK-MNEM-suffix-N
 
 #### Step 3 — Check User Story completeness
 
-- Find the story by the `Related Story` field (`Historia Relacionada` in Spanish artifacts) of the tasks, not by numeric similarity.
+- Find the story by the `Related Story` field of the tasks, not by numeric similarity.
 - If all tasks in that story are `completed` and there are no stories with pending tasks:
   1. Move `user-stories.md` to `.quinoto-spec/proposals/{{PROPOSAL_SLUG}}/_archived/user-stories.md`.
-  2. Update `**Status:**` in `proposal.md` to `✅ Completed`. If the proposal uses `**Estado:**`, keep that label and write `✅ Completada`; never add a second status field.
+  2. Update `**Status:**` in `proposal.md` to `✅ Completed`.
   3. Run the contract validator again before archiving the complete proposal.
 
 #### Step 4 — Record in Changelog

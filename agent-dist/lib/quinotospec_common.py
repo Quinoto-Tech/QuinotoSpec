@@ -4,8 +4,7 @@ Centraliza bloques que estaban duplicados en varios scripts:
 
 - ``resolve_root(argv, env_names)``: extrae ``--root`` de argv y resuelve la
   raiz del proyecto (flag > variables de entorno > cwd).
-- ``bold_field(text, *names)``: lee metadata ``**Campo:** valor`` con etiquetas en
-  ingles o espanol.
+- ``bold_field(text, *names)``: reads ``**Field:** value`` metadata.
 - ``load_module_from_path`` / ``load_contract_module``: cargan un modulo Python
   por ruta sin instalar paquetes.
 
@@ -22,7 +21,7 @@ from pathlib import Path
 
 
 def force_utf8_output():
-    """Windows con Python < 3.15 usa la codepage local y falla al imprimir emojis."""
+    """Windows with Python < 3.15 uses the local code page and fails on emojis."""
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
@@ -39,9 +38,9 @@ def _label(value):
 
 
 def bold_field(text, *names):
-    """Primer valor de ``**Campo:** valor`` o ``**Campo**: valor`` entre ``names``.
+    """First ``**Field:** value`` or ``**Field**: value`` whose label is in ``names``.
 
-    Ignora mayusculas y acentos. Devuelve ``""`` si ninguna etiqueta aparece.
+    Ignores case and accents. Returns ``""`` when no label matches.
     """
     wanted = {_label(name) for name in names}
     for match in BOLD_FIELD_RE.finditer(text):
@@ -51,7 +50,7 @@ def bold_field(text, *names):
 
 
 def constitution_state(text):
-    """``(estado, estado_literal, [(id, principio)])`` de una constitution.md."""
+    """``(status, raw_status, [(id, principle)])`` of a constitution.md."""
     raw = bold_field(text, "Status", "Estado")
     status = "active" if raw.lower().startswith("active") else ("draft" if "draft" in raw.lower() else "unknown")
     return status, raw, re.findall(r"\*\*([A-Z]{2,}-\d{2,}):?\*\*:?\s*(.+)", text)

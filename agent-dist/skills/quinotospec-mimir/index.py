@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
 from quinotospec_common import bold_field, resolve_root  # noqa: E402
 
-# Subir este numero cuando cambie extract_meta: invalida los chunks reutilizables.
+# Bump when extract_meta changes: invalidates reusable chunks.
 META_VERSION = 2
 
 HEADING_RE = re.compile(r'^#{1,6}\s+\S')

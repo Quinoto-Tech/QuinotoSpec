@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Completa las plantillas reales de agent-dist/templates y las valida con contract.py --strict.
+"""Fills the real templates in agent-dist/templates and validates them with contract.py --strict.
 
-Tambien verifica que todos los lectores de metadata acepten etiquetas en ingles y en espanol.
+Also checks that every metadata reader still reads existing Spanish artifacts.
 """
 import contextlib
 import importlib.util

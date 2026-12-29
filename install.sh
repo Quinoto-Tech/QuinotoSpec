@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-# Windows con Python < 3.15 no usa UTF-8 por defecto.
+# Windows with Python < 3.15 does not default to UTF-8.
 export PYTHONUTF8=1
 
 INSTALLER_VERSION="3.5.1"

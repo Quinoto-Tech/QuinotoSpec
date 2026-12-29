@@ -1,2 +1,2 @@
-# Los scripts bash y los hooks no funcionan con CRLF: LF en todos los sistemas.
+# Bash scripts and hooks break with CRLF: use LF on every system.
 * text=auto eol=lf

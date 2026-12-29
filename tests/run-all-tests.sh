@@ -5,7 +5,7 @@
 
 set -e
 
-# Windows con Python < 3.15 no usa UTF-8 por defecto.
+# Windows with Python < 3.15 does not default to UTF-8.
 export PYTHONUTF8=1
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

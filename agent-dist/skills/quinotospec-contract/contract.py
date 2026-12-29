@@ -64,7 +64,7 @@ def meta_value(metadata: Dict[str, str], *names: str) -> str:
 
 
 def read_artifact(path: Path) -> str:
-    """Lee tolerando bytes invalidos; ``scan_project`` los reporta como diagnostico."""
+    """Tolerates invalid bytes; ``scan_project`` reports them as a diagnostic."""
     return path.read_text(encoding="utf-8", errors="replace")
 
 
@@ -80,7 +80,7 @@ NOT_FINISHED_RE = re.compile(
     r"|\b(?:not|no|non|never|sin|to be|por)\s+(?:\w+\s+)?(?:complet|done\b|clos|cerr|finish|finaliz|termin)"
 )
 NO_BLOCKERS_RE = re.compile(r"\b(?:no|not|sin|without)\s+(?:block|bloque)\w*")
-# El orden importa: gana el primer patron que coincide.
+# Order matters: the first matching pattern wins. Spanish is kept to read existing artifacts.
 STATUS_PATTERNS = tuple((status, re.compile(pattern)) for status, pattern in (
     ("archived", r"\barchiv"),
     ("in_progress", r"\b(?:in ?progress|en ?progreso|en ?curso|wip|partial\w*|parcial\w*)\b"),
@@ -491,7 +491,7 @@ def parse_story_block(
 
 
 def parse_story_refs(value: str, proposal_prefix: Optional[str]) -> List[str]:
-    """IDs canonicos referenciados; ``["*"]`` significa todas las stories de la propuesta."""
+    """Referenced canonical IDs; ``["*"]`` means every story of the proposal."""
     if key(value) in ALL_STORIES or value.strip() == "*":
         return ["*"]
     refs = [normalize_id(item, proposal_prefix).canonical for item in split_list(value)]
@@ -909,7 +909,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    # Windows con Python < 3.15 imprime en la codepage local y falla con emojis.
+    # Windows with Python < 3.15 prints in the local code page and fails on emojis.
     for _stream in (sys.stdout, sys.stderr):
         _stream.reconfigure(encoding="utf-8")
     try:

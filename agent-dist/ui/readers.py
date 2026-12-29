@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from quinotospec_common import constitution_state, load_module_from_path  # noqa: E402
 
-# Unico parser de artefactos: la UI solo adapta la forma de los datos.
+# Single artifact parser: the UI only reshapes the data.
 CONTRACT = load_module_from_path(
     Path(__file__).resolve().parents[1] / "skills" / "quinotospec-contract" / "contract.py",
     "quinotospec_contract_ui",
@@ -40,7 +40,7 @@ def _split_table_row(line):
 
 
 def read_tasks(root, proposal_dir, prefix):
-    """Tareas primarias; `all_tasks.md` es un indice derivado y solo se usa si no hay otras."""
+    """Primary tasks; `all_tasks.md` is a derived index, used only when there are no others."""
     files = sorted(proposal_dir.glob("*_tasks.md"))
     primary = [path for path in files if path.name != "all_tasks.md"]
     tasks = []

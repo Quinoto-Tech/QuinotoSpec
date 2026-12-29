@@ -101,7 +101,7 @@ def chunk_status(root, chunk_file):
 
 
 def matches_status(status, wanted):
-    """Compara por estado canonico (`completed` = `Completada`) o por texto literal."""
+    """Matches by canonical status or by literal text."""
     canonical = CONTRACT.normalize_status(wanted)
     if canonical != "unknown" and canonical == CONTRACT.normalize_status(status):
         return True

@@ -37,22 +37,7 @@ Los nuevos `proposal.md` deben contener metadata explícita:
 **Affected Services:** auth-service
 ```
 
-Las plantillas usan etiquetas en inglés. Los lectores aceptan también las etiquetas en español, con los dos puntos dentro o fuera de las negritas:
-
-| Inglés | Español |
-|---|---|
-| Prefix | Prefijo |
-| Creation Date, Date | Fecha de Creación, Fecha |
-| Status | Estado |
-| Priority | Prioridad |
-| Complexity | Complejidad |
-| Affected Services | Servicios Afectados |
-| Executive Summary | Resumen Ejecutivo |
-| Acceptance Criteria | Criterios de Aceptación |
-| Related Story | Historia Relacionada |
-| Files to Modify | Archivos a Modificar |
-| Estimate, Estimation | Estimación |
-| Dependencies | Dependencias |
+Los artefactos nuevos se escriben en inglés. El parser sigue leyendo las etiquetas en español de los artefactos existentes, solo por compatibilidad.
 
 El ID puede derivarse de la carpeta para propuestas legacy. `Prefix`, fecha y estado siguen siendo obligatorios para validar una propuesta activa.
 
@@ -80,21 +65,21 @@ El formato canónico agrega estado explícito a la tabla actual:
 
 Los checkboxes son la representación visible de `pending` y `completed`. El parser también acepta etiquetas de estado, bloques de tareas y tablas legacy. `all_tasks.md` es un índice derivado y no cuenta como fuente primaria.
 
-`Related Story` admite un ID, varios separados por coma (`US-001, US-002`) o `all`/`todas` para todas las stories de la propuesta. El JSON los expone en `story_ids`; `story_id` conserva el primero.
+`Related Story` admite un ID, varios separados por coma (`US-001, US-002`) o `all` para todas las stories de la propuesta. El JSON los expone en `story_ids`; `story_id` conserva el primero.
 
 ## Estados
 
 | Estado canónico | Valores aceptados |
 |---|---|
-| `proposed` | Proposed, Proposal, Propuesta, Planificada, Draft, 🟡 Proposed |
-| `in_progress` | En Curso, En Progreso, In Progress, 🟢 En Curso |
-| `pending` | Pendiente, `[ ]`, Pending, Open |
-| `completed` | Completed, Completada, Done, `[x]`, ✅ Completed |
-| `blocked` | Bloqueada, Blocked |
-| `cancelled` | Cancelled, Cancelada, Descartada |
-| `archived` | Archived, Archivada, 🔴 Archived |
+| `proposed` | Proposed, Proposal, Planned, Draft, 🟡 Proposed |
+| `in_progress` | In Progress, WIP, 🟢 In Progress |
+| `pending` | Pending, Open, `[ ]` |
+| `completed` | Completed, Done, `[x]`, ✅ Completed |
+| `blocked` | Blocked |
+| `cancelled` | Cancelled |
+| `archived` | Archived, 🔴 Archived |
 
-Un estado negado o parcial nunca cuenta como terminado: `Incomplete`, `Not done`, `Sin completar` y `Unblocked` se leen como `pending`; `Partially completed`, como `in_progress`. Un emoji solo se usa si no hay texto.
+Un estado negado o parcial nunca cuenta como terminado: `Incomplete`, `Not done` y `Unblocked` se leen como `pending`; `Partially completed`, como `in_progress`. Un emoji solo se usa si no hay texto.
 
 ## Changelog
 
@@ -104,7 +89,7 @@ El formato v2 es el default y vive en:
 .quinoto-spec/changelog/YYYY-MM-DD-PREFIX-SLUG.md
 ```
 
-El formato v1 `.quinoto-spec/quinoto-spec-changelog.md` se acepta como adaptador legacy. El parser reconoce `Resumen` y `Summary`, `Tiempo Ahorrado` y `Time Saved`, y prioriza entradas v2 cuando hay duplicados.
+El formato v1 `.quinoto-spec/quinoto-spec-changelog.md` se acepta como adaptador legacy. El parser reconoce `Summary` y `Time Saved`, y prioriza entradas v2 cuando hay duplicados.
 
 El changelog es append-only. Una reversión agrega una entrada nueva; nunca elimina una entrada previa.
 

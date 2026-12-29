@@ -42,7 +42,7 @@ python3 -B agent-dist/skills/quinotospec-search/search.py --root . --query "crit
 
 1. **Index**: if `.quinoto-spec/mimir/index.json` doesn't exist, run `quinotospec-mimir/index.py` once to build it. If you suspect staleness, run `index.py --full`.
 2. **Scoring**: delegates to `quinotospec-mimir/search.py` (`bm25_search`), doesn't re-tokenize the corpus on its own.
-3. **Filters**: applied on `chunk` metadata (file, prefix, date) and, for `--status`, on the `**Status:**`/`**Estado:**` of the file. Statuses match across languages (`completed` also finds `Completada`).
+3. **Filters**: applied on `chunk` metadata (file, prefix, date) and, for `--status`, on the `**Status:**` of the file.
 4. **Output**: `file:line_start-line_end`, score, and metadata in text; JSON array with `schema_version: 1` in `--json` mode.
 
 ## Notes

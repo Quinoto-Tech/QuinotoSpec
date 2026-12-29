@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Estados negados, tareas con varias stories, UI = contrato y salida en consolas Windows."""
+"""Negated statuses, multi-story tasks, UI/contract parity, and Windows console output."""
 import importlib.util
 import json
 import os
@@ -134,7 +134,7 @@ class ConsistencyTest(unittest.TestCase):
 
 
 class WindowsConsoleTest(unittest.TestCase):
-    """Simula en cualquier sistema una consola cp1252 sin modo UTF-8 (Windows con Python < 3.15)."""
+    """Simulates on any OS a cp1252 console without UTF-8 mode (Windows with Python < 3.15)."""
 
     ENV = dict(os.environ, PYTHONUTF8="0", PYTHONIOENCODING="cp1252", PYTHONDONTWRITEBYTECODE="1")
 
