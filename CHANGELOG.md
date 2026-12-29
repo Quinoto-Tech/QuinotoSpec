@@ -28,37 +28,45 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/), y es
 - `tests/test-encoding.sh`: excluye `static/*.min.js` vendidas.
 - Documentación marcada: UI *(en desarrollo)* en README, workflow y skill.
 
-## [Unreleased] - Higiene estructural (referencias, drift y assets)
+## [3.5.0] - 2026-12-29 - Warband: Hird Edition (Beta/RC)
+
+### Summary
+- Release 3.5.0 adds pre-proposal brainstorming with mandatory Party Mode and consolidates pending hygiene/flow/UI work into a traceable version.
+- Includes the new `quinotospec-brainstorm` feature (skill + workflow) and the version/inventory bump across docs and manifest.
 
 ### Added
-- **`/quinotospec.flow` (prompt-only)**: workflow `quinotospec.flow.md` + skill `quinotospec-flow` para la ruta Enterprise que el complexity-router y el bootstrap ya recomendaban sin que existiera el comando. Orquesta las fases con gates: constitution, discovery fresco, propuesta (+ Heimdallr si es regulado), desglose, aprobación humana estructurada, ejecución con TDD/evidencia, compliance (metrics/Tiwaz) y cierre (review/review-handoff/archive).
-- **Skills para workflows huérfanos**: `quinotospec-quick-dev`, `quinotospec-extension-install` y `quinotospec-preset-install` con paridad funcional respecto a sus workflows.
-- **Gate anti-drift skill↔workflow**: `scripts/check-skill-workflow-drift.py` compara las referencias a scripts entre cada par y falla si una skill pierde capacidades; integrado en `validate-all.sh` y en la suite `tests/test-skill-workflow-drift.sh`.
-- **Test anti-referencias-muertas**: `test-help-and-routing.sh` verifica que el workflow recomendado por cada track del router exista en disco.
-- **Lib común**: `agent-dist/lib/quinotospec_common.py` centraliza `resolve_root`, `load_module_from_path` y `load_contract_module` (antes duplicados en 7 scripts).
-- **Búsqueda real**: `quinotospec-search/search.py` delega en el índice BM25 de Mimir con filtros por tipo, prefijo, fecha y estado (`--json`, `--cite`).
-- **Paridad README**: `scripts/check-readme-parity.py` valida estructura ES/EN y está integrado en `validate-all.sh`.
-- **UI Fase 1 (read-only)**: `agent-dist/ui/` con `readers.py`, `templates.py` y `server.py` (solo stdlib); dashboard local con panel, propuestas, kanban de tareas, changelog, discovery, constitución y `/api/summary`. Skill `quinotospec-ui` + workflow `@quinotospec.ui` y suite `tests/test-ui.sh`.
-- **Playwright Review (experimental)**: flag `--playwright` en `@quinotospec.review`; doctor de dependencias (`playwright_doctor.py`), onboarding para instalar Playwright app o configurar MCP, orquestador con arranque/parada de la UI, evidencia JSON/Markdown, screenshots, harness E2E en `agent-dist/skills/quinotospec-review/e2e/`, selectores `data-testid` y estado observable de Mermaid, y job de CI condicionado.
-- **Instalador y validadores**: el payload excluye `node_modules` y respeta `node_modules` ajenos; `check-links.sh` y el conteo de skills ignoran `node_modules`; nueva suite `tests/test-review-playwright.sh` (29 suites en total).
+- **Pre-proposal Brainstorm (`/quinotospec.brainstorm`)**: new skill/workflow for ideation before `create-proposal`. Mixes PRD+RFC lenses, always runs Party Mode (mandatory), and uses discovery (`.quinoto-spec/discovery/`) plus changelog (`contract.py changelog --json`) as its knowledge base. Produces `brainstorm.md` and `party-analysis.md` under `.quinoto-spec/brainstorms/`.
+- **`/quinotospec.flow` (prompt-only)**: `quinotospec.flow.md` workflow + `quinotospec-flow` skill for the Enterprise route already recommended by the complexity router and bootstrap but missing as a command. Orchestrates phases with gates: constitution, fresh discovery, proposal (+ Heimdallr when regulated), breakdown, structured human approval, TDD/evidence execution, compliance (metrics/Tiwaz), and close (review/review-handoff/archive).
+- **Skills for orphan workflows**: `quinotospec-quick-dev`, `quinotospec-extension-install`, and `quinotospec-preset-install` with functional parity to their workflows.
+- **Skill↔workflow anti-drift gate**: `scripts/check-skill-workflow-drift.py` compares script references between each pair and fails if a skill loses capabilities; integrated into `validate-all.sh` and `tests/test-skill-workflow-drift.sh`.
+- **Dead-reference guard test**: `test-help-and-routing.sh` verifies that the workflow recommended by each router track exists on disk.
+- **Common lib**: `agent-dist/lib/quinotospec_common.py` centralizes `resolve_root`, `load_module_from_path`, and `load_contract_module` (previously duplicated across 7 scripts).
+- **Real search**: `quinotospec-search/search.py` delegates to the Mimir BM25 index with filters by type, prefix, date, and status (`--json`, `--cite`).
+- **README parity**: `scripts/check-readme-parity.py` validates ES/EN structure and is integrated into `validate-all.sh`.
+- **UI Phase 1 (read-only)**: `agent-dist/ui/` with `readers.py`, `templates.py`, and `server.py` (stdlib only); local dashboard with overview, proposals, task kanban, changelog, discovery, constitution, and `/api/summary`. `quinotospec-ui` skill + `@quinotospec.ui` workflow and `tests/test-ui.sh`.
+- **Playwright Review (experimental)**: `--playwright` flag in `@quinotospec.review`; dependency doctor (`playwright_doctor.py`), onboarding to install Playwright app or configure MCP, orchestrator with UI start/stop, JSON/Markdown evidence, screenshots, E2E harness in `agent-dist/skills/quinotospec-review/e2e/`, `data-testid` selectors and observable Mermaid state, and a conditional CI job.
+- **Installer and validators**: payload excludes `node_modules` and respects foreign `node_modules`; `check-links.sh` and skill counting ignore `node_modules`; new `tests/test-review-playwright.sh` suite.
 
 ### Changed
-- **Inventario**: 48 workflows y 94 skills; umbrales sincronizados y **derivados de `manifest.json`** en `install.sh` y `validate-all.sh`; badges de README ES/EN actualizados.
-- **Drift consolidado**: headings `# Workflow:` → `# Skill:` y secciones faltantes restauradas en `apply`, `archive`, `constitution`, `create-proposal`, `create-tasks`, `create-user-stories`, `import`, `retrospective`, `review`, `review-handoff`, `status`, `update-agents` y `agent-config`.
-- **Personas de agentes**: `agent-defaults.toml` es la fuente canónica; `agents/*.md` sincronizados con test de paridad.
-- **Idioma**: cuerpo de skills/agentes normalizado a español (`file-creation` traducido; headings en inglés corregidos); convención documentada en `CONTRIBUTING.md`.
-- **Assets**: `docs/assets/` reducido de 21MB a 3.1MB (downscale + optimize PNG); `berserker.png` renombrado a `berserker.jpg` (era un JPEG mal etiquetado). `package-release.sh` excluye del tarball las imágenes de marca no referenciadas.
-- **Link checker**: `check-links.sh` ahora escanea `docs/`, `examples/` y `extensions/` (103 links, 0 rotos).
-- **Release**: `smoke-release.sh` cubre las 5 rutas de IDE; `package-release.sh` tiene preflight (drift + links) y aviso de árbol sucio.
-- **Docs**: `INSPECTION-3.2.0.md` marcado como histórico; `ARCHITECTURE.md` refleja 48/94 y el nuevo `agent-dist/lib/`.
+- **Version**: semver bump from `3.4.0` to `3.5.0` synchronized in `manifest.json`, `install.sh`, `.version`, `.cursor-plugin/plugin.json`, `README.md`, `docs/ARCHITECTURE.md`, and `V3_ROADMAP.md`.
+- **Inventory**: 50 workflows and 96 skills (adds `brainstorm`); thresholds synchronized and **derived from `manifest.json`** in `install.sh` and `validate-all.sh`; README badges updated.
+- **Drift consolidation**: `# Workflow:` → `# Skill:` headings and missing sections restored in `apply`, `archive`, `constitution`, `create-proposal`, `create-tasks`, `create-user-stories`, `import`, `retrospective`, `review`, `review-handoff`, `status`, `update-agents`, and `agent-config`.
+- **Agent personas**: `agent-defaults.toml` is the canonical source; `agents/*.md` synced with a parity test.
+- **Language**: skill/agent bodies normalized to Spanish where intended by the codebase convention (`file-creation` translated; English headings fixed); convention documented in `CONTRIBUTING.md`.
+- **Assets**: `docs/assets/` reduced from 21MB to 3.1MB (downscale + optimize PNG); `berserker.png` renamed to `berserker.jpg` (was a mislabeled JPEG). `package-release.sh` excludes unreferenced brand images from the tarball.
+- **Link checker**: `check-links.sh` now scans `docs/`, `examples/`, and `extensions/` (103 links, 0 broken).
+- **Release**: `smoke-release.sh` covers all 5 IDE paths; `package-release.sh` has a preflight (drift + links) and dirty-tree warning.
+- **Docs**: `INSPECTION-3.2.0.md` marked as historical; `ARCHITECTURE.md` reflects 50/96 and the new `agent-dist/lib/`.
 
 ### Fixed
-- `quinotospec-skald` ya no referencia un `skald-template.md` inexistente.
-- `quinotospec-migrate` alinea el rename de skill con `MIGRATION-GUIDE.md` (`quinotospec-generate-github-branch`).
-- Typos en `agent-dist/rules/quinotospec-rules.md` ("ADVIETE", "elDispatcher").
+- `quinotospec-skald` no longer references a non-existent `skald-template.md`.
+- `quinotospec-migrate` aligns the skill rename with `MIGRATION-GUIDE.md` (`quinotospec-generate-github-branch`).
+- Typos in `agent-dist/rules/quinotospec-rules.md` ("ADVIETE", "elDispatcher").
 
 ### Removed
-- `legacy/v3/` (548KB sin trackear, con `__pycache__`, sin referencias en el paquete).
+- `legacy/v3/` (548KB untracked, with `__pycache__`, no references in the package).
+
+---
 
 ---
 

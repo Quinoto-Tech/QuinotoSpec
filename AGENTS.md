@@ -101,11 +101,12 @@ Examples: `feature/TSK-AUTH-a1b2-001-add-login-endpoint`, `bugfix/US-AUTH-a1b2-0
 ```
 1. Init (/quinotospec.init)                      → Initialize structure (new project)
 2. Discovery (/quinotospec.discovery)             → Understand project context
-3. Proposal (/quinotospec.create-proposal)        → Define technical solution
-4. User Stories (/quinotospec.create-user-stories) → Break down into value stories
-5. Tasks (/quinotospec.create-tasks)              → Convert into atomic tasks
-6. Apply (/quinotospec.apply)                     → Implement task
-7. Mark Done (/quinotospec-mark-done)             → Update specs and archive
+3. Brainstorm (/quinotospec.brainstorm)           → Explore idea (PRD+RFC) with mandatory Party Mode
+4. Proposal (/quinotospec.create-proposal)        → Define technical solution
+5. User Stories (/quinotospec.create-user-stories) → Break down into value stories
+6. Tasks (/quinotospec.create-tasks)              → Convert into atomic tasks
+7. Apply (/quinotospec.apply)                     → Implement task
+8. Mark Done (/quinotospec-mark-done)             → Update specs and archive
 ```
 
 Before Apply, run `quinotospec-tdd`; if a test fails, switch to `quinotospec-debug`; before Mark Done, require `quinotospec-verify-before-done`. Record structured evidence in `.quinoto-spec/evidence/{{TASK_ID}}/` and validate each kind with `python3 -B agent-dist/skills/quinotospec-rules-enforce/evidence_validate.py validate --kind <kind> --task-id {{TASK_ID}} --require --json`. For a human decision, record `.quinoto-spec/approvals/{{APPROVAL_ID}}.json` and validate `human-approval` with `rules_enforce.py --require-approval --approval-id {{APPROVAL_ID}} --approval-subject {{SUBJECT}} --approval-action {{ACTION}}`; a conversation or CLI flag does not substitute for the record. To isolate work, use `quinotospec-worktree` with `USE_WORKTREE=true` and complete the baseline before RED.
@@ -113,6 +114,7 @@ Before Apply, run `quinotospec-tdd`; if a test fails, switch to `quinotospec-deb
 ### Complementary Workflows
 | Workflow | Purpose |
 |----------|---------|
+| `/quinotospec.brainstorm` | Pre-proposal brainstorm (PRD+RFC mix). Mandatory Party Mode, uses discovery + changelog as knowledge base |
 | `/quinotospec.create-prd` | Product Requirements Document |
 | `/quinotospec.create-rfc` | Interactive RFC with proposal seed. Supports `--party` for multi-agent debate |
 | `/quinotospec.review` | Review branch/PR against criteria |

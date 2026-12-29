@@ -1,6 +1,6 @@
 {
   "name": "quinotospec",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "edition": "Warband: Hird Edition",
   "description": "Metodologia y sistema de configuracion de agentes para desarrollo asistido por IA",
   "release_status": "beta-rc",
@@ -21,11 +21,12 @@
     "FIX-BASELINE: quinotospec.fix ejecuta baseline de tests pre-fix",
     "SPRINT2: tdd_validate.py, constitution_validate.py, Huginn history, UI /specs /evidence /gates",
     "SPRINT3: Mermaid lazy, Bifrost DR, Skald i18n, TUI --tui",
-    "PWRE: review visual con Playwright (app/MCP) experimental, sin dependencias obligatorias"
+    "PWRE: review visual con Playwright (app/MCP) experimental, sin dependencias obligatorias",
+    "BRSN: quinotospec.brainstorm pre-proposal con Party Mode obligatorio"
   ],
   "contract_version": 1,
-  "workflows": 49,
-  "skills": 95,
+  "workflows": 50,
+  "skills": 96,
   "rules": 18,
   "agents": 9,
   "templates": 13,
@@ -82,7 +83,8 @@
     "skald_i18n": true,
     "ui_tui": true,
     "fix_baseline": true,
-    "playwright_review": true
+    "playwright_review": true,
+    "brainstorm": true
   },
   "capability_maturity": {
     "core_methodology": "beta",
@@ -182,5 +184,5 @@
   },
   "license": "MIT",
   "release_date": "2026-11-08",
-  "changelog": "Warband: Hird Edition 3.4.0 — UI Fase 2, Specs Gate, Fix Baseline, TDD/Constitution gates, Huginn history, Bifrost DR, Skald i18n, TUI"
+  "changelog": "Warband: Hird Edition 3.5.0 — Brainstorm pre-proposal, Flow (Enterprise), UI Fase 1/2, Specs Gate, gates ejecutables, Bifrost DR, Skald i18n, TUI"
 }

@@ -485,7 +485,8 @@ mkdir -p "$SKALD_WORK"
 cp "$PROJECT_ROOT/.version" "$SKALD_WORK/.version"
 cp "$PROJECT_ROOT/README.md" "$SKALD_WORK/README.md"
 cp -R "$PROJECT_ROOT/agent-dist" "$SKALD_WORK/agent-dist"
-sed -i.bak 's|badge/version-3\.4\.0-blue|badge/version-9.9.9-blue|' "$SKALD_WORK/README.md"
+CURRENT_VERSION=$(tr -d '[:space:]' < "$PROJECT_ROOT/.version")
+sed -i.bak "s|badge/version-${CURRENT_VERSION}-blue|badge/version-9.9.9-blue|" "$SKALD_WORK/README.md"
 rm -f "$SKALD_WORK/README.md.bak"
 
 SKALD_DRIFT=$(bash "$SKALD_SCRIPT" --check --root "$SKALD_WORK" 2>&1)
@@ -505,7 +506,7 @@ if [ "$RC" -ne 0 ]; then
 fi
 check "sync-readme.sh sin --check sincroniza badges y queda sin drift" "$RC"
 RC=0
-grep -q "badge/version-3.4.0-blue" "$SKALD_WORK/README.md" || RC=$?
+grep -q "badge/version-${CURRENT_VERSION}-blue" "$SKALD_WORK/README.md" || RC=$?
 check "sync-readme.sh restaura el badge de version correcto" "$RC"
 
 echo ""

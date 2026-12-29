@@ -8,7 +8,7 @@ QuinotoSpec es un sistema de configuracion de agentes basado en tres pilares:
 2. **Skills**: Capacidades especializadas reutilizables
 3. **Rules**: Restricciones inmutables que gobiernan el comportamiento
 
-**Estado de release:** beta / release candidate (v3.4.0 Hird Edition; Gate 0 + F3.2 + F3.3 complete).
+**Estado de release:** beta / release candidate (v3.5.0 Hird Edition; Gate 0 + F3.2 + F3.3 complete).
 
 **Criterio de madurez:** la presencia de un artefacto en `agent-dist/` no implica que la capacidad sea production-ready. Cada componente debe declarar su estado y sus límites operativos.
 
@@ -23,8 +23,8 @@ QuinotoSpec es un sistema de configuracion de agentes basado en tres pilares:
 +--------+---------+
 |   agent-dist/    |  <-- Distribucion
 |  +-------------+ |
-|  | workflows/  | |  <-- 49 workflows
- |  | skills/     | |  <-- 95 skills (40 core + 55 utilitarias)
+|  | workflows/  | |  <-- 50 workflows
+ |  | skills/     | |  <-- 96 skills (41 core + 55 utilitarias)
 
  |  | rules/      | |  <-- 18 reglas
  |  | agents/     | |  <-- 9 agentes
@@ -126,7 +126,7 @@ Las extensiones se almacenan en `.quinoto-spec/extensions/`, los presets en `.qu
 
 ## Línea base de Gate 0 + F2.5 + F3.2 + F3.3
 
-- Inventario actual: 49 workflows, 95 skills, 9 agentes, 18 reglas, 13 templates, bootstrap, hooks y plugin OpenCode (v1 y v2).
+- Inventario actual: 50 workflows, 96 skills, 9 agentes, 18 reglas, 13 templates, bootstrap, hooks y plugin OpenCode (v1 y v2).
 - Release status: `beta-rc`.
 - Alcance: F1.1–F1.7, F2.3–F2.5, F3.2, F3.3 (OpenCode v2), F3.5 (`quinotospec-help`), F3.1 (3-layer agent config) y F4.2 (complexity router) implementados; el resto del roadmap v3.4 sigue pendiente.
 - Criterio de salida: contrato de artefactos, gates ejecutables, operaciones seguras, CI/release verificables y documentación sincronizada.
@@ -156,7 +156,7 @@ El target de Claude Code es `.claude/` o `~/.claude/`; el de Cursor es `.cursor/
 
 ## Componentes
 
-### Workflows (49)
+### Workflows (50)
 
 Los workflows se dividen en categorias:
 
@@ -247,7 +247,7 @@ El sistema coexiste con el formato anterior de propuestas.
 
 ---
 
-### Skills (95)
+### Skills (96)
 
 Organizadas por dominio:
 

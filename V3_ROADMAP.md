@@ -2,15 +2,15 @@
 
 ## Resumen Ejecutivo
 
-Este documento detalla el plan de evolucion de QuinotoSpec desde v3.3.0 (Warband: Hird Edition) hacia v3.4.0, incorporando las mejores caracteristicas identificadas en el analisis competitivo de los 4 frameworks lideres del ecosistema:
+Este documento detalla el plan de evolucion de QuinotoSpec desde v3.3.0 (Warband: Hird Edition) hacia v3.5.0, incorporando las mejores caracteristicas identificadas en el analisis competitivo de los 4 frameworks lideres del ecosistema:
 
 - **Superpowers** (obra/superpowers) — Disciplina de ingenieria (TDD, debugging, verificacion)
 - **OpenSpec** (Fission-AI/OpenSpec) — Spec-driven con delta specs y artifact DAG
 - **Spec-Kit** (github/spec-kit) — Extensiones/presets, constitution, workflow engine
 - **BMAD-METHOD** (bmad-code-org/bmad-method) — Agentes con personalidad, party mode, scale-adaptive
 
-**Version actual:** 3.4.0 (2026-11-08)
-**Version objetivo:** 3.4.0 — COMPLETADA (Sprint1 P0 + Sprint2 gates/huginn/UI + Sprint3 mermaid lazy/Bifrost DR/Skald i18n/TUI)
+**Version actual:** 3.5.0 (2026-12-29)
+**Version objetivo:** 3.5.0 — en curso (incluye brainstorm pre-proposal; ver CHANGELOG para detalle)
 **Fases:** 4 fases incrementales, cada una entregable independientemente
 **Progreso:** Gate 0 y Fase 1 están completos. F2.1/F2.2 fueron entregadas previamente; F2.3, F2.4 y F2.5 están implementadas y validadas. F3.2 queda completa con Party Mode integrado en bootstrap y F3.3 completa el soporte nativo para OpenCode v2; F3.1 (configuracion 3-layer), F3.5 (`quinotospec-help`) y F4.2 (routing adaptativo) estan implementados. La release permanece beta/RC por límites operativos externos.
 

@@ -6,21 +6,21 @@
 
 <div align="center">
 
-  ![Version](https://img.shields.io/badge/version-3.4.0-blue)
+  ![Version](https://img.shields.io/badge/version-3.5.0-blue)
   ![License](https://img.shields.io/badge/license-MIT-green)
   ![IDEs](https://img.shields.io/badge/IDEs-OpenCode%20%7C%20Cursor%20%7C%20Claude%20%7C%20Cline%20%7C%20Antigravity-orange)
-  ![Workflows](https://img.shields.io/badge/workflows-49-purple)
-  ![Skills](https://img.shields.io/badge/skills-95-purple)
+  ![Workflows](https://img.shields.io/badge/workflows-50-purple)
+  ![Skills](https://img.shields.io/badge/skills-96-purple)
   ![Rules](https://img.shields.io/badge/rules-18-red)
   ![Bash](https://img.shields.io/badge/bash-4.0%2B-yellow)
 
-  <img src="docs/assets/tiwaz.jpeg" alt="QuinotoSpec v3.4.0 — Warband: Hird Edition" width="800" />
+  <img src="docs/assets/tiwaz.jpeg" alt="QuinotoSpec v3.5.0 — Warband: Hird Edition" width="800" />
 
 </div>
 
 ## How QuinotoSpec compares
 
-QuinotoSpec v3.4.0 combines the practices of the four reference frameworks analyzed for this release into a single, IDE-installable methodology. The table below is a qualitative snapshot of their primary focus, not a feature audit; QuinotoSpec's beta and experimental surfaces are detailed in the [Maturity status](#maturity-status-gate-0--f32--f33) right below.
+QuinotoSpec v3.5.0 combines the practices of the four reference frameworks analyzed for this release into a single, IDE-installable methodology. The table below is a qualitative snapshot of their primary focus, not a feature audit; QuinotoSpec's beta and experimental surfaces are detailed in the [Maturity status](#maturity-status-gate-0--f32--f33) right below.
 
 | Capability | **QuinotoSpec** | Superpowers | OpenSpec | Spec-Kit | BMAD-METHOD |
 |------------|-----------------|-------------|----------|----------|-------------|
@@ -43,7 +43,7 @@ See [`V3_ROADMAP.md`](V3_ROADMAP.md) for the feature-by-feature provenance of ea
 
 ## Maturity status (Gate 0 + F3.2 + F3.3)
 
-Version 3.4.0 is published as a **beta / release candidate** of Hird Edition. Proposal First and Context Slicing are the product foundation, but some capabilities still depend on agent instructions or partial validators. F1.1–F1.7 add session bootstrap, engineering discipline with evidence validation, constitution, verified review feedback, and optional worktree isolation; Gate 0 includes a read-only dispatcher, validated technical evidence, verifiable backups, and structured human approvals. F2.3 and F2.4 add local extensions/presets, template resolution, and dynamic `AGENTS.md` generation; F3.2 integrates Party Mode into session bootstrap and F3.3 adds native OpenCode v2 support; the known limitations below remain in force.
+Version 3.5.0 is published as a **beta / release candidate** of Hird Edition. Proposal First and Context Slicing are the product foundation, but some capabilities still depend on agent instructions or partial validators. F1.1–F1.7 add session bootstrap, engineering discipline with evidence validation, constitution, verified review feedback, and optional worktree isolation; Gate 0 includes a read-only dispatcher, validated technical evidence, verifiable backups, and structured human approvals. F2.3 and F2.4 add local extensions/presets, template resolution, and dynamic `AGENTS.md` generation; F3.2 integrates Party Mode into session bootstrap and F3.3 adds native OpenCode v2 support; F3.5/F4.2 add contextual help and adaptive routing; the known limitations below remain in force.
 
 | Surface | Status | Known limitation |
 |---------|--------|-----------------|
@@ -372,6 +372,7 @@ Actions: Reads context → Confirms branch and worktree → Isolates and runs ba
 | **Stack Detect** | `@quinotospec-stack-detect` | Identifies tech stack (languages, frameworks, tests) |
 | **Stack Discovery** | `@quinotospec.stack-discovery` | Consolidated discovery for multi-service projects |
 | **Refresh Discovery** | `@quinotospec.refresh-discovery` | Updates only affected discovery files |
+| **Brainstorm** | `@quinotospec.brainstorm` | Pre-proposal brainstorm (PRD+RFC mix). Always runs Party Mode and uses discovery + changelog as context |
 | **Create Proposal** | `@quinotospec.create-proposal` | Creates technical proposal with sequential prefix |
 | **Create PRD** | `@quinotospec.create-prd` | Creates a Product Requirements Document |
 | **Create RFC** | `@quinotospec.create-rfc` | Creates an interactive RFC with proposal seed (compatible with create-tasks) |
@@ -730,6 +731,7 @@ python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --s
 | Workflow | Skills Called |
 |----------|---------------|
 | **discovery** | `stack-detect`, `update-changelog` |
+| **brainstorm** | `update-changelog` (always runs Party Mode) |
 | **create-proposal** | `update-changelog` |
 | **create-prd** | `mark-done` |
 | **create-rfc** | *(none)* |
@@ -761,7 +763,7 @@ python3 agent-dist/skills/quinotospec-contract/contract.py validate --root . --s
 | **health** | `update-changelog` |
 | **cleanup** | `update-changelog` |
 
-The `quinotospec-update-changelog` skill is the traceability backbone: 43 of 49 workflows call it to document their actions. **Norns** is the versioning backbone: atomic sync of 7 version files.
+The `quinotospec-update-changelog` skill is the traceability backbone: 41 of 50 workflows call it to document their actions (directly or via delegated skill). **Norns** is the versioning backbone: atomic sync of 7 version files.
 
 #### Quick Tutorial — Nordic
 
@@ -962,9 +964,10 @@ graph LR
 - ✅ Party Mode: multi-agent roundtable integrated into create-proposal and create-rfc
 - ✅ Changelog v2: append-only, individual files, no merge conflicts
 - ✅ The Tiwaz Rune: formal entropy analysis (Shannon v2 + proxy v1) with remediation plan
-- ✅ Antigravity (AGY) — `.agents` / `~/.gemini/config` + 95 installed skills
+- ✅ Antigravity (AGY) — `.agents` / `~/.gemini/config` + 96 installed skills
 
-**Warband: Hird Edition (v3.3.0)** — Current (F3.2 + F3.3 beta/RC)
+**Warband: Hird Edition (v3.5.0)** — Current (beta/RC)
+- ✅ **Brainstorm** — pre-proposal ideation mixing PRD+RFC, mandatory Party Mode, discovery+changelog context
 - ✅ **Norns** — atomic versioning without drift (syncs manifest, installer, docs, and CHANGELOG)
 - ✅ **Huginn & Muninn** — continuous Tiwaz + CI gate S≥0.76
 - ✅ **Skald** — living docs, unifies 5 onboard-* + bilingual sync
@@ -972,8 +975,9 @@ graph LR
 - ✅ **Valkyrie** — triage ranking impact/urgency/risk/debt
 - ✅ **Bifrost** — multi-repo federation with git notes
 - ✅ **Mimir BM25** — exact `file:line` citation index without external LLM, offline stdlib
+- ✅ **Flow / Quick-Dev / Help** — enterprise orchestration, fast track, and contextual navigation
 
-**Next version (v3.4.0)** — Planned
+**Next version (v3.6.0)** — Planned
 
 The single source of truth for the v3 plan is [V3_ROADMAP.md](V3_ROADMAP.md): Phase 1 Engineering Fundamentals (bootstrap, TDD, debugging, constitution, worktrees), Phase 2 Extensibility (extensions/presets, dynamic AGENTS.md), Phase 3 Agents (named personalities + TOML config, contextual help), Phase 4 Product (PRFAQ, scale-adaptive router, YAML workflow engine).
 
