@@ -16,6 +16,7 @@ CANONICAL_ID_PATTERN = re.compile(
     re.IGNORECASE,
 )
 SHORT_ID_PATTERN = re.compile(r"^(US|TSK)-([A-Za-z0-9]+)-(\d+)$", re.IGNORECASE)
+ALL_STORIES = {"all", "allstories", "todas", "todaslasstories", "todaslashistorias"}
 LEGACY_ID_PATTERN = re.compile(r"^(US|TSK)-(\d+)$", re.IGNORECASE)
 
 
@@ -62,35 +63,51 @@ def meta_value(metadata: Dict[str, str], *names: str) -> str:
     return ""
 
 
+def read_artifact(path: Path) -> str:
+    """Tolerates invalid bytes; ``scan_project`` reports them as a diagnostic."""
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
 def split_list(value: str) -> List[str]:
     if not value:
         return []
-    value = value.replace("•", ",").replace(";", ",")
+    value = value.replace("•", ",").replace(";", ",").replace("\n", ",")
     return [part.strip() for part in value.split(",") if part.strip()]
+
+
+NOT_FINISHED_RE = re.compile(
+    r"\b(?:incomplet\w*|unfinished|unblocked|desbloquead\w*)\b"
+    r"|\b(?:not|no|non|never|sin|to be|por)\s+(?:\w+\s+)?(?:complet|done\b|clos|cerr|finish|finaliz|termin)"
+)
+NO_BLOCKERS_RE = re.compile(r"\b(?:no|not|sin|without)\s+(?:block|bloque)\w*")
+# Order matters: the first matching pattern wins. Spanish is kept to read existing artifacts.
+STATUS_PATTERNS = tuple((status, re.compile(pattern)) for status, pattern in (
+    ("archived", r"\barchiv"),
+    ("in_progress", r"\b(?:in ?progress|en ?progreso|en ?curso|wip|partial\w*|parcial\w*)\b"),
+    ("completed", r"\b(?:complet(?:e|ed|o|a|os|as|ad[oa]s?)|done|cerrad[oa]s?|closed|finaliz(?:ad[oa]s?|ed)|finished|terminad[oa]s?)\b"),
+    ("in_progress", r"\b(?:curso|progreso|progress)\b"),
+    ("proposed", r"\b(?:propuest|propos|planific|planned|draft|borrador|todo\b)"),
+    ("blocked", r"\b(?:bloque|block)"),
+    ("cancelled", r"\b(?:cancel|descart)"),
+    ("pending", r"\b(?:pend|open\b)"),
+))
+STATUS_EMOJI = (("🟡", "proposed"), ("🟢", "in_progress"), ("🔄", "in_progress"), ("✅", "completed"), ("🔴", "archived"))
 
 
 def normalize_status(value: str, default: str = "unknown") -> str:
     raw = (value or "").lower()
-    normalized = key(value)
     if "[x]" in raw:
         return "completed"
     if "[ ]" in raw:
         return "pending"
-    if "archiv" in normalized:
-        return "archived"
-    if any(token in normalized for token in ("complet", "done", "cerrad", "finaliz")):
-        return "completed"
-    if any(token in normalized for token in ("curso", "progreso", "progress", "wip")):
-        return "in_progress"
-    if any(token in normalized for token in ("propuesta", "planific", "planned", "draft", "todo")):
-        return "proposed"
-    if any(token in normalized for token in ("bloque", "block")):
-        return "blocked"
-    if any(token in normalized for token in ("cancel", "descart")):
-        return "cancelled"
-    if any(token in normalized for token in ("pend", "pending", "open")):
+    ascii_text = unicodedata.normalize("NFKD", raw).encode("ascii", "ignore").decode("ascii")
+    words = " ".join(re.findall(r"[a-z0-9]+", ascii_text))
+    if not words:
+        return next((status for emoji, status in STATUS_EMOJI if emoji in raw), default)
+    if NOT_FINISHED_RE.search(words):
         return "pending"
-    return default
+    words = NO_BLOCKERS_RE.sub(" ", words)
+    return next((status for status, pattern in STATUS_PATTERNS if pattern.search(words)), default)
 
 
 def normalize_prefix(value: str) -> str:
@@ -229,6 +246,7 @@ class Task:
     dependencies: List[str]
     status: str
     derived: bool = False
+    story_ids: List[str] = field(default_factory=list)
     diagnostics: List[Diagnostic] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -247,6 +265,7 @@ class ChangelogEntry:
     prefix: str
     slug: str
     path: str
+    type: str = "change"
     diagnostics: List[Diagnostic] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -267,23 +286,23 @@ def diagnostic(
 
 def relative_path(path: Path, root: Path) -> str:
     try:
-        return str(path.relative_to(root))
+        return path.relative_to(root).as_posix()
     except ValueError:
-        return str(path)
+        return path.as_posix()
 
 
 def parse_proposal(path: Path, root: Path) -> Proposal:
-    text = path.read_text(encoding="utf-8")
+    text = read_artifact(path)
     lines = text.splitlines()
     metadata = metadata_from_lines(lines)
     proposal_id = meta_value(metadata, "id", "proposal id", "proposal")
     derived_id = path.parent.name
     prefix = normalize_prefix(meta_value(metadata, "prefix", "prefijo"))
-    date = meta_value(metadata, "fecha de creacion", "fecha", "created")
+    date = meta_value(metadata, "fecha de creacion", "creation date", "fecha", "date", "created")
     status = normalize_status(meta_value(metadata, "estado", "status"))
     priority = meta_value(metadata, "prioridad", "priority")
     complexity = meta_value(metadata, "complejidad", "complexity")
-    services = split_list(meta_value(metadata, "servicios afectados", "services"))
+    services = split_list(meta_value(metadata, "servicios afectados", "affected services", "services"))
     source_format = "canonical" if proposal_id and prefix and date else "legacy"
     diagnostics: List[Diagnostic] = []
     if not proposal_id:
@@ -295,8 +314,8 @@ def parse_proposal(path: Path, root: Path) -> Proposal:
         diagnostics.append(diagnostic("error", "proposal.date.missing", "Falta la fecha de creación", path, 1))
     if status == "unknown":
         diagnostics.append(diagnostic("error", "proposal.status.invalid", "Estado de propuesta no reconocido", path, 1))
-    if "## Resumen Ejecutivo" not in text:
-        diagnostics.append(diagnostic("warning", "proposal.summary.missing", "Falta la sección Resumen Ejecutivo", path))
+    if "## Resumen Ejecutivo" not in text and "## Executive Summary" not in text:
+        diagnostics.append(diagnostic("warning", "proposal.summary.missing", "Falta la sección Resumen Ejecutivo/Executive Summary", path))
     return Proposal(
         path=relative_path(path, root),
         proposal_id=proposal_id,
@@ -379,7 +398,7 @@ def line_has_completion(line: str) -> Optional[str]:
 
 
 def parse_stories(path: Path, root: Path, proposal_prefix: Optional[str] = None) -> List[Story]:
-    text = path.read_text(encoding="utf-8")
+    text = read_artifact(path)
     lines = text.splitlines()
     stories: List[Story] = []
     found_table = False
@@ -407,7 +426,7 @@ def parse_stories(path: Path, root: Path, proposal_prefix: Optional[str] = None)
             title=description,
             description=description,
             priority=column_value(headers, cells, "prioridad", "priority"),
-            estimate=column_value(headers, cells, "estimacion", "estimate"),
+            estimate=column_value(headers, cells, "estimacion", "estimate", "estimation"),
             service=column_value(headers, cells, "servicio", "service"),
             criteria=criteria,
             status=status,
@@ -463,12 +482,20 @@ def parse_story_block(
         title=title,
         description=description,
         priority=meta_value(metadata, "prioridad", "priority"),
-        estimate=meta_value(metadata, "estimacion", "estimate"),
+        estimate=meta_value(metadata, "estimacion", "estimate", "estimation"),
         service=meta_value(metadata, "servicio", "service"),
         criteria=criteria,
         status=status,
         diagnostics=[diagnostic("warning", "story.block.legacy", "Story usa formato de bloques legacy", path, line_number)],
     )
+
+
+def parse_story_refs(value: str, proposal_prefix: Optional[str]) -> List[str]:
+    """Referenced canonical IDs; ``["*"]`` means every story of the proposal."""
+    if key(value) in ALL_STORIES or value.strip() == "*":
+        return ["*"]
+    refs = [normalize_id(item, proposal_prefix).canonical for item in split_list(value)]
+    return list(dict.fromkeys(refs))
 
 
 def parse_tasks(
@@ -477,7 +504,7 @@ def parse_tasks(
     proposal_prefix: Optional[str] = None,
     derived: bool = False,
 ) -> List[Task]:
-    text = path.read_text(encoding="utf-8")
+    text = read_artifact(path)
     tasks: List[Task] = []
     found_table = False
     for headers, cells, line_number in table_rows(text):
@@ -492,9 +519,9 @@ def parse_tasks(
         status = normalize_status(column_value(headers, cells, "estado", "status"))
         if status == "unknown":
             status = line_has_completion(row_text) or "pending"
-        story_raw = column_value(headers, cells, "historia relacionada", "historia", "story", "user story")
-        story_id = normalize_id(story_raw, proposal_prefix).canonical if story_raw else ""
-        files = split_list(column_value(headers, cells, "archivos a modificar", "archivos", "files"))
+        story_raw = column_value(headers, cells, "historia relacionada", "related story", "historia", "story", "user story")
+        story_ids = parse_story_refs(story_raw, proposal_prefix)
+        files = split_list(column_value(headers, cells, "archivos a modificar", "files to modify", "archivos", "files"))
         dependencies = [normalize_id(item, proposal_prefix).canonical for item in split_list(column_value(headers, cells, "dependencias", "dependencies")) if item.upper().startswith("TSK-")]
         tasks.append(Task(
             path=relative_path(path, root),
@@ -504,10 +531,11 @@ def parse_tasks(
             title=column_value(headers, cells, "titulo", "title"),
             description=column_value(headers, cells, "descripcion", "description", "detalles"),
             story_raw_id=story_raw,
-            story_id=story_id,
+            story_id=story_ids[0] if story_ids else "",
+            story_ids=story_ids,
             service=column_value(headers, cells, "servicio", "service"),
             files=files,
-            estimate=column_value(headers, cells, "estimacion", "estimate"),
+            estimate=column_value(headers, cells, "estimacion", "estimate", "estimation"),
             priority=column_value(headers, cells, "prioridad", "priority"),
             dependencies=dependencies,
             status=status,
@@ -548,8 +576,8 @@ def parse_task_block(
 ) -> Task:
     metadata = metadata_from_lines(lines, stop_at_heading=False)
     normalized = normalize_id(raw_id, proposal_prefix)
-    story_raw = meta_value(metadata, "story", "historia", "user story", "historia relacionada")
-    story_id = normalize_id(story_raw, proposal_prefix).canonical if story_raw else ""
+    story_raw = meta_value(metadata, "story", "historia", "user story", "historia relacionada", "related story")
+    story_ids = parse_story_refs(story_raw, proposal_prefix)
     status = normalize_status(meta_value(metadata, "estado", "status"))
     if status == "unknown":
         status = "completed" if any(re.search(r"\[[xX]\]", line) for line in lines) else "pending"
@@ -561,10 +589,11 @@ def parse_task_block(
         title=title or meta_value(metadata, "titulo", "title"),
         description=meta_value(metadata, "detalles", "descripcion", "description"),
         story_raw_id=story_raw,
-        story_id=story_id,
+        story_id=story_ids[0] if story_ids else "",
+        story_ids=story_ids,
         service=meta_value(metadata, "servicio", "service"),
-        files=split_list(meta_value(metadata, "archivos", "files")),
-        estimate=meta_value(metadata, "estimacion", "estimate"),
+        files=split_list(meta_value(metadata, "archivos a modificar", "files to modify", "archivos", "files")),
+        estimate=meta_value(metadata, "estimacion", "estimate", "estimation"),
         priority=meta_value(metadata, "prioridad", "priority"),
         dependencies=[normalize_id(item, proposal_prefix).canonical for item in split_list(meta_value(metadata, "dependencias", "dependencies")) if item.upper().startswith("TSK-")],
         status=status,
@@ -589,10 +618,10 @@ def parse_frontmatter(text: str) -> Dict[str, str]:
 
 
 def parse_changelog_entry(path: Path, root: Path, format_name: str) -> ChangelogEntry:
-    text = path.read_text(encoding="utf-8")
+    text = read_artifact(path)
     metadata = parse_frontmatter(text)
     heading = re.search(
-        r"^##\s+(?:\[Fecha:\s*)?\[?(\d{4}-\d{2}-\d{2})\]?\s*-\s*(.+?)\s*$",
+        r"^##\s+(?:\[(?:Fecha|Date):\s*)?\[?(\d{4}-\d{2}-\d{2})\]?\s*-\s*(.+?)\s*$",
         text,
         re.MULTILINE,
     )
@@ -630,6 +659,7 @@ def parse_changelog_entry(path: Path, root: Path, format_name: str) -> Changelog
         prefix=prefix,
         slug=slug,
         path=relative_path(path, root),
+        type=meta_value(metadata, "type") or "change",
         diagnostics=diagnostics,
     )
 
@@ -646,12 +676,12 @@ def parse_changelog(root: Path) -> Tuple[List[ChangelogEntry], List[Diagnostic]]
             entries.append(parse_changelog_entry(path, root, "v2"))
     legacy = qspec / "quinoto-spec-changelog.md"
     if legacy.exists():
-        text = legacy.read_text(encoding="utf-8")
-        blocks = re.split(r"(?=^##\s+(?:\[Fecha:\s*)?\[?\d{4}-\d{2}-\d{2}\]?\s*-\s*)", text, flags=re.MULTILINE)
+        text = read_artifact(legacy)
+        blocks = re.split(r"(?=^##\s+(?:\[(?:Fecha|Date):\s*)?\[?\d{4}-\d{2}-\d{2}\]?\s*-\s*)", text, flags=re.MULTILINE)
         for block in blocks:
             if not re.search(r"^##\s+", block, re.MULTILINE):
                 continue
-            heading = re.search(r"^##\s+(?:\[Fecha:\s*)?\[?(\d{4}-\d{2}-\d{2})\]?\s*-\s*(.+?)\s*$", block, re.MULTILINE)
+            heading = re.search(r"^##\s+(?:\[(?:Fecha|Date):\s*)?\[?(\d{4}-\d{2}-\d{2})\]?\s*-\s*(.+?)\s*$", block, re.MULTILINE)
             if not heading:
                 continue
             title = heading.group(2).strip()
@@ -695,7 +725,7 @@ def parse_registry(path: Path) -> Tuple[List[str], List[Diagnostic]]:
     if not path.exists():
         return [], [diagnostic("warning", "registry.missing", "No existe prefix-registry.md", path)]
     prefixes: List[str] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in read_artifact(path).splitlines():
         match = re.match(r"^\s*\|\s*([A-Za-z0-9-]+)\s*\|", line)
         if match and LEGACY_PREFIX_PATTERN.fullmatch(match.group(1)):
             prefixes.append(normalize_prefix(match.group(1)))
@@ -733,12 +763,16 @@ def scan_project(root: Path) -> Dict[str, Any]:
                 proposal_stories = parse_stories(stories_path, root, prefix)
             for task_path in sorted(proposal_dir.glob("*_tasks.md")):
                 parsed = parse_tasks(task_path, root, prefix, derived=task_path.name == "all_tasks.md")
+                for task in parsed:
+                    if task.story_ids == ["*"] and proposal_stories:
+                        task.story_ids = [story.canonical_id for story in proposal_stories]
+                        task.story_id = task.story_ids[0]
                 if task_path.name == "all_tasks.md":
                     derived_tasks.extend(parsed)
                 else:
                     proposal_tasks.extend(parsed)
             for story in proposal_stories:
-                related = [task for task in proposal_tasks if task.story_id == story.canonical_id]
+                related = [task for task in proposal_tasks if story.canonical_id in task.story_ids]
                 if related:
                     completed = sum(1 for task in related if task.status == "completed")
                     story.status = "completed" if completed == len(related) else ("in_progress" if completed else "pending")
@@ -750,8 +784,15 @@ def scan_project(root: Path) -> Dict[str, Any]:
     diagnostics.extend(changelog_diagnostics)
     story_ids = {story.canonical_id for story in stories}
     for task in tasks:
-        if task.story_id and task.story_id not in story_ids:
-            diagnostics.append(diagnostic("error", "task.story.missing", f"La tarea {task.raw_id} referencia {task.story_id} inexistente", Path(task.path), task.line))
+        for story_id in task.story_ids:
+            if story_id not in story_ids:
+                diagnostics.append(diagnostic("error", "task.story.missing", f"La tarea {task.raw_id} referencia {story_id} inexistente", Path(task.path), task.line))
+    artifacts = [*proposal_root.glob("[!_]*/*.md"), *(qspec / "changelog").glob("*.md"), qspec / "quinoto-spec-changelog.md"]
+    for path in sorted(item for item in artifacts if item.is_file()):
+        try:
+            path.read_bytes().decode("utf-8")
+        except UnicodeDecodeError:
+            diagnostics.append(diagnostic("error", "artifact.encoding.invalid", "El archivo no es UTF-8 valido", path))
     return {
         "contract_version": CONTRACT_VERSION,
         "root": str(root),
@@ -868,6 +909,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
+    # Windows with Python < 3.15 prints in the local code page and fails on emojis.
+    for _stream in (sys.stdout, sys.stderr):
+        _stream.reconfigure(encoding="utf-8")
     try:
         raise SystemExit(main())
     except (OSError, ValueError) as error:

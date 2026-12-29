@@ -40,7 +40,7 @@ def _field(text, pattern, default=None):
 
 
 def parse_proposal(path: Path):
-    text = path.read_text(errors="ignore")
+    text = path.read_text(encoding="utf-8", errors="ignore")
     root = path.parents[3] if len(path.parents) >= 3 else path.parent
     try:
         parsed = CONTRACT.parse_proposal(path, root).to_dict()
@@ -86,7 +86,7 @@ def read_dread(prop_dir: Path):
         f = prop_dir / name
         if f.exists():
             try:
-                data = json.loads(f.read_text())
+                data = json.loads(f.read_text(encoding="utf-8"))
                 avg = data.get("dread_avg")
                 if avg is not None:
                     return float(avg)
@@ -114,7 +114,7 @@ def find_entropy_delta(root: Path, servicios):
     reports = []
     for f in tiwaz_dir.glob("*.json"):
         try:
-            data = json.loads(f.read_text())
+            data = json.loads(f.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             continue
         sp = str(data.get("service_path", ""))
@@ -148,7 +148,7 @@ def detect_schema_cycle(root: Path):
             return False, []
         return (True, nodes) if has_cycle else (False, [])
 
-    text = schema.read_text(errors="ignore")
+    text = schema.read_text(encoding="utf-8", errors="ignore")
     ids = []
     requires = {}
     cur = None

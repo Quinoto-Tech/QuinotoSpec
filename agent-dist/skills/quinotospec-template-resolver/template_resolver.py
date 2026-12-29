@@ -123,7 +123,7 @@ def resolve(root: Path, kind: str, name: str) -> Dict[str, Any]:
     checked: List[str] = []
     for layer, path in candidate_paths(root, kind, name):
         try:
-            display_path = str(path.relative_to(root))
+            display_path = path.relative_to(root).as_posix()
         except ValueError:
             display_path = str(path)
         checked.append(display_path)
@@ -163,4 +163,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
+    # Windows with Python < 3.15 prints in the local code page and fails on emojis.
+    for _stream in (sys.stdout, sys.stderr):
+        _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

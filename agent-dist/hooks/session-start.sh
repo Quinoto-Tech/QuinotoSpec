@@ -36,6 +36,7 @@ import json
 import sys
 from pathlib import Path
 
+sys.stdout.reconfigure(encoding="utf-8")
 bootstrap_path = Path(sys.argv[1])
 platform = sys.argv[2].lower()
 plugin_root = Path(sys.argv[3]).resolve()

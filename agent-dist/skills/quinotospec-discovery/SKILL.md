@@ -22,7 +22,7 @@ Explore the complete project and generate 8 independent Markdown files inside .q
 All discovery documentation must be written in the language configured in `.quinoto-spec/config.yaml` → `output_language`. If the field is missing or the file does not exist, use English.
 
 General instructions (apply to all files):
-- Write in Spanish, clear and professional format.
+- Use a clear and professional format.
 - Each file must begin with an H1 title, a brief description and a "save path" at the beginning, for example: "Save to: .quinoto-spec/discovery/02-overview.md".
 - Use subsections (H2/H3) to organize findings: Summary, Detail, Steps to reproduce/execute, Recommendations.
 - Include listings of relevant files/folders with relative paths, commands to run the application (dev/build/test), and output examples when applicable.

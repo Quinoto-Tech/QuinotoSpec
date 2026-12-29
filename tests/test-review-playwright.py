@@ -320,7 +320,10 @@ class ReviewTests(unittest.TestCase):
             real = Path(tmp) / "real-root"
             real.mkdir()
             link = Path(tmp) / "link-root"
-            link.symlink_to(real, target_is_directory=True)
+            try:
+                link.symlink_to(real, target_is_directory=True)
+            except OSError as error:
+                self.skipTest("symlinks unavailable: %s" % error)
             data = {"screenshots": [str(real / "reviews" / "desktop.png")], "dependency": {"mcp": {"detected_in": []}}}
             clean = self.review.sanitize_paths(data, link)
         self.assertEqual(clean["screenshots"], ["reviews/desktop.png"])

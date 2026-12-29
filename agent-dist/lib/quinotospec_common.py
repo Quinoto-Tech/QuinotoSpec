@@ -1,9 +1,10 @@
 """Utilidades compartidas por los scripts de skills (solo stdlib).
 
-Centraliza dos bloques que estaban duplicados literalmente en varios scripts:
+Centraliza bloques que estaban duplicados en varios scripts:
 
 - ``resolve_root(argv, env_names)``: extrae ``--root`` de argv y resuelve la
   raiz del proyecto (flag > variables de entorno > cwd).
+- ``bold_field(text, *names)``: reads ``**Field:** value`` metadata.
 - ``load_module_from_path`` / ``load_contract_module``: cargan un modulo Python
   por ruta sin instalar paquetes.
 
@@ -13,8 +14,46 @@ Los scripts viven en ``agent-dist/skills/<skill>/<script>.py`` y agregan
 
 import importlib.util
 import os
+import re
 import sys
+import unicodedata
 from pathlib import Path
+
+
+def force_utf8_output():
+    """Windows with Python < 3.15 uses the local code page and fails on emojis."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+
+
+force_utf8_output()
+
+BOLD_FIELD_RE = re.compile(r"\*\*([^*\n:]+?)(?::\*\*|\*\*:)[ \t]*([^\r\n]*)")
+
+
+def _label(value):
+    normalized = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode("ascii")
+    return " ".join(normalized.lower().split())
+
+
+def bold_field(text, *names):
+    """First ``**Field:** value`` or ``**Field**: value`` whose label is in ``names``.
+
+    Ignores case and accents. Returns ``""`` when no label matches.
+    """
+    wanted = {_label(name) for name in names}
+    for match in BOLD_FIELD_RE.finditer(text):
+        if _label(match.group(1)) in wanted:
+            return match.group(2).strip()
+    return ""
+
+
+def constitution_state(text):
+    """``(status, raw_status, [(id, principle)])`` of a constitution.md."""
+    raw = bold_field(text, "Status", "Estado")
+    status = "active" if raw.lower().startswith("active") else ("draft" if "draft" in raw.lower() else "unknown")
+    return status, raw, re.findall(r"\*\*([A-Z]{2,}-\d{2,}):?\*\*:?\s*(.+)", text)
 
 
 def resolve_root(argv, env_names=()):

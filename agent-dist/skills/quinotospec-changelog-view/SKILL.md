@@ -36,7 +36,7 @@ Run:
 python3 agent-dist/skills/quinotospec-contract/contract.py changelog --root . --json
 ```
 
-Use the output to sort by date descending, filter and deduplicate. Accepts headings with and without `Date:`, `Summary`/`Resumen` and `Time Saved`/`Tiempo Ahorrado`.
+Use the output to sort by date descending, filter and deduplicate. Accepts headings with and without `Date:`, `Summary` and `Time Saved`.
 
 ---
 

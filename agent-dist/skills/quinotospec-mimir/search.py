@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from index import resolve_root, discover_files, sha1_of, tokenize  # noqa: E402
+from index import resolve_root, discover_files, extract_meta, sha1_of, tokenize  # noqa: E402
 
 
 def bm25_search(index_data, query, limit=5):
@@ -70,8 +70,8 @@ def find_proposal_dir(root: Path, prefix: str):
     if not props.exists():
         return None, False
     for p in props.glob("**/proposal.md"):
-        text = p.read_text(errors="ignore")
-        if re.search(r'\*\*Prefijo:?\*\*:?\s*' + re.escape(prefix) + r'\b', text):
+        text = p.read_text(encoding="utf-8", errors="ignore")
+        if re.match(re.escape(prefix) + r'\b', extract_meta(text)[0] or ""):
             return p.parent, "_archived" in p.parts
     return None, False
 
@@ -86,44 +86,43 @@ def trace(root: Path, prefix: str):
     print(f"Linaje de {prefix} (slug: {slug}){' [ARCHIVADA]' if archived else ''}:")
 
     proposal_md = prop_dir / "proposal.md"
-    text = proposal_md.read_text(errors="ignore")
-    m = re.search(r'\*\*Fecha de Creaci[oó]n\*\*:?\s*([0-9-]+)', text)
-    fecha = m.group(1) if m else "0000-00-00"
+    text = proposal_md.read_text(encoding="utf-8", errors="ignore")
+    fecha = extract_meta(text)[1] or "0000-00-00"
 
-    steps = [(fecha, str(proposal_md.relative_to(root)), "proposal creado")]
+    steps = [(fecha, proposal_md.relative_to(root).as_posix(), "proposal creado")]
 
     delta_dir = prop_dir / "delta-specs"
     domains = []
     if delta_dir.exists():
         for spec in sorted(delta_dir.glob("*/spec.md")):
             domains.append(spec.parent.name)
-            steps.append((fecha, str(spec.relative_to(root)), f"delta-spec: {spec.parent.name}"))
+            steps.append((fecha, spec.relative_to(root).as_posix(), f"delta-spec: {spec.parent.name}"))
 
     us = prop_dir / "user-stories.md"
     if us.exists():
-        steps.append((fecha, str(us.relative_to(root)), "user stories generadas"))
+        steps.append((fecha, us.relative_to(root).as_posix(), "user stories generadas"))
 
     changelog_dir = root / ".quinoto-spec" / "changelog"
     if changelog_dir.exists():
         for entry in sorted(changelog_dir.glob("*.md")):
-            etext = entry.read_text(errors="ignore")
+            etext = entry.read_text(encoding="utf-8", errors="ignore")
             if prefix in etext or slug in etext:
                 date_guess = entry.stem[:10] if re.match(r'\d{4}-\d{2}-\d{2}', entry.stem) else fecha
-                steps.append((date_guess, str(entry.relative_to(root)), "changelog entry"))
+                steps.append((date_guess, entry.relative_to(root).as_posix(), "changelog entry"))
 
     legacy = root / ".quinoto-spec" / "quinoto-spec-changelog.md"
     if legacy.exists():
-        ltext = legacy.read_text(errors="ignore")
+        ltext = legacy.read_text(encoding="utf-8", errors="ignore")
         if prefix in ltext or slug in ltext:
-            steps.append((fecha, str(legacy.relative_to(root)), "changelog entry (v1, orden no garantizado)"))
+            steps.append((fecha, legacy.relative_to(root).as_posix(), "changelog entry (v1, orden no garantizado)"))
 
     for domain in domains:
         spec_merged = root / ".quinoto-spec" / "specs" / domain / "spec.md"
         if spec_merged.exists():
-            steps.append(("9999-99-99", str(spec_merged.relative_to(root)), f"merged en specs/{domain}"))
+            steps.append(("9999-99-99", spec_merged.relative_to(root).as_posix(), f"merged en specs/{domain}"))
 
     if archived:
-        steps.append(("9999-99-99", str(prop_dir.relative_to(root)), "archivada (proposals/**/_archived/)"))
+        steps.append(("9999-99-99", prop_dir.relative_to(root).as_posix(), "archivada (proposals/**/_archived/)"))
 
     steps.sort(key=lambda s: s[0])
     for i, (fecha_s, path_s, desc) in enumerate(steps, 1):
@@ -137,8 +136,8 @@ def check(root: Path):
         print("Mimir --check: no hay indice previo. Corre index.py primero.")
         return 1
     try:
-        old_hashes = json.loads(sources_path.read_text())
-    except (json.JSONDecodeError, OSError):
+        old_hashes = json.loads(sources_path.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
         print("Mimir --check: mimir-sources.json corrupto. Corre index.py --full.")
         return 1
 
@@ -147,7 +146,7 @@ def check(root: Path):
     for f in current_files:
         h = sha1_of(f)
         if h:
-            current_hashes[str(f.relative_to(root))] = h
+            current_hashes[f.relative_to(root).as_posix()] = h
 
     stale = [f for f in current_hashes if old_hashes.get(f) != current_hashes[f]]
     removed = [f for f in old_hashes if f not in current_hashes]
@@ -212,8 +211,8 @@ def main():
         sys.exit(1)
 
     try:
-        index_data = json.loads(index_path.read_text())
-    except (json.JSONDecodeError, OSError):
+        index_data = json.loads(index_path.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
         print(f"Mimir: indice corrupto en {index_path}. Corre index.py --full.")
         sys.exit(1)
 

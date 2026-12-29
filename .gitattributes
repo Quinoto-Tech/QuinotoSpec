@@ -1,0 +1,2 @@
+# Bash scripts and hooks break with CRLF: use LF on every system.
+* text=auto eol=lf

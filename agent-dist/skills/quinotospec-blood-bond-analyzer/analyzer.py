@@ -47,7 +47,7 @@ def parse_changelog(root: Path):
         raw = Path(entry.path)
         if not raw.is_absolute():
             raw = root / raw
-        text = raw.read_text(errors="ignore") if raw.exists() else ""
+        text = raw.read_text(encoding="utf-8", errors="ignore") if raw.exists() else ""
         task_ids = re.findall(r"TSK-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*-\d+", text)
         result.append({
             "date_str": entry.date,
@@ -82,7 +82,7 @@ def parse_proposals(root: Path):
             "fecha": proposal["date"],
             "estado": proposal["status"],
             "prioridad": proposal["priority"],
-            "text": path.read_text(errors="ignore") if path.exists() else "",
+            "text": path.read_text(encoding="utf-8", errors="ignore") if path.exists() else "",
         })
     return proposals
 

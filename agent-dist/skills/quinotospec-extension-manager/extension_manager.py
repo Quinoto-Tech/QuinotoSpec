@@ -404,7 +404,7 @@ def update_registry(root: Path, kind: str, manifest: Dict[str, Any], source: str
         "id": identifier,
         "kind": kind,
         "version": manifest[kind]["version"],
-        "path": str(installed_path(root, identifier, kind).relative_to(root)),
+        "path": installed_path(root, identifier, kind).relative_to(root).as_posix(),
         "source": source,
         "installed_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -499,7 +499,7 @@ def command_hooks(root: Path, point: Optional[str], run: bool, confirmed: bool) 
         command = shlex.split(entry["command"])
         if not command:
             raise ExtensionError("hook command cannot be empty")
-        completed = subprocess.run(command, cwd=str(root), capture_output=True, text=True, check=False, timeout=30)
+        completed = subprocess.run(command, cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=30)
         results.append({**entry, "exit_code": completed.returncode, "stdout": completed.stdout, "stderr": completed.stderr})
         if completed.returncode != 0:
             raise ExtensionError("hook failed: " + entry["extension"] + " " + entry["command"])
@@ -597,4 +597,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
+    # Windows with Python < 3.15 prints in the local code page and fails on emojis.
+    for _stream in (sys.stdout, sys.stderr):
+        _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

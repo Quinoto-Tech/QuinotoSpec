@@ -69,4 +69,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # Windows with Python < 3.15 prints in the local code page and fails on emojis.
+    for _stream in (sys.stdout, sys.stderr):
+        _stream.reconfigure(encoding="utf-8")
     sys.exit(main())

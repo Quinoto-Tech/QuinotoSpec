@@ -23,7 +23,7 @@ Receive one of:
 If `--task-id` was used:
 1. Query `python3 agent-dist/skills/quinotospec-contract/contract.py inspect --root . --json`.
 2. Find the task's `raw_id` or `canonical_id` in the snapshot.
-3. Get the story from `story_id`/`story_raw_id`; never derive it from the task number.
+3. Get the story from `story_ids` (`story_id` is the first one); never derive it from the task number.
 4. Find the `*_tasks.md` file that contains that explicit relation.
 
 ### Step 3 - Find next task

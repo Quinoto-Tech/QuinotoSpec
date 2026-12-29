@@ -54,7 +54,7 @@ def parse_federation(root: Path):
     data = {"repos": []}
     cur = None
     section = None
-    for raw in fpath.read_text().splitlines():
+    for raw in fpath.read_text(encoding="utf-8").splitlines():
         if not raw.strip() or raw.strip().startswith("#"):
             continue
         if not raw.startswith(" "):
@@ -140,7 +140,7 @@ def cmd_init(root: Path, rest):
     content = build_federation_yaml(name, repos)
     fpath = federation_path(root)
     fpath.parent.mkdir(parents=True, exist_ok=True)
-    fpath.write_text(content)
+    fpath.write_text(content, encoding="utf-8")
     print(f"Bifrost --init: {fpath} creado con {len(repos)} repo(s).")
     if not repos_arg:
         print("  (placeholder generado -- edita 'path'/'role' o corre con --repos path1:role1,path2:role2)")
@@ -168,7 +168,7 @@ def latest_s_final(repo_root: Path):
     if not reports:
         return None
     try:
-        data = json.loads(reports[-1].read_text())
+        data = json.loads(reports[-1].read_text(encoding="utf-8"))
         return data.get("s_final")
     except (json.JSONDecodeError, OSError):
         return None
@@ -178,7 +178,7 @@ def notes_last_sync(repo_root: Path):
     try:
         out = subprocess.run(
             ["git", "-C", str(repo_root), "log", "-1", "--format=%cr", NOTES_REF],
-            capture_output=True, text=True, timeout=5,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5,
         )
         if out.returncode == 0 and out.stdout.strip():
             return out.stdout.strip()
@@ -241,7 +241,7 @@ def cmd_status(root: Path, rest):
 
 def git_run(repo_root: Path, args):
     try:
-        return subprocess.run(["git", "-C", str(repo_root)] + args, capture_output=True, text=True, timeout=15)
+        return subprocess.run(["git", "-C", str(repo_root)] + args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15)
     except (OSError, subprocess.SubprocessError) as e:
         return subprocess.CompletedProcess(args, 1, stdout="", stderr=str(e))
 
@@ -325,7 +325,7 @@ def cmd_backup(root: Path, rest):
             return
         for p in sorted(src_dir.rglob("*")):
             if p.is_file():
-                arc = f"{arc_prefix}/{p.relative_to(src_dir)}"
+                arc = f"{arc_prefix}/{p.relative_to(src_dir).as_posix()}"
                 entries[arc] = hashlib.sha256(p.read_bytes()).hexdigest()
                 tf.add(p, arcname=arc)
 

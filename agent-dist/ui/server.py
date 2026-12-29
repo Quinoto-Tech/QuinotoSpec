@@ -221,7 +221,7 @@ def main(argv=None):
         try:
             import subprocess as _sp
 
-            result = _sp.run(["pgrep", "-f", "agent-dist/ui/server.py"], capture_output=True, text=True)
+            result = _sp.run(["pgrep", "-f", "agent-dist/ui/server.py"], capture_output=True, text=True, encoding="utf-8", errors="replace")
             for pid in result.stdout.split():
                 if pid == str(_os.getpid()):
                     continue

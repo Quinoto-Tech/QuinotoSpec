@@ -16,8 +16,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
-from quinotospec_common import load_module_from_path, resolve_root  # noqa: E402
+from quinotospec_common import bold_field, load_contract_module, load_module_from_path, resolve_root  # noqa: E402
 
+CONTRACT = load_contract_module(__file__)
 MIMIR_DIR = Path(__file__).resolve().parents[1] / "quinotospec-mimir"
 INDEX_PY = MIMIR_DIR / "index.py"
 SEARCH_PY = MIMIR_DIR / "search.py"
@@ -72,11 +73,16 @@ def parse_args(argv):
 def ensure_index(root):
     index_path = root / ".quinoto-spec" / "mimir" / "index.json"
     if index_path.exists():
-        return
+        try:
+            current = load_module_from_path(INDEX_PY, "quinotospec_mimir_index").META_VERSION
+            if json.loads(index_path.read_text(encoding="utf-8")).get("meta_version") == current:
+                return
+        except (ValueError, OSError):
+            pass
     completed = subprocess.run(
         [sys.executable, "-B", str(INDEX_PY), "--root", str(root)],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
     )
     if completed.returncode != 0 or not index_path.exists():
         print("Search: no se pudo construir el indice de Mimir.")
@@ -91,8 +97,15 @@ def chunk_status(root, chunk_file):
         text = path.read_text(encoding="utf-8", errors="ignore")
     except OSError:
         return ""
-    match = re.search(r"\*\*Estado:?\*\*:?\s*(.+)", text)
-    return match.group(1).strip().lower() if match else ""
+    return bold_field(text, "Status", "Estado").lower()
+
+
+def matches_status(status, wanted):
+    """Matches by canonical status or by literal text."""
+    canonical = CONTRACT.normalize_status(wanted)
+    if canonical != "unknown" and canonical == CONTRACT.normalize_status(status):
+        return True
+    return wanted.lower().replace("-", " ") in status
 
 
 def matches_type(chunk, wanted):
@@ -115,9 +128,7 @@ def matches_filters(root, chunk, options):
         if not fecha or fecha < options["since"]:
             return False
     if options["status"]:
-        wanted = options["status"].lower().replace("-", " ")
-        status = chunk_status(root, chunk.get("file", ""))
-        if wanted not in status:
+        if not matches_status(chunk_status(root, chunk.get("file", "")), options["status"]):
             return False
     return True
 
