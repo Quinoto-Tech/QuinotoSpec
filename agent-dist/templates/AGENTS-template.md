@@ -29,6 +29,10 @@
 
 {{EXTENSIONS}}
 
+## Agents and Models
+
+{{AGENTS}}
+
 ## Project Context
 
 - Proposal First: create context and proposal before modifying code.

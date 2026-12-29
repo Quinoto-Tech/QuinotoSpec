@@ -6,7 +6,7 @@ trigger_workflows:
   - quinotospec.discovery
   - quinotospec.release
   - quinotospec.pre-commit
-model_suggestion: opencode-go/mimo-v2-pro
+model_suggestion: opencode-go/gpt-5.6-luna
 mode: subagent
 ---
 

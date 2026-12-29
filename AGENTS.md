@@ -323,6 +323,26 @@ The following files require **explicit user approval** before modification:
 
 ---
 
+## Agents and Models
+
+The 9 built-in personas live in `agent-dist/agents/` and declare an advisory `model_suggestion` in frontmatter (mirrored in `agent-dist/config/agent-defaults.toml` and overridable via `.quinoto-spec/agent-team.toml` / `agent-personal.toml`):
+
+| Persona | Agent ID | Suggested Model | Role Focus |
+|---------|----------|-----------------|------------|
+| Alba | `architect` | `opencode-go/glm-5.4` | System design, architecture patterns, trade-offs |
+| Lucas | `code-reviewer` | `opencode-go/mimo-v2.6-pro` | Code quality, review, security smells |
+| Daniel | `debugger` | `opencode-go/deepseek-v4-pro` | Bug hunting, root cause analysis, logs |
+| Eva | `devops-engineer` | `opencode-go/gpt-5.6-luna` | CI/CD, IaC, deployment automation |
+| Mateo | `doc-writer` | `opencode-go/claude-haiku-5-5` | Technical docs, API docs, READMEs |
+| Nora | `performance-optimizer` | `opencode-go/minimax-m4` | Profiling, bottlenecks, benchmarks |
+| Raul | `refactor-specialist` | `opencode-go/kimi-k3.1-pro` | Large refactors, legacy modernization |
+| Sofia | `security-auditor` | `opencode-go/subq-savant-1.5` | STRIDE/DREAD, long-context threat analysis |
+| Victor | `test-writer` | `opencode-go/mimo-v2.6-flash` | Fast, low-cost test generation |
+
+- `model_suggestion` does **not** force OpenCode's runtime model; to pin one, set `model: provider/model` in the agent's frontmatter or `agents.<id>.model` (`agent.<id>.model` in v1) in `opencode.json`.
+- Zero-cost alternatives on the `opencode` provider: `opencode/big-pickle`, `opencode/mimo-v2.6-flash-free`, `opencode/deepseek-v4.1-flash-free`, `opencode/hy4-flash-free`.
+- Always verify current model IDs with `opencode models` before suggesting or pinning a model.
+
 ## 9. Discovery Freshness
 
 - Discovery files older than **30 days** generate a warning

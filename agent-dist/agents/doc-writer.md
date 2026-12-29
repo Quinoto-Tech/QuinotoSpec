@@ -6,7 +6,7 @@ trigger_workflows:
   - quinotospec.discovery
   - quinotospec.onboard
   - quinotospec.create-prd
-model_suggestion: opencode-go/mimo-v2-pro
+model_suggestion: opencode-go/claude-haiku-5-5
 mode: subagent
 ---
 

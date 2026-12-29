@@ -14,7 +14,7 @@
   ![Rules](https://img.shields.io/badge/rules-18-red)
   ![Bash](https://img.shields.io/badge/bash-4.0%2B-yellow)
 
-  <img src="docs/assets/tiwaz.jpeg" alt="QuinotoSpec v3.5.0 — Warband: Hird Edition" width="800" />
+  <img src="docs/assets/tiwaz3.5.jpeg" alt="QuinotoSpec v3.5.0 — Warband: Hird Edition" width="800" />
 
 </div>
 
@@ -435,19 +435,45 @@ Actions: Reads context → Confirms branch and worktree → Isolates and runs ba
 
 #### Agent Train
 
-Suggests models and agent types based on project analysis:
+Suggests models and agent types based on project analysis. Model IDs below match the current OpenCode catalog — run `opencode models` to list the models enabled in your account:
 
-| Complexity | Suggested Model |
-|------------|-----------------|
-| Low | `opencode/big-pickle` |
-| Medium | `opencode-go/mimo-v2-pro` |
-| High | `opencode-go/mimo-v2-pro` |
-| Multimodal | `opencode-go/mimo-v2-omni` |
+| Complexity / Need | Suggested Model (OpenCode Go) | Zero-cost Alternative (`opencode`) |
+|-------------------|-------------------------------|-----------------------------------|
+| Low (simple tasks, < 20 files) | `opencode-go/mimo-v2.6-flash` | `opencode/big-pickle` |
+| Medium (20–100 files) | `opencode-go/mimo-v2.6-pro` | `opencode/deepseek-v4.1-flash-free` |
+| High (> 100 files, complex logic) | `opencode-go/glm-5.4` | `opencode/hy4-flash-free` |
+| Multimodal (text, image, audio, video) | `opencode-go/mimo-v2.6-pro` | `opencode/mimo-v2.6-flash-free` |
 
 ```bash
 @quinotospec.agent-train --suggest               # Automatic suggestions
-@quinotospec.agent-train --model opencode-go/mimo-v2-pro --type subagent
+@quinotospec.agent-train --model opencode-go/mimo-v2.6-pro --type subagent
+@quinotospec.agent-train --model opencode-go/mimo-v2.6-flash --type subagent
 ```
+
+#### Built-in Agents and Model Suggestions
+
+The 9 built-in personas in `agent-dist/agents/` ship with a role-specific `model_suggestion` in frontmatter (also exposed via `agent_config.py` from `agent-defaults.toml` and overridable in `.quinoto-spec/agent-team.toml` or `agent-personal.toml`):
+
+| Persona | Agent ID | Specialization | Suggested Model | Why |
+|---------|----------|----------------|-----------------|-----|
+| Alba | `architect` | System design & technical decisions | `opencode-go/glm-5.4` | Flagship reasoning, 1M context, text/image/PDF input |
+| Lucas | `code-reviewer` | Code quality & security review | `opencode-go/mimo-v2.6-pro` | Balanced code reasoning, 1M context, low cost |
+| Daniel | `debugger` | Bug hunting & root cause analysis | `opencode-go/deepseek-v4-pro` | Deep analytical reasoning for stack traces and hypotheses |
+| Eva | `devops-engineer` | CI/CD, IaC & deployments | `opencode-go/gpt-5.6-luna` | Fast tool/config generation, 1M+ context, low cost |
+| Mateo | `doc-writer` | Technical writing & onboarding | `opencode-go/claude-haiku-5-5` | Clear technical prose, 1M context, low cost |
+| Nora | `performance-optimizer` | Profiling & bottleneck analysis | `opencode-go/minimax-m4` | Strong analytical/code balance, 1M context, multimodal |
+| Raul | `refactor-specialist` | Refactoring & legacy modernization | `opencode-go/kimi-k3.1-pro` | Large code rewrites with 1M context and up to 1M output tokens |
+| Sofia | `security-auditor` | STRIDE/DREAD & vulnerability analysis | `opencode-go/subq-savant-1.5` | 4M context window for whole-repo threat analysis |
+| Victor | `test-writer` | TDD & test generation | `opencode-go/mimo-v2.6-flash` | Fast, low-cost generation of many test cases, 1M context |
+
+**Zero-cost models (`$0` input/output on the `opencode` provider):** `opencode/big-pickle` (text), `opencode/mimo-v2.6-flash-free` (multimodal), `opencode/deepseek-v4.1-flash-free` (text/image), `opencode/hy4-flash-free` (1M context) and `opencode/muse-ember-1.1-free` (long-context docs/PDF). Subject to OpenCode free-tier availability and rate limits.
+
+**How `model_suggestion` relates to OpenCode's `model`:**
+
+- `model_suggestion` is **advisory metadata** (used by QuinotoSpec suggestions and `agent_config.py`); it never forces a provider your account may not have. Without a configured model, an OpenCode subagent inherits the parent session's model.
+- To **pin** a model in OpenCode, set `model: <provider>/<model>` in the agent's frontmatter (`.opencode/agents/<id>.md` or `~/.config/opencode/agents/<id>.md`) or in `opencode.json` under `agents.<id>.model` (OpenCode v2) / `agent.<id>.model` (OpenCode v1).
+- To override only QuinotoSpec's suggestion for your team or yourself, set `model_suggestion = "<provider>/<model>"` under `[agents.<id>]` in `.quinoto-spec/agent-team.toml` or `.quinoto-spec/agent-personal.toml`.
+- OpenCode renames and retires model IDs over time: run `opencode models` and pick models returned by your installation.
 
 #### Battle Frenzy (Swarm Mode)
 

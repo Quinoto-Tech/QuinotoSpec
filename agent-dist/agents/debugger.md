@@ -5,7 +5,7 @@ description: Bug hunting, root cause analysis, log analysis
 trigger_workflows:
   - quinotospec.apply
   - quinotospec.review
-model_suggestion: opencode-go/mimo-v2-pro
+model_suggestion: opencode-go/deepseek-v4-pro
 mode: subagent
 ---
 

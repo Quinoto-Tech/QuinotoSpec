@@ -77,6 +77,51 @@ class AgentsTests(unittest.TestCase):
             section = content.split("## Personality", 1)[1].split("\n## ", 1)[0].strip()
             self.assertEqual(section, personality, key)
 
+    def default_model_suggestions(self):
+        defaults = (ROOT / "agent-dist/config/agent-defaults.toml").read_text(encoding="utf-8")
+        models = {}
+        for match in re.finditer(r"^\[agents\.([a-z-]+)\]\n(.*?)(?=^\[|\Z)", defaults, re.M | re.S):
+            model = re.search(r'^model_suggestion = "([^"]+)"$', match.group(2), re.M)
+            if model:
+                models[match.group(1)] = model.group(1)
+        return models
+
+    def test_model_suggestions_are_current_and_synced(self):
+        models = self.default_model_suggestions()
+        self.assertEqual(len(models), 9, models)
+        for key, model in models.items():
+            self.assertRegex(model, r"^opencode(-go)?/[a-z0-9][a-z0-9.-]*$", key)
+            content = (ROOT / "agent-dist/agents" / (key + ".md")).read_text(encoding="utf-8")
+            self.assertIn("model_suggestion: " + model, content, key)
+
+        checked = [
+            ROOT / "README.md",
+            ROOT / "AGENTS.md",
+            ROOT / "agent-dist/config/agent-defaults.toml",
+            ROOT / "agent-dist/skills/quinotospec-agent-train/SKILL.md",
+            ROOT / "agent-dist/skills/quinotospec-agent-config/SKILL.md",
+            *sorted((ROOT / "agent-dist/agents").glob("*.md")),
+        ]
+        for path in checked:
+            text = path.read_text(encoding="utf-8")
+            for retired in ("mimo-v2-pro", "mimo-v2-omni", "glm-5.1"):
+                self.assertNotIn(retired, text, f"{retired} still referenced in {path}")
+
+    def test_generated_agents_include_models(self):
+        models = self.default_model_suggestions()
+        self.assertEqual(len(models), 9)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write_config(root)
+            code, result = self.run_generator(root, "--config", str(root / ".quinoto-spec/config.yaml"), "--write")
+            self.assertEqual(code, 0, result)
+            content = (root / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertIn("## Agents and Models", content)
+            section = content.split("## Agents and Models", 1)[1].split("\n## ", 1)[0]
+            for key, model in models.items():
+                self.assertIn(key, section)
+                self.assertIn("`" + model + "`", section)
+
     def test_registry_extensions_are_rendered(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

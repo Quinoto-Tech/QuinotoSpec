@@ -7,7 +7,7 @@ trigger_workflows:
   - quinotospec.discovery
   - quinotospec.dependency-graph
   - quinotospec.tiwaz-rune
-model_suggestion: opencode-go/mimo-v2-pro
+model_suggestion: opencode-go/glm-5.4
 mode: subagent
 ---
 

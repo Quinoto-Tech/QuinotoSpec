@@ -20,7 +20,7 @@ This workflow helps the developer create specialized abstract agents, making sug
 | `AGENT_NAME` | Name of the agent to create (optional) | Name specified by the user |
 | `--suggest` | Suggestion mode | Generates suggestions based on analysis |
 | `--edit` | Edit mode | Edit an existing agent |
-| `--model` | Force specific model (optional) | `opencode/big-pickle`, `opencode-go/mimo-v2-pro`, `opencode-go/mimo-v2-omni`, `opencode-go/glm-5.1` |
+| `--model` | Force specific model (optional) | `opencode/big-pickle`, `opencode-go/mimo-v2.6-flash`, `opencode-go/mimo-v2.6-pro`, `opencode-go/glm-5.4`, `opencode-go/kimi-k3.1-pro` (verify with `opencode models`) |
 | `--type` | Force agent type (optional) | `primary`, `subagent` |
 
 ---
@@ -84,14 +84,14 @@ Scan the project structure to detect potential areas:
 
 #### 2.1 Model Selection Criteria
 
-| Complexity | Suggestion |
-|------------|------------|
-| Low (simple project, < 20 files) | Fast/cheap model available |
-| Medium (medium project, 20-100 files) | Mid-capacity model available |
-| High (complex project, > 100 files) | High-capacity model available |
-| Requires multimodal vision | Model with image support available |
+| Complexity / Need | Suggested Model (OpenCode Go) | Zero-cost Alternative (`opencode`) | Rationale |
+|-------------------|-------------------------------|-----------------------------------|-----------|
+| Low (simple project, < 20 files) | `opencode-go/mimo-v2.6-flash` | `opencode/big-pickle` | Fast, low-cost iterations (or `$0` text model) |
+| Medium (medium project, 20-100 files) | `opencode-go/mimo-v2.6-pro` | `opencode/deepseek-v4.1-flash-free` | Balanced reasoning, multimodal, 1M context on Go |
+| High (complex project, > 100 files) | `opencode-go/glm-5.4` | `opencode/hy4-flash-free` | Flagship reasoning / long-context free alternative |
+| Requires multimodal vision/audio/video | `opencode-go/mimo-v2.6-pro` | `opencode/mimo-v2.6-flash-free` | Native text + image + audio + video input |
 
-> **Note:** Specific available models depend on IDE configuration and provider. Consult IDE documentation for available models.
+> **Note:** Run `opencode models` to list the model IDs actually enabled in the user's environment before recommending or forcing `--model`. OpenCode renames and retires catalog IDs over time (for example the `mimo-v2.6-*` and `glm-5.4` families replaced older MiMo v2 / GLM 5 IDs). Free `opencode/*-free` and `opencode/big-pickle` models are `$0` but subject to free-tier rate limits and availability. Never force an `opencode-go/*` model on users who do not have OpenCode Go connected.
 
 #### 2.2 Type Selection Criteria
 
@@ -299,13 +299,13 @@ If invoked with `--edit AGENT_NAME`, the workflow will allow editing an existing
 @quinotospec.agent-train --edit auth-expert
 
 # Force specific model
-@quinotospec.agent-train --agent payment-expert --model opencode-go/mimo-v2-pro
+@quinotospec.agent-train --agent payment-expert --model opencode-go/mimo-v2.6-pro
 
 # Force agent type
 @quinotospec.agent-train --agent orchestrator --type primary
 
 # Force model and type
-@quinotospec.agent-train --agent vision-analyzer --model opencode-go/mimo-v2-omni --type subagent
+@quinotospec.agent-train --agent vision-analyzer --model opencode-go/mimo-v2.6-flash --type subagent
 ```
 
 ---

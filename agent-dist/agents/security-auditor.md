@@ -7,7 +7,7 @@ trigger_workflows:
   - quinotospec.heimdallr
   - quinotospec.review
   - quinotospec.discovery
-model_suggestion: opencode-go/mimo-v2-pro
+model_suggestion: opencode-go/subq-savant-1.5
 mode: subagent
 ---
 

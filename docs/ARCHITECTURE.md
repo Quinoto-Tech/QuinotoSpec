@@ -325,6 +325,6 @@ Las reglas tienen niveles de severidad:
 ### Agregar un Agente
 
 1. Crea `agent-dist/agents/<name>.md`
-2. Incluye frontmatter con `name`, `specialization`, `trigger_workflows`, `model_suggestion`, y opcionalmente `description` (alias de `specialization` para OpenCode v2) y `mode: subagent` (requerido por OpenCode v2 para que el agente sea lanzable como subagente)
+2. Incluye frontmatter con `name`, `specialization`, `trigger_workflows`, `model_suggestion` (sugerencia advisory del catálogo actual de OpenCode, p. ej. `opencode-go/mimo-v2.6-pro`; verificar con `opencode models`), y opcionalmente `model` (campo nativo de OpenCode `provider/model` para fijar el modelo en runtime), `description` (alias de `specialization` para OpenCode v2) y `mode: subagent` (requerido por OpenCode v2 para que el agente sea lanzable como subagente)
 3. Documenta personalidad, capacidades, casos de uso
 4. Actualiza README.md

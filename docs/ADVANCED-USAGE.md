@@ -206,7 +206,7 @@ La version en ingles esta documentada en `README_EN.md` (seccion *Elephant-Goldf
 Crear agente personalizado:
 
 ```bash
-@quinotospec.agent-train --model opencode-go/mimo-v2-pro --type subagent
+@quinotospec.agent-train --model opencode-go/mimo-v2.6-pro --type subagent
 ```
 
 El agente se crea en `.quinoto-spec/agents/` con configuracion adaptada al proyecto.

@@ -63,17 +63,17 @@ Before doing anything else:
 
 The 9 agents have a base personality and can be adjusted without editing the package:
 
-- **Alba** (`architect`) — Systems Architect
-- **Lucas** (`code-reviewer`) — Senior Code Reviewer
-- **Daniel** (`debugger`) — Senior Debugger
-- **Eva** (`devops-engineer`) — DevOps Engineer
-- **Mateo** (`doc-writer`) — Technical Writer
-- **Nora** (`performance-optimizer`) — Performance Optimizer
-- **Raul** (`refactor-specialist`) — Refactor Specialist
-- **Sofia** (`security-auditor`) — Security Auditor
-- **Victor** (`test-writer`) — Test Writer
+- **Alba** (`architect`) — Systems Architect · suggested model: `opencode-go/glm-5.4`
+- **Lucas** (`code-reviewer`) — Senior Code Reviewer · suggested model: `opencode-go/mimo-v2.6-pro`
+- **Daniel** (`debugger`) — Senior Debugger · suggested model: `opencode-go/deepseek-v4-pro`
+- **Eva** (`devops-engineer`) — DevOps Engineer · suggested model: `opencode-go/gpt-5.6-luna`
+- **Mateo** (`doc-writer`) — Technical Writer · suggested model: `opencode-go/claude-haiku-5-5`
+- **Nora** (`performance-optimizer`) — Performance Optimizer · suggested model: `opencode-go/minimax-m4`
+- **Raul** (`refactor-specialist`) — Refactor Specialist · suggested model: `opencode-go/kimi-k3.1-pro`
+- **Sofia** (`security-auditor`) — Security Auditor · suggested model: `opencode-go/subq-savant-1.5`
+- **Victor** (`test-writer`) — Test Writer · suggested model: `opencode-go/mimo-v2.6-flash`
 
-3-layer configuration: `agent-dist/config/agent-defaults.toml` → `.quinoto-spec/agent-team.toml` → `.quinoto-spec/agent-personal.toml` (last layer wins).
+3-layer configuration: `agent-dist/config/agent-defaults.toml` → `.quinoto-spec/agent-team.toml` → `.quinoto-spec/agent-personal.toml` (last layer wins). Suggested models are advisory (`model_suggestion`); OpenCode pins a runtime model via agent frontmatter `model:` or `agents.<id>.model` in `opencode.json`. Verify available IDs with `opencode models`.
 
 ## Execution rules
 

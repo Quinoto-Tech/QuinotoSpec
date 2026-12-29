@@ -5,7 +5,7 @@ description: Testing strategies, TDD, test coverage, quality assurance
 trigger_workflows:
   - quinotospec.apply
   - quinotospec.pre-commit
-model_suggestion: opencode-go/mimo-v2-pro
+model_suggestion: opencode-go/mimo-v2.6-flash
 mode: subagent
 ---
 

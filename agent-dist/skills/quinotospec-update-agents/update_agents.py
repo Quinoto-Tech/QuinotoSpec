@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -126,6 +127,41 @@ def core_skills(root: Path) -> List[str]:
     return sorted(path.name for path in directory.iterdir() if path.is_dir() and (path / "SKILL.md").is_file())
 
 
+def core_agents_table(root: Path) -> str:
+    directory = resolve_package_dir(root, "agents")
+    if not directory.is_dir():
+        return "- No built-in agents found"
+    rows = []
+    for path in sorted(directory.glob("*.md")):
+        if not path.is_file():
+            continue
+        match = re.match(r"\A---\s*\n(.*?)\n---\s*\n", path.read_text(encoding="utf-8"), re.S)
+        if not match:
+            continue
+        fields: Dict[str, str] = {}
+        for line in match.group(1).splitlines():
+            if ":" in line and not line.startswith((" ", "\t", "-")):
+                key, value = line.split(":", 1)
+                fields[key.strip()] = value.strip().strip('"').strip("'")
+        name = fields.get("name", path.stem)
+        specialization = fields.get("specialization", fields.get("description", ""))
+        model = fields.get("model_suggestion", "")
+        rows.append("| `" + name + "` | " + specialization + " | `" + model + "` |")
+    if not rows:
+        return "- No built-in agents found"
+    header = [
+        "| Agent | Specialization | Suggested Model (`model_suggestion`) |",
+        "|-------|----------------|--------------------------------------|",
+    ]
+    note = (
+        "`model_suggestion` is advisory metadata. OpenCode runs a subagent on its configured "
+        "`model` (agent frontmatter `model: provider/model`, or `agents.<id>.model` in `opencode.json` "
+        "for OpenCode v2 / `agent.<id>.model` for v1) or inherits the parent session model. "
+        "Run `opencode models` to verify model IDs available in your environment."
+    )
+    return "\n".join(header + rows) + "\n\n" + note
+
+
 def core_rules(root: Path) -> List[str]:
     path = resolve_package_dir(root, "rules") / "quinotospec-rules.md"
     if not path.is_file() or path.is_symlink():
@@ -170,6 +206,7 @@ def build_replacements(inventory_root: Path, state_root: Path, config: Dict[str,
         "SKILLS": bullet_list(["/" + item for item in skills]),
         "RULES": bullet_list(core_rules(inventory_root)),
         "EXTENSIONS": bullet_list(extensions),
+        "AGENTS": core_agents_table(inventory_root),
     }
 
 

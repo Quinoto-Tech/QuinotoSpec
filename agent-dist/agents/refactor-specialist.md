@@ -6,7 +6,7 @@ trigger_workflows:
   - quinotospec.mjolnir-refactor
   - quinotospec.apply
   - quinotospec.tiwaz-rune
-model_suggestion: opencode-go/mimo-v2-pro
+model_suggestion: opencode-go/kimi-k3.1-pro
 mode: subagent
 ---
 

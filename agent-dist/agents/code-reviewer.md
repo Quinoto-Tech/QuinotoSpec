@@ -7,7 +7,7 @@ trigger_workflows:
   - quinotospec.review
   - quinotospec.pre-commit
   - quinotospec.apply
-model_suggestion: opencode-go/mimo-v2-pro
+model_suggestion: opencode-go/mimo-v2.6-pro
 mode: subagent
 ---
 

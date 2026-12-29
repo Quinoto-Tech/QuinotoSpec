@@ -124,8 +124,11 @@ language = "english"
 verbosity = "low"
 
 [agents.code-reviewer]
+model_suggestion = "opencode-go/mimo-v2.6-pro"
 principles = ["Block any PR without tests", "Every observation must come with evidence"]
 ```
+
+`model_suggestion` sets the model QuinotoSpec recommends for that persona (verify IDs with `opencode models`). It is advisory: to pin OpenCode's runtime model for the subagent, set `model: <provider>/<model>` in the agent's frontmatter or `agents.<id>.model` (`agent.<id>.model` in OpenCode v1) in `opencode.json`.
 
 ## Personal override example
 
